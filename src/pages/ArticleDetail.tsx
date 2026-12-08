@@ -3,75 +3,131 @@ import { ServiceCard } from '../components/ServiceCard';
 import { IconArrowRight, IconExternal } from '../components/icons';
 import { OFFICIAL_LINKS } from '../data/qc';
 import {
-  findGuide,
-  findNews,
   formatDate,
-  GUIDES,
-  NEWS,
+  loadGuidesPayload,
+  loadNewsPayload,
   primaryCategory,
   type QcGuide,
   type QcNewsItem,
 } from '../lib/qcContent';
+import { useAsync } from '../lib/useAsync';
 
 type ArticleItem = QcGuide | QcNewsItem;
 
-function RelatedGuides({ current }: { current: QcGuide }) {
-  const category = primaryCategory(current);
-  const related = GUIDES.filter(
-    (g) => g.slug !== current.slug && primaryCategory(g) === category,
-  ).slice(0, 3);
-  if (related.length === 0) return null;
+interface LoadedArticle {
+  item: ArticleItem | null;
+  relatedGuides: QcGuide[];
+  relatedNews: QcNewsItem[];
+}
+
+async function loadArticle(kind: 'guide' | 'news', slug: string): Promise<LoadedArticle> {
+  if (kind === 'guide') {
+    const payload = await loadGuidesPayload();
+    const item = payload.items.find((g) => g.slug === slug) ?? null;
+    const relatedGuides = item
+      ? payload.items
+          .filter((g) => g.slug !== slug && primaryCategory(g) === primaryCategory(item))
+          .slice(0, 3)
+      : [];
+    return { item, relatedGuides, relatedNews: [] };
+  }
+  const payload = await loadNewsPayload();
+  const item = payload.items.find((n) => n.slug === slug) ?? null;
+  return {
+    item,
+    relatedGuides: [],
+    relatedNews: payload.items.filter((n) => n.slug !== slug).slice(0, 3),
+  };
+}
+
+const BG_LABELS = ['Education:', 'Achievements & Recognitions:', 'Organizations & Affiliations:'];
+
+function BackgroundSections({ text }: { text: string }) {
+  const pattern = new RegExp(`(${BG_LABELS.map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`);
+  const parts = text.split(pattern).filter((p) => p.trim().length > 0);
+  if (parts.length <= 1) return <p>{text}</p>;
+  const blocks: { label: string | null; body: string }[] = [];
+  let label: string | null = null;
+  let body = '';
+  for (const part of parts) {
+    if (BG_LABELS.includes(part.trim())) {
+      if (label || body) blocks.push({ label, body: body.trim() });
+      label = part.trim().replace(/:$/, '');
+      body = '';
+    } else {
+      body += ` ${part}`;
+    }
+  }
+  if (label || body.trim()) blocks.push({ label, body: body.trim() });
   return (
-    <section aria-labelledby="related-guides-heading">
-      <h2 id="related-guides-heading" className="page-h2">Related guides</h2>
-      <div className="cards">
-        {related.map((g) => (
-          <ServiceCard key={g.slug} guide={g} />
-        ))}
-      </div>
-    </section>
+    <>
+      {blocks.map((b, i) => (
+        <div key={i}>
+          {b.label && <h3>{b.label}</h3>}
+          {b.body && <p>{b.body}</p>}
+        </div>
+      ))}
+    </>
   );
 }
 
-function RelatedNews({ currentSlug }: { currentSlug: string }) {
-  const related = NEWS.filter((n) => n.slug !== currentSlug).slice(0, 3);
-  if (related.length === 0) return null;
+function MeasureList({ title, items }: { title: string; items: { number: string; title: string; url: string }[] }) {
+  if (items.length === 0) return null;
   return (
-    <section aria-labelledby="related-news-heading">
-      <h2 id="related-news-heading" className="page-h2">More city news</h2>
-      <div className="cards">
-        {related.map((n) => (
-          <Link key={n.slug} className="card link-card" to={`/news/${n.slug}`}>
-            <span className="card-office">{formatDate(n.date ?? n.published ?? n.modified)}</span>
-            <h3>{n.title}</h3>
-            <p className="card-desc">{n.excerpt}</p>
-          </Link>
+    <section aria-labelledby={`measures-${title}`}>
+      <h2 id={`measures-${title}`} className="page-h2">{title}</h2>
+      <ul className="measure-list">
+        {items.map((m) => (
+          <li key={m.url}>
+            <a href={m.url} target="_blank" rel="noreferrer">
+              <span className="measure-num">{m.number}</span>{' '}
+              <span>{m.title}</span> <IconExternal size={14} />
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
+      <p className="stat-note">PDFs open from the official council site (qccouncil.quezoncity.gov.ph).</p>
     </section>
   );
 }
 
 export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
   const { slug = '' } = useParams();
-  const guide = kind === 'guide' ? findGuide(slug) : undefined;
-  const newsItem = kind === 'news' ? findNews(slug) : undefined;
-  const item: ArticleItem | undefined = guide ?? newsItem;
+  const state = useAsync(() => loadArticle(kind, slug), [kind, slug]);
   const backTo = kind === 'guide' ? '/services' : '/news';
   const backLabel = kind === 'guide' ? 'All service guides' : 'All city news';
 
-  if (!item) {
+  if (state.loading) {
+    return (
+      <div className="page">
+        <div className="container narrow">
+          <div className="skeleton" aria-busy="true" aria-label="Loading article">
+            <span className="visually-hidden">Loading…</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (state.error || !state.data?.item) {
     return (
       <div className="page">
         <div className="container narrow">
           <p className="eyebrow eyebrow-dark">Not in the snapshot</p>
           <h1>We don&apos;t have this page here yet</h1>
           <p className="page-lede">
-            This {kind === 'guide' ? 'guide' : 'article'} is not in the portal&apos;s current sync from
-            quezoncity.gov.ph. Browse what we have, or check the official site.
+            {state.error
+              ? `Loading failed: ${state.error}`
+              : `This ${kind === 'guide' ? 'guide' : 'article'} is not in the portal's current sync from quezoncity.gov.ph.`}{' '}
+            Browse what we have, or check the official site.
           </p>
           <div className="btn-row">
-            <Link to={backTo} className="btn btn-primary">
+            {state.error && (
+              <button type="button" className="btn btn-primary" onClick={state.retry}>
+                Try again
+              </button>
+            )}
+            <Link to={backTo} className="btn btn-outline">
               <IconArrowRight size={18} /> {backLabel}
             </Link>
             <a className="btn btn-outline" href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">
@@ -83,9 +139,13 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
     );
   }
 
+  const item = state.data.item;
   const dateIso =
-    kind === 'guide' ? item.modified : (newsItem?.date ?? item.published ?? item.modified);
-  const category = kind === 'guide' && guide ? primaryCategory(guide) : 'City news';
+    kind === 'guide'
+      ? item.modified
+      : ((item as QcNewsItem).date ?? item.published ?? item.modified);
+  const category =
+    kind === 'guide' ? primaryCategory(item as QcGuide) : 'City news';
 
   return (
     <div className="page">
@@ -136,9 +196,34 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
           </p>
         )}
 
-        {guide && <RelatedGuides current={guide} />}
-        {newsItem && <RelatedNews currentSlug={newsItem.slug} />}
+        {state.data.relatedGuides.length > 0 && (
+          <section aria-labelledby="related-guides-heading">
+            <h2 id="related-guides-heading" className="page-h2">Related guides</h2>
+            <div className="cards">
+              {state.data.relatedGuides.map((g) => (
+                <ServiceCard key={g.slug} guide={g} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {state.data.relatedNews.length > 0 && (
+          <section aria-labelledby="related-news-heading">
+            <h2 id="related-news-heading" className="page-h2">More city news</h2>
+            <div className="cards">
+              {state.data.relatedNews.map((n) => (
+                <Link key={n.slug} className="card link-card" to={`/news/${n.slug}`}>
+                  <span className="card-office">{formatDate(n.date ?? n.published ?? n.modified)}</span>
+                  <h3>{n.title}</h3>
+                  <p className="card-desc">{n.excerpt}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </article>
     </div>
   );
 }
+
+export { MeasureList, BackgroundSections };

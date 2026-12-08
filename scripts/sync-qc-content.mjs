@@ -5,11 +5,11 @@
  * The QC site's WP REST content endpoints are restricted by its security
  * plugin (Kadence, 401), so this sync uses the public sitemaps to enumerate
  * guides and the RSS feed for the newest posts, fetches each article page,
- * and extracts its content server-side. Featured (og) images are downloaded
- * and resized locally under public/qc-media/featured/; article-body images
- * stay hotlinked to quezoncity.gov.ph (absolute URLs, lazy-loaded). Output
- * is a committed JSON snapshot under src/data/generated/ — the app itself
- * has no backend.
+ * and extracts its content server-side. Featured + body images are downloaded
+ * and resized locally under public/qc-media/images/ (the city site blocks
+ * hotlinking). Output is a committed JSON snapshot under public/qc-data/
+ * (fetched lazily at runtime, so it never bloats the JS bundle) — the app
+ * itself has no backend.
  *
  * Run: bun run sync:qc   (or: node scripts/sync-qc-content.mjs [--news-only])
  * Re-run whenever the city publishes new guides; review the diff before committing.
@@ -105,9 +105,17 @@ function extractArticle(html, pageUrl) {
     .filter((c) => c.startsWith('category-') && c !== 'category-uncategorized')
     .map((c) => c.replace(/^category-/, ''));
 
-  let root = $('#modal-ready').first();
-  if (!root.length) root = article.find('.single-post-inner').first();
-  if (!root.length) root = article;
+  const candidates = [
+    $('#modal-ready').first(),
+    article.find('.single-post-inner').first(),
+    article.find('.entry-content').first(),
+    article,
+    $('main').first(),
+  ];
+  let root =
+    candidates.find((c) => c.length && c.text().trim().length >= 500) ??
+    candidates.find((c) => c.length) ??
+    article;
   const $root = root.clone();
   $root.removeAttr('id').removeAttr('class').removeAttr('style');
   $root.find(REMOVE_SELECTORS).remove();
@@ -196,7 +204,7 @@ async function downloadImage(url) {
 }
 
 /** Download featured (og) images, resize to cards width, rewrite item.image. */
-async function localizeImages(items, label) {
+async function localizeImages(items, label, { width = 1024, contentLimit = Infinity } = {}) {
   // A generic og:image shared by many guides makes a poor thumbnail: prefer
   // the guide's own first content image, else no featured image (icon card).
   const freq = new Map();
@@ -212,8 +220,11 @@ async function localizeImages(items, label) {
   // blocked in browsers (ERR_BLOCKED_BY_RESPONSE.NotSameSite).
   const contentUrls = new Set();
   for (const item of items) {
+    let seen = 0;
     for (const m of item.html.matchAll(/<img[^>]+src="([^"]+)"/g)) {
-      if (!m[1].startsWith('data:')) contentUrls.add(m[1]);
+      if (m[1].startsWith('data:')) continue;
+      seen += 1;
+      if (seen <= contentLimit) contentUrls.add(m[1]);
     }
   }
   const allUrls = [...new Set([...featuredUrls, ...contentUrls])];
@@ -225,7 +236,7 @@ async function localizeImages(items, label) {
     try {
       const resized = await sharp(buf)
         .rotate()
-        .resize({ width: 1024, withoutEnlargement: true })
+        .resize({ width, withoutEnlargement: true })
         .jpeg({ quality: 78 })
         .toBuffer();
       files.set(url, { rel: `qc-media/images/${hash8(url)}.jpg`, buf: resized });
@@ -247,6 +258,13 @@ async function localizeImages(items, label) {
       item.html = item.html.split(`src="${url}"`).join(`src="/${f.rel}"`);
     }
     item.html = item.html.replace(/ srcset="[^"]*"/g, '');
+    if (Number.isFinite(contentLimit)) {
+      let kept = 0;
+      item.html = item.html.replace(/<img\b[^>]*>/g, (tag) => {
+        kept += 1;
+        return kept <= contentLimit ? tag : '';
+      });
+    }
   }
   console.log(`${label}: localized ${files.size}/${allUrls.length} images (${(bytes / 1024 / 1024).toFixed(1)} MB)`);
 }
@@ -298,25 +316,114 @@ async function syncNews() {
     .slice(0, NEWS_KEEP);
 }
 
+const MIRROR_SECTIONS = new Set([
+  'program',
+  'departments',
+  'public-notice',
+  'district-action-offices',
+  'end-of-trip-cycling-eot-facility',
+  'public-servants',
+]);
+
+const SEED_PATHS = [
+  '/departments/',
+  '/quezon-city-barangay-officials/',
+  '/qc-organizational-chart/',
+  '/quezon-city-government-directory/',
+  '/contact-us/',
+  '/about-the-city-government/',
+  '/about-the-city-government/history/',
+  '/programs/',
+  '/public-notices/',
+  '/news-and-media/',
+  '/places/',
+  '/qcitizen-guides/',
+  '/office-of-the-city-mayor/',
+  '/departments/city-budget-department/',
+  '/departments/citizen-services-department/',
+  '/departments/quezon-city-disaster-and-risk-reduction-management-office/',
+];
+
+/** Pages linked from guides/news (plus UI seeds), mirrored so links stay inside the portal. */
+function collectMirrorUrls(items) {
+  const paths = new Set(SEED_PATHS);
+  for (const item of items) {
+    for (const m of item.html.matchAll(/href="(https:\/\/quezoncity\.gov\.ph[^"]*)"/g)) {
+      try {
+        const u = new URL(m[1]);
+        const p = u.pathname.endsWith('/') ? u.pathname : `${u.pathname}/`;
+        const seg = p.split('/').filter(Boolean)[0] ?? '';
+        if (MIRROR_SECTIONS.has(seg)) paths.add(p);
+      } catch {
+        /* ignore malformed */
+      }
+    }
+  }
+  return [...paths].sort();
+}
+
+async function syncLinkedPages(sourceItems) {
+  const paths = collectMirrorUrls(sourceItems);
+  console.log(`Mirror pages: ${paths.length} unique linked/seed pages`);
+  const results = await mapPool(paths, CONCURRENCY, async (path, i) => {
+    const url = `${ORIGIN}${path}`;
+    try {
+      const item = extractArticle(await fetchText(url), url);
+      return { ...item, path, modified: item.published };
+    } catch (err) {
+      console.error(`  failed mirror [${i + 1}/${paths.length}] ${path}: ${err.message}`);
+      return null;
+    }
+  });
+  return results.filter(Boolean);
+}
+
+/** Rewrite city-site links to internal routes (guides → /services, mirrored pages → /inside). */
+function rewriteLinks(items, guides, pages) {
+  const map = new Map();
+  for (const g of guides) map.set(`/qcitizen-guides/${g.slug}/`, `/services/${g.slug}`);
+  for (const p of pages) map.set(p.path, `/inside${p.path}`);
+  for (const item of items) {
+    item.html = item.html.replace(/href="(https:\/\/quezoncity\.gov\.ph([^"]*))"/g, (m, _full, rest) => {
+      const cut = rest.search(/[?#]/);
+      const pathOnly = cut >= 0 ? rest.slice(0, cut) : rest;
+      const suffix = cut >= 0 ? rest.slice(cut) : '';
+      const norm = pathOnly.endsWith('/') ? pathOnly : `${pathOnly}/`;
+      const hit = map.get(norm);
+      return hit ? `href="${hit}${suffix}"` : m;
+    });
+  }
+}
+
 async function main() {
-  await mkdir(new URL('../src/data/generated/', import.meta.url), { recursive: true });
+  await mkdir(new URL('../public/qc-data/', import.meta.url), { recursive: true });
   const newsOnly = process.argv.includes('--news-only');
   const write = async (name, items) => {
     const payload = { fetchedAt: new Date().toISOString(), source: ORIGIN, count: items.length, items };
-    const path = new URL(`../src/data/generated/${name}`, import.meta.url);
+    const path = new URL(`../public/qc-data/${name}`, import.meta.url);
     await writeFile(path, `${JSON.stringify(payload)}\n`);
     console.log(`${name}: ${items.length} items`);
   };
-  if (!newsOnly) {
-    const guides = await syncGuides();
-    await localizeImages(guides, 'Guides');
-    await write('qc-guides.json', guides);
-    console.log(`Guides with empty content: ${guides.filter((g) => !g.html).length}`);
-    console.log(`Guides with featured image: ${guides.filter((g) => g.image).length}/${guides.length}`);
-  }
   const news = await syncNews();
+  if (newsOnly) {
+    await localizeImages(news, 'News');
+    rewriteLinks(news, [], []);
+    await write('qc-news.json', news);
+    console.log('Done (news only — linked-page mirrors unchanged).');
+    return;
+  }
+  const guides = await syncGuides();
+  const pages = await syncLinkedPages([...guides, ...news]);
+  await localizeImages(guides, 'Guides');
   await localizeImages(news, 'News');
+  await localizeImages(pages, 'Mirror pages', { width: 800, contentLimit: 6 });
+  rewriteLinks([...guides, ...news, ...pages], guides, pages);
+  await write('qc-guides.json', guides);
   await write('qc-news.json', news);
+  await write('qc-pages.json', pages);
+  console.log(`Guides with empty content: ${guides.filter((g) => !g.html).length}`);
+  console.log(`Guides with featured image: ${guides.filter((g) => g.image).length}/${guides.length}`);
+  console.log(`Mirror pages with empty content: ${pages.filter((p) => !p.html).length}`);
   console.log('Done.');
 }
 

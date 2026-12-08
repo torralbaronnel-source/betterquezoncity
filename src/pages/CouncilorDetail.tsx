@@ -1,10 +1,10 @@
 import { Link, useParams } from 'react-router-dom';
 import { IconExternal, IconMail } from '../components/icons';
 import {
-  findCouncilor,
-  groupedCouncilors,
+  loadCouncilPayload,
   type Councilor,
 } from '../lib/qcCouncil';
+import { useAsync } from '../lib/useAsync';
 
 function initialsOf(name: string): string {
   const words = name.replace(/["()]/g, '').split(/\s+/).filter(Boolean);
@@ -66,34 +66,56 @@ function MeasureList({ title, items }: { title: string; items: Councilor['ordina
 
 export function CouncilorDetail() {
   const { slug = '' } = useParams();
-  const councilor = findCouncilor(slug);
+  const state = useAsync(async () => {
+    const payload = await loadCouncilPayload();
+    const councilor = payload.councilors.find((c) => c.slug === slug) ?? null;
+    const related = councilor
+      ? payload.councilors.filter(
+          (c) => c.slug !== slug && c.district === councilor.district,
+        )
+      : [];
+    return { councilor, related };
+  }, [slug]);
 
-  if (!councilor) {
+  if (state.loading) {
+    return (
+      <div className="page">
+        <div className="container narrow">
+          <div className="skeleton" aria-busy="true" aria-label="Loading councilor profile">
+            <span className="visually-hidden">Loading…</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const councilor = state.data?.councilor ?? null;
+
+  if (state.error || !councilor) {
     return (
       <div className="page">
         <div className="container narrow">
           <p className="eyebrow eyebrow-dark">City Council</p>
           <h1>Councilor not found</h1>
           <p className="page-lede">
-            This profile is not in the portal&apos;s current council sync. Browse the directory or
-            check the official council site.
+            {state.error
+              ? `Loading failed: ${state.error}`
+              : 'This profile is not in the portal\'s current council sync. Browse the directory or check the official council site.'}
           </p>
-          <p>
-            <Link to="/government" className="btn btn-primary">Back to Government</Link>
-          </p>
+          <div className="btn-row">
+            {state.error && (
+              <button type="button" className="btn btn-primary" onClick={state.retry}>
+                Try again
+              </button>
+            )}
+            <Link to="/government" className="btn btn-outline">Back to Government</Link>
+          </div>
         </div>
       </div>
     );
   }
 
-  const sameDistrict = councilor.district.startsWith('District')
-    ? councilor.district
-    : null;
-  const related = sameDistrict
-    ? (groupedCouncilors().find((g) => g.district === sameDistrict)?.members ?? []).filter(
-        (c) => c.slug !== councilor.slug,
-      )
-    : [];
+  const related = state.data?.related ?? [];
 
   return (
     <div className="page">

@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom';
 import {
+  IconArrowRight,
   IconClock,
   IconExternal,
   IconMail,
@@ -94,12 +96,12 @@ export function Contact() {
 
         <h2 className="page-h2">Official Channels</h2>
         <div className="btn-row">
-          <a className="btn btn-primary" href={OFFICIAL_LINKS.contactUs} target="_blank" rel="noreferrer">
-            Official Contact Us <IconExternal size={18} />
-          </a>
-          <a className="btn btn-outline" href={OFFICIAL_LINKS.departments} target="_blank" rel="noreferrer">
-            Department Directory <IconExternal size={18} />
-          </a>
+          <Link className="btn btn-primary" to="/inside/contact-us/">
+            Contact Us page <IconArrowRight size={18} />
+          </Link>
+          <Link className="btn btn-outline" to="/inside/departments/">
+            Department Directory <IconArrowRight size={18} />
+          </Link>
           <a className="btn btn-outline" href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">
             QC E-Services <IconExternal size={18} />
           </a>

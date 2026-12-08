@@ -9,6 +9,7 @@ import { CouncilorDetail } from './pages/CouncilorDetail';
 import { Government } from './pages/Government';
 import { Home } from './pages/Home';
 import { InfoPage } from './pages/Info';
+import { MirrorPage } from './pages/MirrorPage';
 import { NewsPage } from './pages/News';
 import { Services } from './pages/Services';
 import { Statistics } from './pages/Statistics';
@@ -51,6 +52,7 @@ export function App() {
           <Route path="statistics" element={<Statistics />} />
           <Route path="news" element={<NewsPage />} />
           <Route path="news/:slug" element={<ArticleDetail kind="news" />} />
+          <Route path="inside/*" element={<MirrorPage />} />
           <Route path="contact" element={<Contact />} />
           <Route path="faq" element={<InfoPage kind="faq" />} />
           <Route path="terms" element={<InfoPage kind="terms" />} />

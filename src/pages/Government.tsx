@@ -6,11 +6,11 @@ import {
   IconPhone,
 } from '../components/icons';
 import { DISTRICT_REPS, OFFICIAL_LINKS } from '../data/qc';
+import { useAsync } from '../lib/useAsync';
 import {
-  COUNCIL_SYNCED_AT,
   formatDate,
-  groupedCouncilors,
-  VICE_MAYOR,
+  groupCouncilors,
+  loadCouncilPayload,
 } from '../lib/qcCouncil';
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
@@ -20,8 +20,11 @@ function truncate(s: string, max: number): string {
 }
 
 export function Government() {
-  const vmName = VICE_MAYOR?.name ?? 'Gian Carlo G. Sotto';
-  const groups = groupedCouncilors();
+  const councilData = useAsync(loadCouncilPayload);
+  const councilors = councilData.data?.councilors ?? [];
+  const vmName = councilData.data?.viceMayor?.name ?? 'Gian Carlo G. Sotto';
+  const vmPhoto = councilData.data?.viceMayor?.photo ?? null;
+  const groups = groupCouncilors(councilors);
 
   return (
     <div className="page">
@@ -56,8 +59,8 @@ export function Government() {
             </div>
           </article>
           <article className="card leader-card">
-            {VICE_MAYOR?.photo ? (
-              <img className="avatar-img" src={VICE_MAYOR.photo} alt={vmName} />
+            {vmPhoto ? (
+              <img className="avatar-img" src={vmPhoto} alt={vmName} />
             ) : (
               <span className="avatar" aria-hidden="true">GS</span>
             )}
@@ -76,16 +79,32 @@ export function Government() {
           </article>
         </div>
 
-        <h2 className="page-h2">City Council (Sangguniang Panlungsod)</h2>
+        <h2 id="city-council" className="page-h2">City Council (Sangguniang Panlungsod)</h2>
         <p className="page-lede">
           All {groups.reduce((n, g) => n + g.members.length, 0)} councilors by district — committees,
           contacts, and listed measures copied inside this portal from the official council site
-          (directory synced {formatDate(COUNCIL_SYNCED_AT)} from{' '}
+          (directory synced {councilData.data ? formatDate(councilData.data.fetchedAt) : '…'} from{' '}
           <a href="https://qccouncil.quezoncity.gov.ph/councilors" target="_blank" rel="noreferrer">
             qccouncil.quezoncity.gov.ph/councilors <IconExternal size={14} />
           </a>
           ).
         </p>
+
+        {councilData.loading && (
+          <div className="skeleton" aria-busy="true" aria-label="Loading council directory">
+            <span className="visually-hidden">Loading council directory…</span>
+          </div>
+        )}
+        {councilData.error && (
+          <div className="alert-error" role="alert">
+            <p>
+              <strong>Council directory unavailable right now.</strong> {councilData.error}
+            </p>
+            <button type="button" className="btn btn-primary" onClick={councilData.retry}>
+              Try again
+            </button>
+          </div>
+        )}
 
         {groups.map((group) => (
           <section key={group.district} aria-labelledby={`council-${group.district.replace(/\s/g, '-').toLowerCase()}`}>
@@ -158,31 +177,26 @@ export function Government() {
 
         <h2 className="page-h2">Official Directory</h2>
         <div className="cards">
-          <a className="card link-card" href={OFFICIAL_LINKS.cityCouncil} target="_blank" rel="noreferrer">
-            <span className="card-office">Sangguniang Panlungsod</span>
-            <h3>City Council</h3>
-            <p>City councilors by district (QCCouncil).</p>
-          </a>
-          <a className="card link-card" href={OFFICIAL_LINKS.barangays} target="_blank" rel="noreferrer">
+          <Link className="card link-card" to="/inside/quezon-city-barangay-officials/">
             <span className="card-office">142 barangays</span>
             <h3>Barangay Officials</h3>
-            <p>Quezon City barangay directory.</p>
-          </a>
-          <a className="card link-card" href={OFFICIAL_LINKS.departments} target="_blank" rel="noreferrer">
+            <p>Quezon City barangay directory — mirrored inside this portal.</p>
+          </Link>
+          <Link className="card link-card" to="/inside/departments/">
             <span className="card-office">Departments</span>
             <h3>Department Directory</h3>
             <p>Offices, divisions, contact numbers, and citizen charters.</p>
-          </a>
-          <a className="card link-card" href={OFFICIAL_LINKS.orgChart} target="_blank" rel="noreferrer">
+          </Link>
+          <Link className="card link-card" to="/inside/qc-organizational-chart/">
             <span className="card-office">Structure</span>
             <h3>Organizational Chart</h3>
             <p>How the city government is organized.</p>
-          </a>
-          <a className="card link-card" href={OFFICIAL_LINKS.governmentDirectory} target="_blank" rel="noreferrer">
+          </Link>
+          <Link className="card link-card" to="/inside/quezon-city-government-directory/">
             <span className="card-office">Directory</span>
             <h3>Government Directory</h3>
             <p>Full directory of city government offices.</p>
-          </a>
+          </Link>
           <a className="card link-card" href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">
             <span className="card-office">Online</span>
             <h3>QC E-Services</h3>

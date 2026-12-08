@@ -321,9 +321,9 @@ async function main() {
     viceMayor,
     councilors: ok,
   };
-  await mkdir(new URL('../src/data/generated/', import.meta.url), { recursive: true });
+  await mkdir(new URL('../public/qc-data/', import.meta.url), { recursive: true });
   await writeFile(
-    new URL('../src/data/generated/qc-council.json', import.meta.url),
+    new URL('../public/qc-data/qc-council.json', import.meta.url),
     `${JSON.stringify(payload)}\n`,
   );
   const withPhoto = ok.filter((c) => c.photo).length;

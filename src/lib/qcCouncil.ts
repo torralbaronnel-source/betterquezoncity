@@ -1,8 +1,7 @@
-import councilJson from '../data/generated/qc-council.json';
-
 /**
  * Quezon City Council directory synced from qccouncil.quezoncity.gov.ph by
- * scripts/sync-qc-council.mjs (see that script + the weekly GitHub Action).
+ * scripts/sync-qc-council.mjs. Snapshot lives in public/qc-data/ and is
+ * fetched lazily (memoised per page load) — never bundled.
  */
 export interface CouncilorMeasure {
   number: string;
@@ -35,7 +34,7 @@ export interface ViceMayor {
   sourceUrl: string;
 }
 
-interface CouncilPayload {
+export interface CouncilPayload {
   fetchedAt: string;
   source: string;
   count: number;
@@ -43,11 +42,22 @@ interface CouncilPayload {
   councilors: Councilor[];
 }
 
-const payload = councilJson as unknown as CouncilPayload;
+let councilPromise: Promise<CouncilPayload> | null = null;
 
-export const COUNCILORS: Councilor[] = payload.councilors;
-export const VICE_MAYOR: ViceMayor | null = payload.viceMayor;
-export const COUNCIL_SYNCED_AT = payload.fetchedAt;
+export function loadCouncilPayload(): Promise<CouncilPayload> {
+  if (!councilPromise) {
+    councilPromise = fetch('/qc-data/qc-council.json', {
+      headers: { accept: 'application/json' },
+    }).then((res) => {
+      if (!res.ok) throw new Error(`Failed to load synced council data (${res.status})`);
+      return res.json() as Promise<CouncilPayload>;
+    });
+    councilPromise.catch(() => {
+      councilPromise = null;
+    });
+  }
+  return councilPromise;
+}
 
 export const DISTRICT_ORDER = [
   'District 1',
@@ -59,15 +69,13 @@ export const DISTRICT_ORDER = [
   'Ex-Officio',
 ] as const;
 
-export function groupedCouncilors(): { district: string; members: Councilor[] }[] {
+export function groupCouncilors(
+  councilors: Councilor[],
+): { district: string; members: Councilor[] }[] {
   return DISTRICT_ORDER.map((district) => ({
     district,
-    members: COUNCILORS.filter((c) => c.district === district),
+    members: councilors.filter((c) => c.district === district),
   })).filter((g) => g.members.length > 0);
-}
-
-export function findCouncilor(slug: string): Councilor | undefined {
-  return COUNCILORS.find((c) => c.slug === slug);
 }
 
 export function formatDate(iso: string | null | undefined): string {

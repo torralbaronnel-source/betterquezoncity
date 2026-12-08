@@ -43,8 +43,11 @@ Everything is fetched from public APIs or synced snapshots — there is no serve
 - **Service guides + news — synced snapshot:** the QC site's WP REST content endpoints are restricted
   by its security plugin (Kadence, HTTP 401), so `scripts/sync-qc-content.mjs` enumerates guides via
   the public sitemap, news via the RSS feed, fetches each article page, cleans it (scripts/widgets
-  removed, guide links rewritten to internal routes), downloads featured images resized locally under `public/qc-media/featured/` (article-body images stay hotlinked from the city site), and writes committed snapshots to
-  `src/data/generated/qc-guides.json` / `qc-news.json`. Re-run to refresh:
+  removed, guide links rewritten to internal routes), downloads featured + body images resized locally
+  under `public/qc-media/images/`, mirrors linked city pages (programs, departments, notices) into
+  `qc-pages.json` served internally under `/inside/…`, and writes committed snapshots to
+  `public/qc-data/qc-guides.json` / `qc-news.json` / `qc-pages.json` (fetched lazily at runtime, so
+  they never bloat the JS bundle). Re-run to refresh:
   ```bash
   bun run sync:qc            # guides + news
   node scripts/sync-qc-content.mjs --news-only
@@ -57,7 +60,7 @@ Everything is fetched from public APIs or synced snapshots — there is no serve
 - **City Council — synced snapshot:** `scripts/sync-qc-council.mjs` fetches the council directory from
   [qccouncil.quezoncity.gov.ph](https://qccouncil.quezoncity.gov.ph/councilors) (councilors by district,
   committees, contacts, background, listed ordinances/resolutions, photos resized locally) into
-  `src/data/generated/qc-council.json`. **Automation:** `.github/workflows/sync-qc-content.yml` runs both
+  `public/qc-data/qc-council.json`. **Automation:** `.github/workflows/sync-qc-content.yml` runs both
   syncs daily on GitHub Actions and commits changes back — no server needed. (The workflow activates once
   this repo is pushed to GitHub.)
 

@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom';
 import {
   IconExternal,
 } from '../components/icons';
-import { BUDGET_PORTAL_URL, OFFICIAL_LINKS } from '../data/qc';
+import { BUDGET_PORTAL_URL } from '../data/qc';
 import {
   BRIDGE_GROUPS,
   BRIDGE_LABELS,
@@ -184,7 +185,7 @@ export function Budget() {
               </ul>
               <p className="stat-note">
                 Source: <a href="https://budget.bettergov.ph/docs" target="_blank" rel="noreferrer">BetterGov.ph Budget API</a>
-                {' · '}City budget background: <a href={OFFICIAL_LINKS.budgetDept} target="_blank" rel="noreferrer">QC City Budget Department</a>
+                {' · '}City budget background: <Link to="/inside/departments/city-budget-department/">QC City Budget Department</Link>
               </p>
             </details>
 

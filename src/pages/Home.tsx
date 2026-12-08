@@ -21,10 +21,9 @@ import {
   getWeather,
 } from '../lib/api';
 import {
-  findGuide,
   formatDate,
-  GUIDES,
-  NEWS,
+  loadGuidesPayload,
+  loadNewsPayload,
   type QcGuide,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
@@ -198,13 +197,18 @@ function WeatherAndMap() {
 export function Home() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const foundFeatured = FEATURED_SLUGS.map(findGuide).filter(
-    (g): g is QcGuide => g !== undefined,
-  );
+  const homeData = useAsync(async () => {
+    const [g, n] = await Promise.all([loadGuidesPayload(), loadNewsPayload()]);
+    return { guides: g.items, news: n.items };
+  });
+  const allGuides = homeData.data?.guides ?? [];
+  const foundFeatured = FEATURED_SLUGS.map((slug) =>
+    allGuides.find((g) => g.slug === slug),
+  ).filter((g): g is QcGuide => g !== undefined);
   const featured =
     foundFeatured.length >= 6
       ? foundFeatured.slice(0, 6)
-      : [...foundFeatured, ...GUIDES.filter((g) => !foundFeatured.includes(g))].slice(0, 6);
+      : [...foundFeatured, ...allGuides.filter((g) => !foundFeatured.includes(g))].slice(0, 6);
   const onSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     navigate(query.trim() ? `/services?q=${encodeURIComponent(query.trim())}` : '/services');
@@ -289,11 +293,26 @@ export function Home() {
               View all services <IconArrowRight size={18} />
             </Link>
           </div>
-          <div className="cards">
-            {featured.map((g) => (
-              <ServiceCard key={g.slug} guide={g} />
-            ))}
-          </div>
+          {homeData.loading ? (
+            <div className="skeleton" aria-busy="true" aria-label="Loading service guides">
+              <span className="visually-hidden">Loading service guides…</span>
+            </div>
+          ) : homeData.error ? (
+            <div className="alert-error" role="alert">
+              <p>
+                <strong>Service guides unavailable right now.</strong> {homeData.error}
+              </p>
+              <button type="button" className="btn btn-primary" onClick={homeData.retry}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            <div className="cards">
+              {featured.map((g) => (
+                <ServiceCard key={g.slug} guide={g} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -316,9 +335,9 @@ export function Home() {
           </ol>
           <p className="section-foot">
             Source:{' '}
-            <a href="https://quezoncity.gov.ph/about-the-city-government/history" target="_blank" rel="noreferrer">
+            <Link to="/inside/about-the-city-government/history/">
               Quezon City Government — History
-            </a>
+            </Link>
           </p>
         </div>
       </section>
@@ -377,7 +396,7 @@ export function Home() {
             </Link>
           </div>
           <div className="cards">
-            {NEWS.slice(0, 3).map((n) => (
+            {(homeData.data?.news ?? []).slice(0, 3).map((n) => (
               <Link key={n.slug} className="card link-card" to={`/news/${n.slug}`}>
                 {n.image && (
                   <img

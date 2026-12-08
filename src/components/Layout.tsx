@@ -92,9 +92,11 @@ export function Layout() {
       <header className="site-header">
         <div className="container header-inner">
           <Link to="/" className="brand" aria-label="Better Quezon City — home">
-            <span className="brand-mark" aria-hidden="true">
-              QC
-            </span>
+            <img
+              className="brand-logo"
+              src="/qc-media/site/betterquezoncity-logo.svg"
+              alt=""
+            />
             <span>
               <span className="brand-name">Better Quezon City</span>
               <span className="brand-sub">Quezon City, Metro Manila</span>

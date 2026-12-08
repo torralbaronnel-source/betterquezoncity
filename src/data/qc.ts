@@ -16,6 +16,7 @@ export interface Hotline {
 }
 
 export const HOTLINES: Hotline[] = [
+  { label: 'National Emergency', display: '911', tel: '911' },
   { label: 'QC Helpline (24/7)', display: '122', tel: '122', note: 'Dial 1 emergencies · Dial 2 public assistance' },
   { label: 'City Hall Trunkline', display: '(02) 8988-4242', tel: '+63289884242' },
   { label: 'QCDRRMO', display: '8927-5914', tel: '+63289275914' },

@@ -14,7 +14,6 @@ import {
   HISTORY,
   HOTLINES,
   OFFICIAL_LINKS,
-  QC_STATS,
 } from '../data/qc';
 import {
   formatCompactPhp,
@@ -36,6 +35,13 @@ const POPULAR_CHIPS = [
   { label: 'Business Permit', q: 'Permit' },
   { label: 'Real Property Tax', q: 'Tax' },
   { label: 'Complaints', q: 'Complaint' },
+];
+
+const HERO_STATS = [
+  { label: 'Population', value: '2,960,048', accent: 'gold' },
+  { label: 'Barangays', value: '142', accent: 'green' },
+  { label: 'Land area', value: '171.71 km²', accent: 'orange' },
+  { label: 'Established', value: '1939', accent: 'sky' },
 ];
 
 const FEATURED_SLUGS = [
@@ -199,10 +205,6 @@ export function Home() {
     foundFeatured.length >= 6
       ? foundFeatured.slice(0, 6)
       : [...foundFeatured, ...GUIDES.filter((g) => !foundFeatured.includes(g))].slice(0, 6);
-  const glance = QC_STATS.filter((s) =>
-    ['Population', 'Barangays', 'Legislative districts', 'Land area'].includes(s.label),
-  );
-
   const onSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     navigate(query.trim() ? `/services?q=${encodeURIComponent(query.trim())}` : '/services');
@@ -217,6 +219,20 @@ export function Home() {
           <p className="hero-sub">
             Access government services, information, and resources for the people of Quezon City — the
             most populous city in Metro Manila.
+          </p>
+          <div className="hero-stats">
+            {HERO_STATS.map((s) => (
+              <div key={s.label} className="hero-stat">
+                <span className="hero-stat-label">{s.label}</span>
+                <span className={`hero-stat-value ${s.accent}`}>{s.value}</span>
+              </div>
+            ))}
+          </div>
+          <p className="hero-source">
+            Source: PSA 2020 Census · QC Government →{' '}
+            <Link to="/statistics">
+              About Quezon City <IconArrowRight size={14} />
+            </Link>
           </p>
           <form className="finder" onSubmit={onSearch} role="search">
             <label className="visually-hidden" htmlFor="service-search">
@@ -276,26 +292,6 @@ export function Home() {
           <div className="cards">
             {featured.map((g) => (
               <ServiceCard key={g.slug} guide={g} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section section-alt" aria-labelledby="glance-heading">
-        <div className="container">
-          <div className="section-head">
-            <h2 id="glance-heading">Quezon City at a Glance</h2>
-            <Link to="/statistics" className="btn btn-outline">
-              View statistics <IconArrowRight size={18} />
-            </Link>
-          </div>
-          <div className="stat-grid">
-            {glance.map((s) => (
-              <Link key={s.label} to="/statistics" className="stat-card stat-link">
-                <span className="stat-value">{s.value}</span>
-                <span className="stat-label">{s.label}</span>
-                <span className="stat-note">{s.note}</span>
-              </Link>
             ))}
           </div>
         </div>

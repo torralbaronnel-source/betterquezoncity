@@ -65,7 +65,7 @@ export function Layout() {
       <div className="hotline-bar">
         <div className="container hotline-inner">
           <span className="hotline-title">
-            <IconPhone size={16} /> Emergency &amp; city hotlines
+            <IconPhone size={16} /> Emergency
           </span>
           <ul className="hotline-list" aria-label="Emergency hotlines">
             {HOTLINES.map((h) => (

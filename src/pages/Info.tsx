@@ -39,6 +39,13 @@ function FaqContent() {
       </p>
       <h2>What does a dash (—) mean?</h2>
       <p>It means that document has no such line. It never means zero pesos.</p>
+      <h2>Where do the service guides and news come from?</h2>
+      <p>
+        Guides and news articles are synced from the official Quezon City Government website
+        (quezoncity.gov.ph) into this portal, so you can read them here without leaving the site.
+        Each guide shows its source link and last-updated date from the city site. Budget figures
+        are fetched live from the BetterGov.ph Budget API.
+      </p>
       <h2>How much does this portal cost?</h2>
       <p>
         Nothing to the public: it is volunteer-run and free to access — cost to the people of Quezon

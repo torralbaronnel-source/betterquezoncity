@@ -1,49 +1,58 @@
 import type { ComponentType } from 'react';
-import type { ServiceEntry } from '../data/qc';
+import { Link } from 'react-router-dom';
+import type { QcGuide } from '../lib/qcContent';
+import { primaryCategory } from '../lib/qcContent';
 import {
+  IconArrowRight,
   IconBook,
   IconBriefcase,
   IconCard,
   IconCash,
-  IconExternal,
   IconHealth,
   IconLeaf,
+  IconPin,
+  IconScale,
   IconShield,
   IconUsers,
   type IconProps,
 } from './icons';
 
 const CATEGORY_ICONS: Record<string, ComponentType<IconProps>> = {
-  'Certificates & IDs': IconCard,
-  'Business & Livelihood': IconBriefcase,
-  'Tax & Payments': IconCash,
-  'Social Services': IconUsers,
+  Business: IconBriefcase,
+  Employment: IconBriefcase,
   Health: IconHealth,
+  'COVID-19': IconHealth,
+  Emergency: IconShield,
+  Safety: IconShield,
+  Payments: IconCash,
+  Documents: IconCard,
+  Clearances: IconCard,
+  Youth: IconBook,
   Education: IconBook,
-  'Public Safety': IconShield,
+  Welfare: IconUsers,
+  Assistance: IconUsers,
+  Residents: IconUsers,
   Environment: IconLeaf,
-  'Online Services': IconExternal,
+  'Places to Visit': IconPin,
+  Cases: IconScale,
+  Housing: IconUsers,
+  Activities: IconBook,
 };
 
-export function ServiceCard({ service }: { service: ServiceEntry }) {
-  const Icon = CATEGORY_ICONS[service.category] ?? IconCard;
+export function ServiceCard({ guide }: { guide: QcGuide }) {
+  const category = primaryCategory(guide);
+  const Icon = CATEGORY_ICONS[category] ?? IconCard;
   return (
     <article className="card">
       <span className="card-icon" aria-hidden="true">
         <Icon size={24} />
       </span>
-      <h3>{service.name}</h3>
-      <p className="card-office">{service.office}</p>
-      <p className="card-desc">{service.description}</p>
-      <a
-        className="card-link"
-        href={service.url}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`${service.name} — open the official guide`}
-      >
-        Official guide <IconExternal size={16} />
-      </a>
+      <p className="card-office">{category}</p>
+      <h3>{guide.title}</h3>
+      <p className="card-desc">{guide.excerpt}</p>
+      <Link className="card-link" to={`/services/${guide.slug}`} aria-label={`Read guide: ${guide.title}`}>
+        Read guide here <IconArrowRight size={16} />
+      </Link>
     </article>
   );
 }

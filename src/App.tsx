@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { ArticleDetail } from './pages/ArticleDetail';
 import { Budget } from './pages/Budget';
 import { Contact } from './pages/Contact';
 import { Government } from './pages/Government';
 import { Home } from './pages/Home';
 import { InfoPage } from './pages/Info';
+import { NewsPage } from './pages/News';
 import { Services } from './pages/Services';
 import { Statistics } from './pages/Statistics';
 
@@ -41,9 +43,12 @@ export function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="services" element={<Services />} />
+          <Route path="services/:slug" element={<ArticleDetail kind="guide" />} />
           <Route path="government" element={<Government />} />
           <Route path="budget" element={<Budget />} />
           <Route path="statistics" element={<Statistics />} />
+          <Route path="news" element={<NewsPage />} />
+          <Route path="news/:slug" element={<ArticleDetail kind="news" />} />
           <Route path="contact" element={<Contact />} />
           <Route path="faq" element={<InfoPage kind="faq" />} />
           <Route path="terms" element={<InfoPage kind="terms" />} />

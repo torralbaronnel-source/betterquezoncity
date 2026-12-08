@@ -15,21 +15,36 @@ import {
   HOTLINES,
   OFFICIAL_LINKS,
   QC_STATS,
-  SERVICES,
 } from '../data/qc';
 import {
   formatCompactPhp,
   getQCScope,
   getWeather,
 } from '../lib/api';
+import {
+  findGuide,
+  formatDate,
+  GUIDES,
+  NEWS,
+  type QcGuide,
+} from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
 const POPULAR_CHIPS = [
-  { label: 'Birth Certificate', q: 'Certificate' },
-  { label: 'Business Permit', q: 'Business' },
+  { label: 'QCitizen ID', q: 'QCitizen ID' },
+  { label: 'Medical Assistance', q: 'Medical Assistance' },
+  { label: 'Business Permit', q: 'Permit' },
   { label: 'Real Property Tax', q: 'Tax' },
-  { label: 'QCitizen ID', q: 'QCitizen' },
-  { label: 'Medical Assistance', q: 'Medical' },
+  { label: 'Complaints', q: 'Complaint' },
+];
+
+const FEATURED_SLUGS = [
+  'how-to-apply-for-a-qcitizen-id',
+  'how-do-i-get-medical-assistance-non-covid',
+  'payment-centers',
+  'how-to-file-a-complaint-in-qc-ireport',
+  'qc-scholars-guide',
+  'how-to-avail-of-the-pangkabuhayang-qc-program',
 ];
 
 function BudgetSnapshot() {
@@ -177,7 +192,13 @@ function WeatherAndMap() {
 export function Home() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const featured = SERVICES.filter((s) => s.featured);
+  const foundFeatured = FEATURED_SLUGS.map(findGuide).filter(
+    (g): g is QcGuide => g !== undefined,
+  );
+  const featured =
+    foundFeatured.length >= 6
+      ? foundFeatured.slice(0, 6)
+      : [...foundFeatured, ...GUIDES.filter((g) => !foundFeatured.includes(g))].slice(0, 6);
   const glance = QC_STATS.filter((s) =>
     ['Population', 'Barangays', 'Legislative districts', 'Land area'].includes(s.label),
   );
@@ -246,15 +267,15 @@ export function Home() {
           <div className="section-head">
             <div>
               <h2 id="popular-heading">Popular Services</h2>
-              <p className="section-sub">Quick access to frequently requested city services — each opens the official guide.</p>
+              <p className="section-sub">Official city guides, readable right here — synced from quezoncity.gov.ph.</p>
             </div>
             <Link to="/services" className="btn btn-outline">
               View all services <IconArrowRight size={18} />
             </Link>
           </div>
           <div className="cards">
-            {featured.map((s) => (
-              <ServiceCard key={s.name} service={s} />
+            {featured.map((g) => (
+              <ServiceCard key={g.slug} guide={g} />
             ))}
           </div>
         </div>
@@ -350,23 +371,31 @@ export function Home() {
 
       <section className="section" aria-labelledby="updates-heading">
         <div className="container">
-          <h2 id="updates-heading">Latest Updates</h2>
-          <p className="section-sub">Announcements and advisories straight from the official city channels.</p>
+          <div className="section-head">
+            <div>
+              <h2 id="updates-heading">Latest Updates</h2>
+              <p className="section-sub">Announcements and stories from the official city website — readable here.</p>
+            </div>
+            <Link to="/news" className="btn btn-outline">
+              View all news <IconArrowRight size={18} />
+            </Link>
+          </div>
           <div className="cards">
-            <a className="card link-card" href={OFFICIAL_LINKS.news} target="_blank" rel="noreferrer">
-              <span className="card-office">Official news</span>
-              <h3>News &amp; media</h3>
-              <p>Latest stories and videos from the Quezon City Government.</p>
-            </a>
-            <a className="card link-card" href={OFFICIAL_LINKS.publicNotices} target="_blank" rel="noreferrer">
-              <span className="card-office">Public notices</span>
-              <h3>Ordinances &amp; advisories</h3>
-              <p>Traffic advisories, tax announcements, and official notices.</p>
-            </a>
+            {NEWS.slice(0, 3).map((n) => (
+              <Link key={n.slug} className="card link-card" to={`/news/${n.slug}`}>
+                <span className="card-office">{formatDate(n.date ?? n.published ?? n.modified)}</span>
+                <h3>{n.title}</h3>
+                <p className="card-desc">{n.excerpt}</p>
+                <span className="card-link">Read here</span>
+              </Link>
+            ))}
             <a className="card link-card" href={OFFICIAL_LINKS.facebook} target="_blank" rel="noreferrer">
               <span className="card-office">Facebook</span>
               <h3>@QCGov</h3>
-              <p>Real-time updates, straight from the official city page.</p>
+              <p className="card-desc">Real-time updates, straight from the official city page.</p>
+              <span className="card-link">
+                Visit page <IconExternal size={16} />
+              </span>
             </a>
           </div>
         </div>
@@ -383,7 +412,7 @@ export function Home() {
           </div>
           <div className="contact-strip-actions">
             <a className="btn btn-white" href="tel:122">
-              <IconPhone size={18} /> Call 122
+              <IconPhone size={16} /> Call 122
             </a>
             <Link className="btn btn-outline-light" to="/contact">
               <IconPin size={18} /> Contact information

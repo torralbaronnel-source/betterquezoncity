@@ -11,6 +11,7 @@ const NAV = [
   { to: '/government', label: 'Government', end: false },
   { to: '/budget', label: 'Budget', end: false },
   { to: '/statistics', label: 'Statistics', end: false },
+  { to: '/news', label: 'News', end: false },
   { to: '/contact', label: 'Contact', end: false },
 ];
 

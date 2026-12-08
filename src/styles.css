@@ -258,7 +258,10 @@ a:hover {
 /* ---------- Hero & finder ---------- */
 
 .hero {
-  background: var(--primary);
+  background:
+    linear-gradient(rgb(15 23 42 / 0.94), rgb(15 23 42 / 0.88)),
+    url('/qc-media/site/hero-banner.png') center / cover no-repeat,
+    var(--primary);
   color: #fff;
   padding: 3.5rem 0 3rem;
 }
@@ -1187,6 +1190,38 @@ a.card:hover {
 
 .qc-content iframe {
   max-width: 100%;
+}
+
+/* ---------- Images (synced QC media) ---------- */
+
+.card-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #e2e8f0;
+  margin-bottom: 0.5rem;
+}
+
+.article-hero {
+  margin: 0 0 1.5rem;
+}
+
+.article-hero img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 16px;
+}
+
+.avatar-img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+  background: #e2e8f0;
 }
 
 /* ---------- Footer ---------- */

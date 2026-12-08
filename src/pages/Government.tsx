@@ -21,7 +21,7 @@ export function Government() {
         <h2 className="page-h2">City Leadership</h2>
         <div className="cards two-cards">
           <article className="card leader-card">
-            <span className="avatar" aria-hidden="true">JB</span>
+            <img className="avatar-img" src="/qc-media/site/mayor-joy-belmonte.png" alt="Mayor Joy Belmonte" />
             <div>
               <p className="card-office">City Mayor</p>
               <h3>Hon. Ma. Josefina &ldquo;Joy&rdquo; G. Belmonte</h3>
@@ -39,7 +39,7 @@ export function Government() {
             </div>
           </article>
           <article className="card leader-card">
-            <span className="avatar" aria-hidden="true">GS</span>
+            <img className="avatar-img" src="/qc-media/site/vice-mayor-sotto.png" alt="Vice Mayor Gian Carlo Sotto" />
             <div>
               <p className="card-office">Vice Mayor</p>
               <h3>Hon. Gian Carlo G. Sotto</h3>

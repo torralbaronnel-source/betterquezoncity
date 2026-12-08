@@ -44,6 +44,18 @@ export function ServiceCard({ guide }: { guide: QcGuide }) {
   const Icon = CATEGORY_ICONS[category] ?? IconCard;
   return (
     <article className="card">
+      {guide.image && (
+        <img
+          className="card-thumb"
+          src={guide.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      )}
       <span className="card-icon" aria-hidden="true">
         <Icon size={24} />
       </span>

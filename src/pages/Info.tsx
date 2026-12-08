@@ -114,6 +114,10 @@ function PrivacyContent() {
           <strong>open.er-api.com</strong> — USD/PHP exchange rate
         </li>
         <li>
+          <strong>quezoncity.gov.ph</strong> — images inside guide and news articles (featured
+          images are hosted locally on this site)
+        </li>
+        <li>
           <strong>Google Fonts</strong> — the Atkinson Hyperlegible typeface
         </li>
         <li>

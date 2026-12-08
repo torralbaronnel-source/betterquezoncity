@@ -112,6 +112,18 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
           )}
         </p>
 
+        {item.image && (
+          <figure className="article-hero">
+            <img
+              src={item.image}
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          </figure>
+        )}
+
         {item.html ? (
           <div className="qc-content" dangerouslySetInnerHTML={{ __html: item.html }} />
         ) : (

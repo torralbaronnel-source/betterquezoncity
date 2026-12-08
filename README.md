@@ -43,7 +43,7 @@ Everything is fetched from public APIs or synced snapshots — there is no serve
 - **Service guides + news — synced snapshot:** the QC site's WP REST content endpoints are restricted
   by its security plugin (Kadence, HTTP 401), so `scripts/sync-qc-content.mjs` enumerates guides via
   the public sitemap, news via the RSS feed, fetches each article page, cleans it (scripts/widgets
-  removed, guide links rewritten to internal routes), and writes committed snapshots to
+  removed, guide links rewritten to internal routes), downloads featured images resized locally under `public/qc-media/featured/` (article-body images stay hotlinked from the city site), and writes committed snapshots to
   `src/data/generated/qc-guides.json` / `qc-news.json`. Re-run to refresh:
   ```bash
   bun run sync:qc            # guides + news

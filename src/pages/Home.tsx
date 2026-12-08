@@ -339,7 +339,7 @@ export function Home() {
           </div>
           <div className="cards two-cards">
             <article className="card leader-card">
-              <span className="avatar" aria-hidden="true">JB</span>
+              <img className="avatar-img" src="/qc-media/site/mayor-joy-belmonte.png" alt="Mayor Joy Belmonte" />
               <div>
                 <p className="card-office">City Mayor</p>
                 <h3>Hon. Ma. Josefina &ldquo;Joy&rdquo; G. Belmonte</h3>
@@ -354,7 +354,7 @@ export function Home() {
               </div>
             </article>
             <article className="card leader-card">
-              <span className="avatar" aria-hidden="true">GS</span>
+              <img className="avatar-img" src="/qc-media/site/vice-mayor-sotto.png" alt="Vice Mayor Gian Carlo Sotto" />
               <div>
                 <p className="card-office">Vice Mayor</p>
                 <h3>Hon. Gian Carlo G. Sotto</h3>
@@ -383,6 +383,18 @@ export function Home() {
           <div className="cards">
             {NEWS.slice(0, 3).map((n) => (
               <Link key={n.slug} className="card link-card" to={`/news/${n.slug}`}>
+                {n.image && (
+                  <img
+                    className="card-thumb"
+                    src={n.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                )}
                 <span className="card-office">{formatDate(n.date ?? n.published ?? n.modified)}</span>
                 <h3>{n.title}</h3>
                 <p className="card-desc">{n.excerpt}</p>

@@ -11,6 +11,7 @@ export interface QcGuide {
   slug: string;
   title: string;
   url: string;
+  image: string | null;
   published: string | null;
   modified: string | null;
   categories: string[];
@@ -23,6 +24,7 @@ export interface QcNewsItem {
   slug: string;
   title: string;
   url: string;
+  image: string | null;
   published: string | null;
   modified: string | null;
   date: string | null;

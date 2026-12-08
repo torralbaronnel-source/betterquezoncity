@@ -16,6 +16,18 @@ export function NewsPage() {
         <div className="cards">
           {NEWS.map((n) => (
             <Link key={n.slug} className="card link-card" to={`/news/${n.slug}`}>
+              {n.image && (
+                <img
+                  className="card-thumb"
+                  src={n.image}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              )}
               <span className="card-office">{formatDate(n.date ?? n.published ?? n.modified)}</span>
               <h3>{n.title}</h3>
               <p className="card-desc">{n.excerpt}</p>

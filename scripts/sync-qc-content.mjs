@@ -4,21 +4,30 @@
  *
  * The QC site's WP REST content endpoints are restricted by its security
  * plugin (Kadence, 401), so this sync uses the public sitemaps to enumerate
- * pages, then fetches each article page and extracts its content server-side.
- * Output is a committed JSON snapshot under src/data/generated/ — the app
- * itself has no backend and needs no runtime access to quezoncity.gov.ph.
+ * guides and the RSS feed for the newest posts, fetches each article page,
+ * and extracts its content server-side. Featured (og) images are downloaded
+ * and resized locally under public/qc-media/featured/; article-body images
+ * stay hotlinked to quezoncity.gov.ph (absolute URLs, lazy-loaded). Output
+ * is a committed JSON snapshot under src/data/generated/ — the app itself
+ * has no backend.
  *
- * Run: bun run sync:qc   (or: node scripts/sync-qc-content.mjs)
+ * Run: bun run sync:qc   (or: node scripts/sync-qc-content.mjs [--news-only])
  * Re-run whenever the city publishes new guides; review the diff before committing.
  */
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import * as cheerio from 'cheerio';
+import sharp from 'sharp';
 
 const ORIGIN = 'https://quezoncity.gov.ph';
 const UA = 'BetterQuezonCity/0.1 (community portal sync; https://github.com/torralbaronnel-source)';
 const CONCURRENCY = 4;
+const IMAGE_CONCURRENCY = 6;
 const NEWS_FETCH = 30;
 const NEWS_KEEP = 12;
+const MAX_IMAGE_BYTES = 6_000_000;
+const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg']);
+const FEATURED_WIDTH = 800;
 
 async function fetchText(url) {
   let lastError;
@@ -70,6 +79,15 @@ function cleanTitle(raw) {
     .trim();
 }
 
+function absolutize(url) {
+  if (!url || url.startsWith('data:') || url.startsWith('mailto:') || url.startsWith('tel:') || url.startsWith('#')) return url;
+  try {
+    return new URL(url, `${ORIGIN}/`).toString();
+  } catch {
+    return url;
+  }
+}
+
 function extractArticle(html, pageUrl) {
   const $ = cheerio.load(html);
   const article = $('article').first();
@@ -77,6 +95,10 @@ function extractArticle(html, pageUrl) {
   const ogTitle = $('meta[property="og:title"]').attr('content') ?? '';
   const title = cleanTitle(heading || ogTitle || $('title').text());
   const published = $('meta[property="article:published_time"]').attr('content') ?? null;
+  const ogImage =
+    $('meta[property="og:image"]').attr('content') ??
+    $('meta[name="twitter:image"]').attr('content') ??
+    null;
 
   const categories = (article.attr('class') ?? '')
     .split(/\s+/)
@@ -96,20 +118,44 @@ function extractArticle(html, pageUrl) {
   $root.find('*').each((_, el) => {
     for (const name of Object.keys(el.attribs ?? {})) {
       if (name.toLowerCase().startsWith('on') || name === 'style') $(el).removeAttr(name);
+      if (name === 'srcset') {
+        const fixed = $(el)
+          .attr('srcset')
+          .split(',')
+          .map((part) => {
+            const [u, ...rest] = part.trim().split(/\s+/);
+            return [absolutize(u), ...rest].join(' ');
+          })
+          .join(', ');
+        $(el).attr('srcset', fixed);
+      }
     }
   });
-  // Rewrite internal guide links to this portal's own service pages.
+  // Drop Facebook emoji images (noise) and absolutize remaining image URLs.
+  $root.find('img').each((_, el) => {
+    const src = $(el).attr('src') ?? '';
+    if (src.includes('fbcdn.net')) {
+      $(el).remove();
+      return;
+    }
+    if (src) $(el).attr('src', absolutize(src));
+  });
+  // Rewrite internal guide links to this portal's own service pages; absolutize the rest.
   $root.find('a[href]').each((_, el) => {
     const href = $(el).attr('href') ?? '';
     if (href.startsWith(`${ORIGIN}/qcitizen-guides/`)) {
       const slug = new URL(href).pathname.split('/').filter(Boolean).pop();
       if (slug) $(el).attr('href', `/services/${slug}`);
+      return;
     }
+    if (href.startsWith('/')) $(el).attr('href', absolutize(href));
   });
   $root.find('img').each((_, el) => {
     $(el).attr('loading', 'lazy').attr('decoding', 'async');
   });
 
+  const firstContentImage = $root.find('img[src]').first().attr('src') ?? null;
+  const image = absolutize(ogImage ?? '') || firstContentImage;
   const htmlOut = $root.html()?.trim() ?? '';
   const text = $root.text().replace(/\s+/g, ' ').trim();
   const slug = new URL(pageUrl).pathname.split('/').filter(Boolean).pop() ?? pageUrl;
@@ -117,12 +163,92 @@ function extractArticle(html, pageUrl) {
     slug,
     title,
     url: pageUrl,
+    image: image || null,
     published,
     categories,
     html: htmlOut,
     text,
     excerpt: text.length > 220 ? `${text.slice(0, 220).trim()}…` : text,
   };
+}
+
+const hash8 = (url) => createHash('sha1').update(url).digest('hex').slice(0, 8);
+
+async function downloadImage(url) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'user-agent': UA },
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = Buffer.from(await res.arrayBuffer());
+      const ct = res.headers.get('content-type') ?? '';
+      if (buf.length === 0 || buf.length > MAX_IMAGE_BYTES) return null;
+      if (!ct.startsWith('image/')) return null;
+      return buf;
+    } catch {
+      if (attempt === 2) return null;
+      await new Promise((r) => setTimeout(r, 700 * attempt));
+    }
+  }
+  return null;
+}
+
+/** Download featured (og) images, resize to cards width, rewrite item.image. */
+async function localizeImages(items, label) {
+  // A generic og:image shared by many guides makes a poor thumbnail: prefer
+  // the guide's own first content image, else no featured image (icon card).
+  const freq = new Map();
+  for (const i of items) if (i.image) freq.set(i.image, (freq.get(i.image) ?? 0) + 1);
+  for (const item of items) {
+    if (item.image && (freq.get(item.image) ?? 0) > 15) {
+      item.image = item.html.match(/<img[^>]+src="([^"]+)"/)?.[1] ?? null;
+    }
+  }
+  const featuredUrls = [...new Set(items.map((i) => i.image).filter(Boolean))];
+  // Also localize body images: quezoncity.gov.ph sends
+  // Cross-Origin-Resource-Policy: same-site, so hotlinked body images are
+  // blocked in browsers (ERR_BLOCKED_BY_RESPONSE.NotSameSite).
+  const contentUrls = new Set();
+  for (const item of items) {
+    for (const m of item.html.matchAll(/<img[^>]+src="([^"]+)"/g)) {
+      if (!m[1].startsWith('data:')) contentUrls.add(m[1]);
+    }
+  }
+  const allUrls = [...new Set([...featuredUrls, ...contentUrls])];
+  console.log(`${label}: downloading ${allUrls.length} images (featured + body)…`);
+  const files = new Map(); // url -> { rel, buf }
+  await mapPool(allUrls, IMAGE_CONCURRENCY, async (url) => {
+    const buf = await downloadImage(url);
+    if (!buf) return;
+    try {
+      const resized = await sharp(buf)
+        .rotate()
+        .resize({ width: 1024, withoutEnlargement: true })
+        .jpeg({ quality: 78 })
+        .toBuffer();
+      files.set(url, { rel: `qc-media/images/${hash8(url)}.jpg`, buf: resized });
+    } catch {
+      /* keep remote URL */
+    }
+  });
+  let bytes = 0;
+  for (const { rel, buf } of files.values()) {
+    const dest = new URL(`../public/${rel}`, import.meta.url);
+    await mkdir(new URL('.', dest), { recursive: true });
+    await writeFile(dest, buf);
+    bytes += buf.length;
+  }
+  for (const item of items) {
+    const got = item.image ? files.get(item.image) : undefined;
+    if (got) item.image = `/${got.rel}`;
+    for (const [url, f] of files) {
+      item.html = item.html.split(`src="${url}"`).join(`src="/${f.rel}"`);
+    }
+    item.html = item.html.replace(/ srcset="[^"]*"/g, '');
+  }
+  console.log(`${label}: localized ${files.size}/${allUrls.length} images (${(bytes / 1024 / 1024).toFixed(1)} MB)`);
 }
 
 async function syncGuides() {
@@ -183,10 +309,13 @@ async function main() {
   };
   if (!newsOnly) {
     const guides = await syncGuides();
+    await localizeImages(guides, 'Guides');
     await write('qc-guides.json', guides);
     console.log(`Guides with empty content: ${guides.filter((g) => !g.html).length}`);
+    console.log(`Guides with featured image: ${guides.filter((g) => g.image).length}/${guides.length}`);
   }
   const news = await syncNews();
+  await localizeImages(news, 'News');
   await write('qc-news.json', news);
   console.log('Done.');
 }

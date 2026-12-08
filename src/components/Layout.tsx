@@ -72,6 +72,7 @@ const NAV: NavEntry[] = [
       { label: 'Full budget portal', href: 'https://quezon-city-budget.lovable.app' },
       { label: 'Budgets 2020–2026 (full portal)', href: 'https://quezon-city-budget.lovable.app/gaa' },
       { label: 'About the data (full portal)', href: 'https://quezon-city-budget.lovable.app/about' },
+      { label: 'Budget hearings', to: '/budget#hearings' },
       { label: 'City Budget Department', to: '/inside/departments/city-budget-department/' },
     ],
   },

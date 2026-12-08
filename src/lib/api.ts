@@ -353,3 +353,187 @@ export function formatCompactPhp(value: number): string {
   if (abs >= 1e3) return `₱${(value / 1e3).toFixed(1)}K`;
   return formatPhp(value);
 }
+
+/* ---------- Districts (Congress representatives, live) ---------- */
+
+export interface DistrictLive {
+  id: string;
+  label: string;
+  districtLabel: string;
+  repName: string;
+  repPortrait: string | null;
+  billsUrl: string | null;
+  offices: string[];
+  attributionLabel: string;
+  nepPhp: number | null;
+  hgabPhp: number | null;
+  vsNepPhp: number | null;
+  vsHgabPhp: number | null;
+  vsDeltaPhp: number | null;
+  url: string;
+}
+
+interface RawDistrict {
+  id: string;
+  label: string;
+  district_label: string;
+  attribution?: { label?: string };
+  representative?: {
+    name?: string;
+    bills_url?: string;
+    portrait?: { url?: string } | null;
+  } | null;
+  offices?: { name: string }[];
+  headline?: {
+    fy2027_nep_php?: number | null;
+    fy2027_hgab3_php?: number | null;
+  };
+  fy2027_vs_proposal?: {
+    nep_php?: number | null;
+    hgab3_php?: number | null;
+    delta_php?: number | null;
+  };
+  url: string;
+}
+
+const DISTRICT_ORDER = ['1st District', '2nd District', '3rd District', '4th District', '5th District', '6th District'];
+
+export async function getQCDistricts(): Promise<DistrictLive[]> {
+  const env = await fetchJson<Envelope<{ districts: RawDistrict[]; total: number }>>(
+    `${API}/districts?q=Quezon%20City&limit=20`,
+  );
+  return env.data.districts
+    .filter((d) => d.id.startsWith('leg:quezon-city:'))
+    .sort(
+      (a, b) =>
+        DISTRICT_ORDER.indexOf(a.district_label) - DISTRICT_ORDER.indexOf(b.district_label),
+    )
+    .map((d) => ({
+      id: d.id,
+      label: d.label,
+      districtLabel: d.district_label,
+      repName: d.representative?.name ?? '—',
+      repPortrait: d.representative?.portrait?.url ?? null,
+      billsUrl: d.representative?.bills_url ?? null,
+      offices: (d.offices ?? []).map((o) => o.name),
+      attributionLabel: d.attribution?.label ?? '',
+      nepPhp: d.headline?.fy2027_nep_php ?? null,
+      hgabPhp: d.headline?.fy2027_hgab3_php ?? null,
+      vsNepPhp: d.fy2027_vs_proposal?.nep_php ?? null,
+      vsHgabPhp: d.fy2027_vs_proposal?.hgab3_php ?? null,
+      vsDeltaPhp: d.fy2027_vs_proposal?.delta_php ?? null,
+      url: d.url,
+    }));
+}
+
+/* ---------- Budget hearings deliberations ---------- */
+
+export interface HearingMoment {
+  timestamp: string;
+  speaker: string;
+  said: string;
+  url: string;
+}
+
+export interface HearingMatch {
+  videoId: string;
+  title: string;
+  agency: string;
+  date: string | null;
+  pageUrl: string;
+  topicIndex: number;
+  topicTitle: string;
+  status: string;
+  summary: string;
+  moments: HearingMoment[];
+}
+
+interface RawHearingSearch {
+  data: {
+    hearing: {
+      video_id: string;
+      title: string;
+      agency: string;
+      hearing_date: string | null;
+      page_url: string;
+    };
+    topic: { index: number; topic: string; status: string; summary: string; url?: string };
+    matching_moments?: {
+      timestamp: string;
+      speaker: string;
+      said: string;
+      url: string;
+    }[];
+  }[];
+}
+
+export async function searchHearings(
+  q: string,
+  offset = 0,
+  limit = 10,
+): Promise<{ items: HearingMatch[]; returned: number }> {
+  const url = `https://budget.bettergov.ph/api/v1/hearings/search?q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}`;
+  const env = await fetchJson<RawHearingSearch>(url);
+  return {
+    returned: env.data.length,
+    items: env.data.map((d) => ({
+      videoId: d.hearing.video_id,
+      title: d.hearing.title,
+      agency: d.hearing.agency,
+      date: d.hearing.hearing_date,
+      pageUrl: d.hearing.page_url,
+      topicIndex: d.topic.index,
+      topicTitle: d.topic.topic,
+      status: d.topic.status,
+      summary: d.topic.summary ?? '',
+      moments: (d.matching_moments ?? []).map((m) => ({
+        timestamp: m.timestamp,
+        speaker: m.speaker,
+        said: m.said,
+        url: m.url,
+      })),
+    })),
+  };
+}
+
+/* ---------- NEP 2027 rollups (region = NCR) ---------- */
+
+export interface NepDeptAmount {
+  departmentId: string;
+  department: string;
+  count: number;
+  amount: number;
+  baseAmount: number;
+  delta: number;
+  pct: number | null;
+}
+
+interface RawNepRollup {
+  data: {
+    department_id: string;
+    department: string;
+    count: number;
+    amount: number;
+    base_amount: number;
+    delta: number;
+    pct: number | null;
+  }[];
+}
+
+export async function getNepNcrByDepartment(): Promise<NepDeptAmount[]> {
+  const env = await fetchJson<RawNepRollup>(
+    'https://budget.bettergov.ph/api/v1/nep/2027/rollups/region?code=13&by=department&limit=50',
+  );
+  return env.data
+    .map((d) => ({
+      departmentId: d.department_id,
+      department: d.department,
+      count: d.count,
+      amount: d.amount,
+      baseAmount: d.base_amount,
+      delta: d.delta,
+      pct: d.pct,
+    }))
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 8);
+}

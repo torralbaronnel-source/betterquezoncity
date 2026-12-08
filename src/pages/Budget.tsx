@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   IconExternal,
@@ -10,13 +11,108 @@ import {
   formatPhp,
   getQCScope,
   QC_OFFICES,
+  searchHearings,
+  type HearingMatch,
 } from '../lib/api';
+import { formatDate } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
 const OFFICE_DISTRICTS: Record<string, string> = {
   [QC_OFFICES[0]]: 'Serves Districts 1, 2, 5, and 6 — shared total, never split.',
   [QC_OFFICES[1]]: 'Serves Districts 3 and 4 — shared total, never split.',
 };
+
+function HearingsSection() {
+  const first = useAsync(() => searchHearings('Quezon City', 0, 10));
+  const [extra, setExtra] = useState<HearingMatch[]>([]);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [done, setDone] = useState(false);
+  const items = [...(first.data?.items ?? []), ...extra];
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const r = await searchHearings('Quezon City', 10 + extra.length, 10);
+      setExtra((prev) => [...prev, ...r.items]);
+      if (r.items.length < 10) setDone(true);
+    } catch {
+      setDone(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="hearings-heading">
+      <h2 id="hearings" className="page-h2">Quezon City in the FY2027 Budget Hearings</h2>
+      <p className="page-lede">
+        Deliberation records from House appropriations hearings that mention Quezon City — topics,
+        agency answers, and commitments, with timestamped moments you can verify in the video
+        record. Matches are leads to check in the full record, not findings.
+      </p>
+
+      {first.loading && (
+        <div className="skeleton" aria-busy="true" aria-label="Loading hearing matches">
+          <span className="visually-hidden">Loading hearing matches…</span>
+        </div>
+      )}
+
+      {first.error && (
+        <div className="alert-error" role="alert">
+          <p>
+            <strong>Hearing matches unavailable right now.</strong> {first.error}
+          </p>
+          <button type="button" className="btn btn-primary" onClick={first.retry}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <>
+          <div className="cards">
+            {items.map((h) => (
+              <article key={`${h.videoId}-${h.topicIndex}`} className="card">
+                <p className="card-office">
+                  {h.agency} · {formatDate(h.date)} · {h.status}
+                </p>
+                <h3>{h.topicTitle}</h3>
+                <p className="card-desc">
+                  {h.summary.slice(0, 320)}
+                  {h.summary.length > 320 ? '…' : ''}
+                </p>
+                {h.moments[0] && (
+                  <blockquote className="hearing-moment">
+                    <p>
+                      “{h.moments[0].said.slice(0, 240)}
+                      {h.moments[0].said.length > 240 ? '…' : ''}”
+                    </p>
+                    <cite>
+                      — {h.moments[0].speaker} ·{' '}
+                      <a href={h.moments[0].url} target="_blank" rel="noreferrer">
+                        {h.moments[0].timestamp} ↗
+                      </a>
+                    </cite>
+                  </blockquote>
+                )}
+                <a className="card-link" href={h.pageUrl} target="_blank" rel="noreferrer">
+                  Full deliberation record <IconExternal size={16} />
+                </a>
+              </article>
+            ))}
+          </div>
+          {!done && items.length >= 10 && (
+            <p style={{ marginTop: '1rem' }}>
+              <button type="button" className="btn btn-outline" onClick={loadMore} disabled={loadingMore}>
+                {loadingMore ? 'Loading…' : 'Load more matches'}
+              </button>
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
 
 export function Budget() {
   const scope = useAsync(getQCScope);
@@ -163,6 +259,8 @@ export function Budget() {
                 </a>
               </article>
             </div>
+
+            <HearingsSection />
 
             <h2 className="page-h2">How to read these figures</h2>
             <ul className="rules-list">

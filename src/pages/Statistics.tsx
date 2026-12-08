@@ -1,9 +1,19 @@
 import { POPULATION_SERIES, QC_STATS } from '../data/qc';
-import { formatCompactPhp, formatPhp, getQCScope } from '../lib/api';
+import { formatCompactPhp, formatPhp, getNepNcrByDepartment, getQCScope } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
+
+const NEP_SHORT: Record<string, string> = {
+  '18': 'DPWH',
+  '17': 'DND',
+  '14': 'DILG',
+  '38': 'DOTr',
+  '07': 'DepEd',
+};
 
 export function Statistics() {
   const budget = useAsync(getQCScope);
+  const nep = useAsync(getNepNcrByDepartment);
+  const nepMax = nep.data?.[0]?.amount ?? 1;
   const maxPop = Math.max(...POPULATION_SERIES.map((p) => p.value));
   const nepPhp = budget.data?.nep.php ?? 0;
   const housePhp = budget.data?.house.php ?? 0;
@@ -112,6 +122,73 @@ export function Statistics() {
             </>
           )}
         </div>
+
+        <h2 id="nep-ncr" className="page-h2">NEP 2027 by Department — National Capital Region</h2>
+        <p className="page-lede" style={{ marginBottom: '1rem' }}>
+          The 2027 National Expenditure Program amounts listed under NCR (region 13), by department.
+          Region figures are not Quezon City-only allocations.
+        </p>
+        {nep.loading && (
+          <div className="skeleton" aria-busy="true" aria-label="Loading NEP regional figures">
+            <span className="visually-hidden">Loading NEP regional figures…</span>
+          </div>
+        )}
+        {nep.error && (
+          <div className="alert-error" role="alert">
+            <p>
+              <strong>NEP regional figures unavailable right now.</strong> {nep.error}
+            </p>
+            <button type="button" className="btn btn-primary" onClick={nep.retry}>
+              Try again
+            </button>
+          </div>
+        )}
+        {nep.data && (
+          <>
+            <div className="chart-card">
+              {nep.data.map((d) => (
+                <div key={d.departmentId} className="bar-row">
+                  <span className="bar-label">{NEP_SHORT[d.departmentId] ?? d.department}</span>
+                  <span className="bar-track" aria-hidden="true">
+                    <span
+                      className="bar-fill bar-house"
+                      style={{ width: `${(d.amount / Math.max(nepMax, 1)) * 100}%` }}
+                    />
+                  </span>
+                  <span className="bar-value">{formatCompactPhp(d.amount)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="table-wrap">
+              <table className="data-table">
+                <caption>Top departments by NEP 2027 amount listed under NCR (region 13)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Department</th>
+                    <th scope="col">Projects</th>
+                    <th scope="col">NEP 2027 amount</th>
+                    <th scope="col">vs 2026 GAA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {nep.data.map((d) => (
+                    <tr key={d.departmentId}>
+                      <th scope="row">{d.department}</th>
+                      <td>{d.count.toLocaleString('en-PH')}</td>
+                      <td>{formatPhp(d.amount)}</td>
+                      <td>{d.pct != null ? `${d.pct > 0 ? '+' : ''}${d.pct.toFixed(1)}%` : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="stat-note">
+              NEP is the President&apos;s 2027 proposal, compared with the 2026 GAA baseline as
+              published — not spending. Source: BetterGov.ph Budget API (NEP rollups, region 13 ×
+              department).
+            </p>
+          </>
+        )}
 
         <h2 className="page-h2">Sources</h2>
         <ul className="rules-list">

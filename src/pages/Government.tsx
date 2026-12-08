@@ -6,6 +6,7 @@ import {
   IconPhone,
 } from '../components/icons';
 import { DISTRICT_REPS, OFFICIAL_LINKS } from '../data/qc';
+import { formatCompactPhp, getQCDistricts } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
 import {
   formatDate,
@@ -25,6 +26,7 @@ export function Government() {
   const vmName = councilData.data?.viceMayor?.name ?? 'Gian Carlo G. Sotto';
   const vmPhoto = councilData.data?.viceMayor?.photo ?? null;
   const groups = groupCouncilors(councilors);
+  const districts = useAsync(getQCDistricts);
 
   return (
     <div className="page">
@@ -149,31 +151,90 @@ export function Government() {
 
         <h2 className="page-h2">Quezon City in Congress (2027 Budget Districts)</h2>
         <p className="page-lede">
-          House representatives by legislative district, from the BetterGov.ph Budget API district
-          mapping. Representatives are shown so readers can find their district in budget data —
-          nothing here establishes that a representative requested, sponsored, or controlled any
-          project or amount. District figures come from DPWH offices (Tier B — shared, never split).
+          House representatives by legislative district with live figures from the BetterGov.ph
+          Budget API districts endpoint. Representatives are shown so readers can find their district
+          in budget data — nothing here establishes that a representative requested, sponsored, or
+          controlled any project or amount. Shared (Tier B) office totals are shown whole, never split.
         </p>
-        <div className="cards">
-          {DISTRICT_REPS.map((rep) => (
-            <article key={rep.district} className="card">
-              <p className="card-office">District {rep.district} · {ORDINALS[rep.district - 1]}</p>
-              <h3>{rep.representative}</h3>
-              <p className="card-desc">
-                {rep.office} · {rep.districtsServedNote}
+        {districts.loading && (
+          <div className="skeleton" aria-busy="true" aria-label="Loading district figures">
+            <span className="visually-hidden">Loading district figures…</span>
+          </div>
+        )}
+        {districts.data ? (
+          <div className="cards">
+            {districts.data.map((d) => (
+              <article key={d.id} className="card">
+                {d.repPortrait && (
+                  <img
+                    className="councilor-photo"
+                    src={d.repPortrait}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                )}
+                <p className="card-office">
+                  {d.label} · {d.attributionLabel}
+                </p>
+                <h3>{d.repName}</h3>
+                <p className="card-desc">
+                  {d.offices.join(', ')}
+                  {d.nepPhp != null && d.hgabPhp != null && (
+                    <>
+                      <br />
+                      2027 whole-office NEP <strong>{formatCompactPhp(d.nepPhp)}</strong> · House bill
+                      named projects <strong>{formatCompactPhp(d.hgabPhp)}</strong> (shared totals, not
+                      split)
+                    </>
+                  )}
+                </p>
+                <div className="btn-row" style={{ marginTop: 'auto' }}>
+                  <a className="card-link" href={d.url} target="_blank" rel="noreferrer">
+                    District page <IconExternal size={16} />
+                  </a>
+                  {d.billsUrl && (
+                    <a className="card-link" href={d.billsUrl} target="_blank" rel="noreferrer">
+                      Bills filed <IconExternal size={16} />
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : !districts.loading ? (
+          <>
+            {districts.error && (
+              <p className="stat-note" role="alert">
+                Live district figures unavailable ({districts.error}) — showing the directory snapshot
+                below.
               </p>
-              <a
-                className="card-link"
-                href={`https://budget.bettergov.ph/hgab/2027/districts/leg%3Aquezon-city%3A${ORDINALS[rep.district - 1]}`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`District ${rep.district} page on budget.bettergov.ph`}
-              >
-                District page <IconExternal size={16} />
-              </a>
-            </article>
-          ))}
-        </div>
+            )}
+            <div className="cards">
+              {DISTRICT_REPS.map((rep) => (
+                <article key={rep.district} className="card">
+                  <p className="card-office">District {rep.district} · {ORDINALS[rep.district - 1]}</p>
+                  <h3>{rep.representative}</h3>
+                  <p className="card-desc">
+                    {rep.office} · {rep.districtsServedNote}
+                  </p>
+                  <a
+                    className="card-link"
+                    href={`https://budget.bettergov.ph/hgab/2027/districts/leg%3Aquezon-city%3A${ORDINALS[rep.district - 1]}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`District ${rep.district} page on budget.bettergov.ph`}
+                  >
+                    District page <IconExternal size={16} />
+                  </a>
+                </article>
+              ))}
+            </div>
+          </>
+        ) : null}
 
         <h2 className="page-h2">Official Directory</h2>
         <div className="cards">

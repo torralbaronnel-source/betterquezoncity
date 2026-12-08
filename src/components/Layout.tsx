@@ -67,15 +67,25 @@ export function Layout() {
           <span className="hotline-title">
             <IconPhone size={16} /> Emergency
           </span>
-          <ul className="hotline-list" aria-label="Emergency hotlines">
-            {HOTLINES.map((h) => (
-              <li key={h.label}>
-                <a href={`tel:${h.tel}`} aria-label={`${h.label}: ${h.display}`}>
-                  {h.label}: <strong>{h.display}</strong>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className="ticker" aria-label="Emergency hotlines">
+            <div className="ticker-track">
+              {[0, 1].map((copy) => (
+                <ul key={copy} className="hotline-list" aria-hidden={copy === 1}>
+                  {HOTLINES.map((h) => (
+                    <li key={h.label}>
+                      <a
+                        href={`tel:${h.tel}`}
+                        tabIndex={copy === 1 ? -1 : undefined}
+                        aria-label={`${h.label}: ${h.display}`}
+                      >
+                        {h.label}: <strong>{h.display}</strong>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

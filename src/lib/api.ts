@@ -620,12 +620,14 @@ const PROC_SORTS: Record<ProcurementSort, string> = {
 export async function searchProcurement(opts: {
   q?: string;
   category?: string;
+  awardee?: string;
   sort?: ProcurementSort;
   offset?: number;
   limit?: number;
 }): Promise<ProcurementPage> {
   const filter = [`organization_name = "${meiliEscape(QC_ORG)}"`];
   if (opts.category) filter.push(`business_category = "${meiliEscape(opts.category)}"`);
+  if (opts.awardee) filter.push(`awardee_name = "${meiliEscape(opts.awardee)}"`);
   const raw = await meiliSearch<{
     hits: RawProcurementHit[];
     estimatedTotalHits?: number;
@@ -705,4 +707,72 @@ export async function getQcProcurementAggregate(): Promise<ProcurementAggregate>
     startDate: hit?.start_date ?? null,
     endDate: hit?.end_date ?? null,
   };
+}
+
+/**
+ * Other award rows published under the exact same notice_title (e.g. one
+ * procurement awarded as several lots/district contracts). The dataset has
+ * no item-level breakdown (no quantity/unit-price fields anywhere in the
+ * source), so sibling lots under one notice are the finest breakdown it
+ * supports. notice_title is not filterable, so this searches by the title
+ * text and exact-matches client-side.
+ */
+export async function getRelatedAwards(
+  noticeTitle: string,
+): Promise<{ hits: ProcurementContract[]; combinedTotal: number }> {
+  if (!noticeTitle) return { hits: [], combinedTotal: 0 };
+  const raw = await meiliSearch<{ hits: RawProcurementHit[] }>('philgeps', {
+    q: noticeTitle,
+    limit: 100,
+    filter: [`organization_name = "${meiliEscape(QC_ORG)}"`],
+    sort: ['contract_amount:desc'],
+    attributesToRetrieve: [
+      'id',
+      'reference_id',
+      'contract_no',
+      'award_title',
+      'notice_title',
+      'awardee_name',
+      'area_of_delivery',
+      'business_category',
+      'contract_amount',
+      'award_date',
+      'award_status',
+    ],
+  });
+  const hits = raw.hits
+    .filter((h) => (h.notice_title ?? '') === noticeTitle)
+    .map((h) => {
+      const amt = typeof h.contract_amount === 'string' ? Number(h.contract_amount) : h.contract_amount;
+      return {
+        id: h.id,
+        referenceId: h.reference_id ?? '',
+        contractNo: h.contract_no ?? '',
+        awardTitle: h.award_title ?? '',
+        noticeTitle: h.notice_title ?? '',
+        awardee: h.awardee_name ?? '',
+        area: h.area_of_delivery ?? '',
+        category: h.business_category ?? '',
+        amount: typeof amt === 'number' && Number.isFinite(amt) ? amt : null,
+        date: h.award_date ?? null,
+        status: h.award_status ?? '',
+      };
+    });
+  return {
+    hits,
+    combinedTotal: hits.reduce((sum, h) => sum + (h.amount ?? 0), 0),
+  };
+}
+
+/** National totals for one awardee from the pre-aggregated awardees index. */
+export async function getAwardeeAggregate(
+  name: string,
+): Promise<{ count: number; total: number } | null> {
+  if (!name) return null;
+  const raw = await meiliSearch<{
+    hits: { awardee_name?: string; count?: number; total?: number }[];
+  }>('philgeps_awardees', { q: name, limit: 20 });
+  const hit = raw.hits.find((h) => h.awardee_name === name) ?? raw.hits[0];
+  if (!hit) return null;
+  return { count: hit.count ?? 0, total: hit.total ?? 0 };
 }

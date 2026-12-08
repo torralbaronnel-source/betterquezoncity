@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconExternal } from '../components/icons';
 import {
   formatCompactPhp,
   formatPhp,
+  getAwardeeAggregate,
   getQcProcurementAggregate,
+  getRelatedAwards,
   searchProcurement,
+  type ProcurementContract,
   type ProcurementSort,
 } from '../lib/api';
 import { formatDate } from '../lib/qcContent';
@@ -19,12 +22,24 @@ const SORT_LABELS: Record<ProcurementSort, string> = {
   'amount-asc': 'Lowest amount first',
 };
 
-function downloadCsv(rows: { title: string; awardee: string; category: string; amount: number | null; date: string | null; status: string }[]) {
+function downloadCsv(rows: ProcurementContract[]) {
   const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
   const lines = [
-    'Award title,Awardee,Category,Contract amount (PHP),Award date,Status',
+    'Reference ID,Contract no.,Award title,Notice title,Awardee,Category,Contract amount (PHP),Award date,Status',
     ...rows.map((r) =>
-      [r.title, r.awardee, r.category, r.amount ?? '', r.date ?? '', r.status].map((v) => esc(String(v))).join(','),
+      [
+        r.referenceId,
+        r.contractNo,
+        r.awardTitle || r.noticeTitle,
+        r.noticeTitle,
+        r.awardee,
+        r.category,
+        r.amount ?? '',
+        r.date ?? '',
+        r.status,
+      ]
+        .map((v) => esc(String(v)))
+        .join(','),
     ),
   ];
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -38,24 +53,178 @@ function downloadCsv(rows: { title: string; awardee: string; category: string; a
   URL.revokeObjectURL(url);
 }
 
+function ContractDialog({
+  contract,
+  onClose,
+  onShowAwardee,
+}: {
+  contract: ProcurementContract | null;
+  onClose: () => void;
+  onShowAwardee: (name: string) => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dlg = dialogRef.current;
+    if (!dlg) return;
+    if (contract && !dlg.open) dlg.showModal();
+    if (!contract && dlg.open) dlg.close();
+  }, [contract]);
+
+  const related = useAsync(
+    () =>
+      contract
+        ? getRelatedAwards(contract.noticeTitle)
+        : Promise.resolve({ hits: [], combinedTotal: 0 }),
+    [contract?.id],
+  );
+  const awardeeAgg = useAsync(
+    () => (contract ? getAwardeeAggregate(contract.awardee) : Promise.resolve(null)),
+    [contract?.awardee],
+  );
+
+  if (!contract) return <dialog ref={dialogRef} className="proc-dialog" aria-hidden="true" />;
+
+  const siblings = related.data?.hits.filter((h) => h.id !== contract.id) ?? [];
+  const fields: [string, string][] = [
+    ['Reference ID', contract.referenceId || '—'],
+    ['Contract no.', contract.contractNo || '—'],
+    ['Amount', contract.amount != null ? formatPhp(contract.amount) : '—'],
+    ['Award date', formatDate(contract.date)],
+    ['Status', contract.status || '—'],
+    ['Category', contract.category || '—'],
+    ['Area of delivery', contract.area || '—'],
+    ['Procuring entity', 'CITY OF QUEZON (Quezon City Government)'],
+  ];
+
+  return (
+    <dialog ref={dialogRef} className="proc-dialog" aria-labelledby="proc-dialog-title" onClose={onClose}>
+      <div className="proc-dialog-head">
+        <h2 id="proc-dialog-title">{contract.awardTitle || contract.noticeTitle || 'Contract details'}</h2>
+        <button type="button" className="btn btn-outline" onClick={onClose} aria-label="Close details">
+          Close
+        </button>
+      </div>
+
+      <p className="proc-dialog-notice">{contract.noticeTitle}</p>
+
+      <dl className="proc-fields">
+        {fields.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>Awardee</dt>
+          <dd>
+            {contract.awardee ? (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  onShowAwardee(contract.awardee);
+                  onClose();
+                }}
+              >
+                {contract.awardee}
+              </button>
+            ) : (
+              '—'
+            )}
+            {awardeeAgg.data && (
+              <span className="table-sub">
+                Nationwide in PhilGEPS: {awardeeAgg.data.count.toLocaleString('en-PH')} contracts ·{' '}
+                {formatCompactPhp(awardeeAgg.data.total)} total
+              </span>
+            )}
+          </dd>
+        </div>
+      </dl>
+
+      <h3 className="proc-h3">Other awards under this notice</h3>
+      {related.loading && <p className="stat-note">Loading related awards…</p>}
+      {related.error && (
+        <p className="stat-note" role="alert">
+          Related awards unavailable ({related.error}).
+        </p>
+      )}
+      {!related.loading && related.data && siblings.length === 0 && (
+        <p className="stat-note">
+          This is the only award row published under this notice title in the dataset.
+        </p>
+      )}
+      {siblings.length > 0 && (
+        <>
+          <p className="stat-note">
+            {siblings.length + 1} awards on this notice · combined{' '}
+            {formatPhp(related.data?.combinedTotal ?? 0)} (this contract included). Amounts below are
+            per-lot contract amounts as published.
+          </p>
+          <div className="table-wrap">
+            <table className="data-table">
+              <caption>Sibling award rows sharing the same notice title</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Awardee</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Award date</th>
+                  <th scope="col">Contract no.</th>
+                </tr>
+              </thead>
+              <tbody>
+                {siblings.map((s) => (
+                  <tr key={s.id}>
+                    <th scope="row">{s.awardee || '—'}</th>
+                    <td>{s.amount != null ? formatPhp(s.amount) : '—'}</td>
+                    <td>{formatDate(s.date)}</td>
+                    <td>{s.contractNo || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      <p className="stat-note">
+        <strong>Item-level breakdown:</strong> this dataset carries one amount per award row — it has
+        no quantity or per-item price fields. To see what the amount covers item by item, look up the
+        reference ID / contract number above in the official{' '}
+        <a href="https://www.philgeps.gov.ph" target="_blank" rel="noreferrer">
+          PhilGEPS portal <IconExternal size={14} />
+        </a>{' '}
+        award notice, or search the full record on the{' '}
+        <a href="https://transparency.bettergov.ph" target="_blank" rel="noreferrer">
+          BetterGov transparency dashboard <IconExternal size={14} />
+        </a>
+        .
+      </p>
+    </dialog>
+  );
+}
+
 export function Procurement() {
   const aggregate = useAsync(getQcProcurementAggregate);
   const [draftQ, setDraftQ] = useState('');
   const [appliedQ, setAppliedQ] = useState('');
   const [category, setCategory] = useState('');
+  const [awardee, setAwardee] = useState('');
   const [sort, setSort] = useState<ProcurementSort>('date-desc');
   const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<ProcurementContract | null>(null);
 
   const search = useAsync(
     () =>
       searchProcurement({
         q: appliedQ,
         category: category || undefined,
+        awardee: awardee || undefined,
         sort,
         offset: page * PAGE_SIZE,
         limit: PAGE_SIZE,
       }),
-    [appliedQ, category, sort, page],
+    [appliedQ, category, awardee, sort, page],
   );
 
   // Category list comes from the unfiltered (org-only) facet distribution;
@@ -65,12 +234,20 @@ export function Procurement() {
     setAllCategories(search.data.categories);
   }
 
-  const filtering = appliedQ.trim() !== '' || category !== '';
+  const filtering = appliedQ.trim() !== '' || category !== '' || awardee !== '';
   const effectiveTotal = filtering
     ? (search.data?.estimatedTotal ?? 0)
     : (aggregate.data?.count ?? search.data?.estimatedTotal ?? 0);
   const totalPages = Math.max(1, Math.ceil(effectiveTotal / PAGE_SIZE));
   const hits = search.data?.hits ?? [];
+
+  const clearFilters = () => {
+    setDraftQ('');
+    setAppliedQ('');
+    setCategory('');
+    setAwardee('');
+    setPage(0);
+  };
 
   return (
     <div className="page">
@@ -79,9 +256,10 @@ export function Procurement() {
         <h1 className="page-title">Quezon City Procurement Contracts</h1>
         <p className="page-lede">
           PhilGEPS award records published by the Quezon City Government (organization:{' '}
-          <strong>CITY OF QUEZON</strong>). Search contracts, awardees, and categories, and download a
-          page as CSV. Contract amounts are as published in PhilGEPS — they are award values, not
-          disbursements.
+          <strong>CITY OF QUEZON</strong>). Search contracts, awardees, and categories — click{' '}
+          <strong>Details</strong> on a row to see the full award record and every other lot awarded
+          under the same notice. Contract amounts are as published in PhilGEPS — they are award
+          values, not disbursements.
         </p>
 
         <div className="cards" aria-label="Procurement totals">
@@ -164,6 +342,15 @@ export function Procurement() {
           </button>
         </form>
 
+        {awardee && (
+          <p className="proc-active-filter">
+            Showing Quezon City contracts awarded to <strong>{awardee}</strong>{' '}
+            <button type="button" className="link-btn" onClick={() => { setAwardee(''); setPage(0); }}>
+              Clear awardee filter
+            </button>
+          </p>
+        )}
+
         {search.loading && (
           <div className="skeleton" aria-busy="true" aria-label="Loading contracts">
             <span className="visually-hidden">Loading contracts…</span>
@@ -193,6 +380,14 @@ export function Procurement() {
                 ? `${search.data.estimatedTotal.toLocaleString('en-PH')} estimated matches`
                 : `${effectiveTotal.toLocaleString('en-PH')} contracts`}{' '}
               · Page {page + 1} of {totalPages.toLocaleString('en-PH')}
+              {filtering && (
+                <>
+                  {' '}·{' '}
+                  <button type="button" className="link-btn" onClick={clearFilters}>
+                    Clear all filters
+                  </button>
+                </>
+              )}
             </p>
 
             {hits.length === 0 ? (
@@ -209,13 +404,14 @@ export function Procurement() {
                       <th scope="col">Amount</th>
                       <th scope="col">Award date</th>
                       <th scope="col">Status</th>
+                      <th scope="col"><span className="visually-hidden">Details</span></th>
                     </tr>
                   </thead>
                   <tbody>
                     {hits.map((h) => (
                       <tr key={h.id}>
                         <th scope="row">
-                          {(h.awardTitle || h.noticeTitle || '—')}
+                          {h.awardTitle || h.noticeTitle || '—'}
                           {(h.noticeTitle || h.contractNo || h.referenceId) && (
                             <span className="table-sub">
                               {[h.noticeTitle !== h.awardTitle ? h.noticeTitle : '', h.contractNo, h.referenceId]
@@ -224,11 +420,32 @@ export function Procurement() {
                             </span>
                           )}
                         </th>
-                        <td>{h.awardee || '—'}</td>
+                        <td>
+                          {h.awardee ? (
+                            <button
+                              type="button"
+                              className="link-btn"
+                              onClick={() => {
+                                setAwardee(h.awardee);
+                                setPage(0);
+                              }}
+                              aria-label={`Show all Quezon City contracts of ${h.awardee}`}
+                            >
+                              {h.awardee}
+                            </button>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
                         <td>{h.category || '—'}</td>
                         <td>{h.amount != null ? formatPhp(h.amount) : '—'}</td>
                         <td>{formatDate(h.date)}</td>
                         <td>{h.status || '—'}</td>
+                        <td>
+                          <button type="button" className="btn btn-outline btn-small" onClick={() => setSelected(h)}>
+                            Details
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -257,18 +474,7 @@ export function Procurement() {
                 type="button"
                 className="btn btn-outline"
                 disabled={hits.length === 0}
-                onClick={() =>
-                  downloadCsv(
-                    hits.map((h) => ({
-                      title: h.awardTitle || h.noticeTitle,
-                      awardee: h.awardee,
-                      category: h.category,
-                      amount: h.amount,
-                      date: h.date,
-                      status: h.status,
-                    })),
-                  )
-                }
+                onClick={() => downloadCsv(hits)}
               >
                 Download page as CSV
               </button>
@@ -276,14 +482,24 @@ export function Procurement() {
           </>
         )}
 
+        <ContractDialog
+          key={selected?.id ?? 'empty'}
+          contract={selected}
+          onClose={() => setSelected(null)}
+          onShowAwardee={(name) => {
+            setAwardee(name);
+            setPage(0);
+          }}
+        />
+
         <p className="stat-note">
           Source: PhilGEPS records via the BetterGov.ph transparency search (
           <a href="https://transparency.bettergov.ph" target="_blank" rel="noreferrer">
             transparency.bettergov.ph <IconExternal size={14} />
           </a>
-          ). Dataset coverage is as published by PhilGEPS; the live index may lag official postings.
-          For the complete national search (all organizations, awardees, areas, and categories), use
-          the transparency dashboard.
+          ). Each row is one published award with one contract amount; the dataset has no per-item
+          quantities or unit prices. For the complete national search (all organizations, awardees,
+          areas, and categories), use the transparency dashboard.
         </p>
       </div>
     </div>

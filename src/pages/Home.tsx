@@ -1,0 +1,400 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ServiceCard } from '../components/ServiceCard';
+import {
+  IconArrowRight,
+  IconExternal,
+  IconMail,
+  IconPhone,
+  IconPin,
+  IconSearch,
+} from '../components/icons';
+import {
+  BUDGET_PORTAL_URL,
+  HISTORY,
+  HOTLINES,
+  OFFICIAL_LINKS,
+  QC_STATS,
+  SERVICES,
+} from '../data/qc';
+import {
+  formatCompactPhp,
+  getQCScope,
+  getWeather,
+} from '../lib/api';
+import { useAsync } from '../lib/useAsync';
+
+const POPULAR_CHIPS = [
+  { label: 'Birth Certificate', q: 'Certificate' },
+  { label: 'Business Permit', q: 'Business' },
+  { label: 'Real Property Tax', q: 'Tax' },
+  { label: 'QCitizen ID', q: 'QCitizen' },
+  { label: 'Medical Assistance', q: 'Medical' },
+];
+
+function BudgetSnapshot() {
+  const scope = useAsync(getQCScope);
+  return (
+    <section className="section section-alt" aria-labelledby="budget-snapshot-heading">
+      <div className="container">
+        <div className="section-head">
+          <div>
+            <h2 id="budget-snapshot-heading">FY 2027 budget for Quezon City</h2>
+            <p className="section-sub">
+              Every national-budget project in scope for the city — from the official DPWH offices and
+              project titles, via the BetterGov.ph Budget API.
+            </p>
+          </div>
+          <Link to="/budget" className="btn btn-outline">
+            Budget details <IconArrowRight size={18} />
+          </Link>
+        </div>
+
+        {scope.loading && (
+          <div className="skeleton" aria-busy="true" aria-label="Loading budget figures">
+            <span className="visually-hidden">Loading budget figures from the Budget API…</span>
+          </div>
+        )}
+
+        {scope.error && (
+          <div className="alert-error" role="alert">
+            <p>
+              <strong>Budget figures unavailable right now.</strong> {scope.error}
+            </p>
+            <button type="button" className="btn btn-primary" onClick={scope.retry}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {scope.data && (
+          <>
+            <p className="budget-lede">
+              The NEP lists {scope.data.nep.rows} of them for {formatCompactPhp(scope.data.nep.php)};
+              the House bill lists {scope.data.house.rows} for {formatCompactPhp(scope.data.house.php)}.
+              The two versions are compared, never added — projects found in only one version are
+              candidates to check, not confirmed changes.
+            </p>
+            <div className="stat-grid">
+              <div className="stat-card">
+                <span className="stat-value">{scope.data.total}</span>
+                <span className="stat-label">Projects in portal</span>
+                <span className="stat-note">DPWH district offices + title-named lines</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-value">{formatCompactPhp(scope.data.nep.php)}</span>
+                <span className="stat-label">NEP</span>
+                <span className="stat-note">{scope.data.nep.rows} projects · the budget the President submits</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-value">{formatCompactPhp(scope.data.house.php)}</span>
+                <span className="stat-label">House bill</span>
+                <span className="stat-note">{scope.data.house.rows} projects · compared with the NEP</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-value">{scope.data.groups.house_only.rows}</span>
+                <span className="stat-label">In House bill only</span>
+                <span className="stat-note">
+                  {formatCompactPhp(scope.data.groups.house_only.house_php)} · insertion candidates
+                </span>
+              </div>
+            </div>
+          </>
+        )}
+
+        <p className="section-foot">
+          <a href={BUDGET_PORTAL_URL} target="_blank" rel="noreferrer">
+            Open the full Quezon City budget portal <IconExternal size={16} />
+          </a>{' '}
+          — every project with amounts per version, source PDF page, search, filters, and CSV download.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function WeatherAndMap() {
+  const weather = useAsync(getWeather);
+  return (
+    <section className="section" aria-labelledby="weather-heading">
+      <div className="container">
+        <div className="section-head">
+          <h2 id="weather-heading">Weather in Quezon City</h2>
+          <span className="section-sub">Live from Open-Meteo · City Hall area, Diliman</span>
+        </div>
+        <div className="two-col">
+          <div className="card weather-card">
+            {weather.loading && <p aria-busy="true">Loading weather…</p>}
+            {weather.error && (
+              <p role="alert">
+                Weather is unavailable right now. For official advisories, check{' '}
+                <a href={OFFICIAL_LINKS.disasterOffice} target="_blank" rel="noreferrer">
+                  QCDRRMO
+                </a>
+                .
+              </p>
+            )}
+            {weather.data && (
+              <>
+                <p className="weather-now">
+                  <span className="weather-temp">{Math.round(weather.data.tempC)}°C</span>
+                  <span>
+                    {weather.data.label} · Humidity {weather.data.humidity}% · Wind{' '}
+                    {Math.round(weather.data.windKmh)} km/h
+                  </span>
+                </p>
+                <ul className="weather-days">
+                  {weather.data.daily.slice(0, 4).map((d) => (
+                    <li key={d.date}>
+                      <strong>
+                        {new Intl.DateTimeFormat('en-PH', { weekday: 'short' }).format(
+                          new Date(`${d.date}T00:00:00`),
+                        )}
+                      </strong>
+                      <span>{d.label}</span>
+                      <span>
+                        {Math.round(d.maxC)}° / {Math.round(d.minC)}°
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="stat-note">Updates from Open-Meteo (Asia/Manila). For flood and storm advisories, rely on QCDRRMO and Helpline 122.</p>
+              </>
+            )}
+          </div>
+          <iframe
+            className="map-frame"
+            title="Map of Quezon City Hall, Diliman"
+            loading="lazy"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=121.0100%2C14.6300%2C121.0800%2C14.6800&layer=mapnik&marker=14.6509%2C121.0486"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Home() {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const featured = SERVICES.filter((s) => s.featured);
+  const glance = QC_STATS.filter((s) =>
+    ['Population', 'Barangays', 'Legislative districts', 'Land area'].includes(s.label),
+  );
+
+  const onSearch = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    navigate(query.trim() ? `/services?q=${encodeURIComponent(query.trim())}` : '/services');
+  };
+
+  return (
+    <>
+      <section className="hero">
+        <div className="container">
+          <p className="eyebrow">Quezon City · Metro Manila · NCR</p>
+          <h1>Welcome to Better Quezon City</h1>
+          <p className="hero-sub">
+            Access government services, information, and resources for the people of Quezon City — the
+            most populous city in Metro Manila.
+          </p>
+          <form className="finder" onSubmit={onSearch} role="search">
+            <label className="visually-hidden" htmlFor="service-search">
+              Find a service
+            </label>
+            <span className="finder-icon" aria-hidden="true">
+              <IconSearch size={20} />
+            </span>
+            <input
+              id="service-search"
+              type="search"
+              placeholder="Find a service — try “QCitizen ID” or “medical assistance”"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <button type="submit" className="btn btn-primary">
+              Search services
+            </button>
+          </form>
+          <p className="chips-label">Popular:</p>
+          <ul className="chips">
+            {POPULAR_CHIPS.map((chip) => (
+              <li key={chip.label}>
+                <Link className="chip" to={`/services?q=${encodeURIComponent(chip.q)}`}>
+                  {chip.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="trust-strip">
+        <div className="container trust-inner">
+          <p>
+            <strong>Independent community portal.</strong> Better Quezon City is not an official
+            government website — for official transactions, use{' '}
+            <a href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">
+              QC E-Services
+            </a>{' '}
+            or <a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">quezoncity.gov.ph</a>.
+          </p>
+        </div>
+      </div>
+
+      <section className="section" aria-labelledby="popular-heading">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <h2 id="popular-heading">Popular Services</h2>
+              <p className="section-sub">Quick access to frequently requested city services — each opens the official guide.</p>
+            </div>
+            <Link to="/services" className="btn btn-outline">
+              View all services <IconArrowRight size={18} />
+            </Link>
+          </div>
+          <div className="cards">
+            {featured.map((s) => (
+              <ServiceCard key={s.name} service={s} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-alt" aria-labelledby="glance-heading">
+        <div className="container">
+          <div className="section-head">
+            <h2 id="glance-heading">Quezon City at a Glance</h2>
+            <Link to="/statistics" className="btn btn-outline">
+              View statistics <IconArrowRight size={18} />
+            </Link>
+          </div>
+          <div className="stat-grid">
+            {glance.map((s) => (
+              <Link key={s.label} to="/statistics" className="stat-card stat-link">
+                <span className="stat-value">{s.value}</span>
+                <span className="stat-label">{s.label}</span>
+                <span className="stat-note">{s.note}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <BudgetSnapshot />
+
+      <section className="section" aria-labelledby="history-heading">
+        <div className="container">
+          <p className="eyebrow eyebrow-dark">Brief history</p>
+          <h2 id="history-heading">From dream capital to the country&apos;s largest city</h2>
+          <ol className="timeline">
+            {HISTORY.map((h) => (
+              <li key={`${h.year}-${h.title}`}>
+                <span className="timeline-year">{h.year}</span>
+                <div>
+                  <h3>{h.title}</h3>
+                  <p>{h.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="section-foot">
+            Source:{' '}
+            <a href="https://quezoncity.gov.ph/about-the-city-government/history" target="_blank" rel="noreferrer">
+              Quezon City Government — History
+            </a>
+          </p>
+        </div>
+      </section>
+
+      <WeatherAndMap />
+
+      <section className="section section-alt" aria-labelledby="leadership-heading">
+        <div className="container">
+          <div className="section-head">
+            <h2 id="leadership-heading">City Leadership</h2>
+            <Link to="/government" className="btn btn-outline">
+              Government directory <IconArrowRight size={18} />
+            </Link>
+          </div>
+          <div className="cards two-cards">
+            <article className="card leader-card">
+              <span className="avatar" aria-hidden="true">JB</span>
+              <div>
+                <p className="card-office">City Mayor</p>
+                <h3>Hon. Ma. Josefina &ldquo;Joy&rdquo; G. Belmonte</h3>
+                <p className="leader-links">
+                  <a href="tel:+63289884242">
+                    <IconPhone size={16} /> (02) 8988-4242 loc. 8300
+                  </a>
+                  <a href="mailto:mayor@quezoncity.gov.ph">
+                    <IconMail size={16} /> mayor@quezoncity.gov.ph
+                  </a>
+                </p>
+              </div>
+            </article>
+            <article className="card leader-card">
+              <span className="avatar" aria-hidden="true">GS</span>
+              <div>
+                <p className="card-office">Vice Mayor</p>
+                <h3>Hon. Gian Carlo G. Sotto</h3>
+                <p className="leader-links">
+                  <a href={OFFICIAL_LINKS.cityCouncil} target="_blank" rel="noreferrer">
+                    City Council <IconExternal size={16} />
+                  </a>
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="updates-heading">
+        <div className="container">
+          <h2 id="updates-heading">Latest Updates</h2>
+          <p className="section-sub">Announcements and advisories straight from the official city channels.</p>
+          <div className="cards">
+            <a className="card link-card" href={OFFICIAL_LINKS.news} target="_blank" rel="noreferrer">
+              <span className="card-office">Official news</span>
+              <h3>News &amp; media</h3>
+              <p>Latest stories and videos from the Quezon City Government.</p>
+            </a>
+            <a className="card link-card" href={OFFICIAL_LINKS.publicNotices} target="_blank" rel="noreferrer">
+              <span className="card-office">Public notices</span>
+              <h3>Ordinances &amp; advisories</h3>
+              <p>Traffic advisories, tax announcements, and official notices.</p>
+            </a>
+            <a className="card link-card" href={OFFICIAL_LINKS.facebook} target="_blank" rel="noreferrer">
+              <span className="card-office">Facebook</span>
+              <h3>@QCGov</h3>
+              <p>Real-time updates, straight from the official city page.</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-dark" aria-labelledby="contact-strip-heading">
+        <div className="container contact-strip">
+          <div>
+            <h2 id="contact-strip-heading">Need help?</h2>
+            <p>
+              In an emergency, dial <strong>QC Helpline 122</strong> (24/7). For city services, visit Quezon City
+              Hall or browse the directory.
+            </p>
+          </div>
+          <div className="contact-strip-actions">
+            <a className="btn btn-white" href="tel:122">
+              <IconPhone size={18} /> Call 122
+            </a>
+            <Link className="btn btn-outline-light" to="/contact">
+              <IconPin size={18} /> Contact information
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <span className="visually-hidden">
+        City Hall trunkline {HOTLINES[1]?.display}, email ContactUs@quezoncity.gov.ph
+      </span>
+    </>
+  );
+}

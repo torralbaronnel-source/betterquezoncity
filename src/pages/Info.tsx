@@ -1,0 +1,209 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { BUDGET_PORTAL_URL, MAINTAINER_URL, OFFICIAL_LINKS } from '../data/qc';
+
+export type InfoKind = 'faq' | 'terms' | 'privacy' | 'accessibility' | 'sitemap';
+
+const TITLES: Record<InfoKind, string> = {
+  faq: 'Frequently Asked Questions',
+  terms: 'Terms of Use',
+  privacy: 'Privacy Policy',
+  accessibility: 'Accessibility',
+  sitemap: 'Sitemap',
+};
+
+function FaqContent() {
+  return (
+    <>
+      <h2>Is this an official Quezon City Government website?</h2>
+      <p>
+        No. Better Quezon City is an independent, community-run transparency portal. It is not
+        affiliated with or endorsed by the Quezon City Government. For official transactions, use{' '}
+        <a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">quezoncity.gov.ph</a> or{' '}
+        <a href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">QC E-Services</a>.
+      </p>
+      <h2>Where do the budget figures come from?</h2>
+      <p>
+        All budget amounts come live from the{' '}
+        <a href="https://budget.bettergov.ph/docs" target="_blank" rel="noreferrer">BetterGov.ph Budget API</a> —
+        the same data behind budget.bettergov.ph and the{' '}
+        <a href={BUDGET_PORTAL_URL} target="_blank" rel="noreferrer">Quezon City budget portal</a>. This
+        site has no database of its own; figures are fetched as published in the 2027 NEP and House
+        Bill 10858, and enacted budgets 2020–2026.
+      </p>
+      <h2>Why do the NEP and the House bill totals differ?</h2>
+      <p>
+        They are two versions of one budget: the NEP is the President&apos;s proposal, the House bill is
+        Congress&apos;s version. We compare them line by line and never add them together. A project found
+        in only one version is a candidate to check — not a confirmed insertion or deletion.
+      </p>
+      <h2>What does a dash (—) mean?</h2>
+      <p>It means that document has no such line. It never means zero pesos.</p>
+      <h2>How much does this portal cost?</h2>
+      <p>
+        Nothing to the public: it is volunteer-run and free to access — cost to the people of Quezon
+        City is ₱0. If you support the work, you can support the maintainer through the link in the
+        footer.
+      </p>
+      <h2>How do I report a problem or suggest a correction?</h2>
+      <p>
+        For city services and concerns, contact the city directly (see the Contact page, or dial QC
+        Helpline 122). For problems with this portal itself, reach the maintainer via{' '}
+        <a href={MAINTAINER_URL} target="_blank" rel="noreferrer">GitHub</a>.
+      </p>
+    </>
+  );
+}
+
+function TermsContent() {
+  return (
+    <>
+      <h2>Independent portal</h2>
+      <p>
+        Better Quezon City is an independent civic project. It is not an official website of the
+        Quezon City Government, the National Government, or BetterGov.ph, and it does not speak for
+        any of them.
+      </p>
+      <h2>Information accuracy</h2>
+      <p>
+        Public information is sourced from official government portals and the BetterGov.ph Budget
+        API. Budget amounts are as published in the cited documents — they are appropriations and
+        proposals, not spending. Always verify figures against the source documents linked on each
+        page before quoting them.
+      </p>
+      <h2>External links</h2>
+      <p>
+        This portal links to official city pages and services. We do not control those sites and are
+        not responsible for their content or availability.
+      </p>
+      <h2>No warranties</h2>
+      <p>
+        The portal is provided as-is, without warranties of any kind. The maintainers may change or
+        remove content at any time.
+      </p>
+    </>
+  );
+}
+
+function PrivacyContent() {
+  return (
+    <>
+      <h2>What this site collects</h2>
+      <p>
+        This portal has <strong>no accounts, no analytics, no advertising trackers, and no cookies of
+        its own</strong>. There is no server database storing your data, because there is no backend
+        at all.
+      </p>
+      <h2>Third-party requests</h2>
+      <p>To display live information, your browser contacts these public services:</p>
+      <ul>
+        <li>
+          <strong>BetterGov.ph Budget API</strong> (budget.bettergov.ph) — budget figures and notices
+        </li>
+        <li>
+          <strong>Open-Meteo</strong> — Quezon City weather
+        </li>
+        <li>
+          <strong>open.er-api.com</strong> — USD/PHP exchange rate
+        </li>
+        <li>
+          <strong>Google Fonts</strong> — the Atkinson Hyperlegible typeface
+        </li>
+        <li>
+          <strong>OpenStreetMap</strong> — the embedded city map
+        </li>
+      </ul>
+      <p>
+        As with any web request, these providers may see your IP address and browser information.
+        Links to official sites (including Facebook) are only opened when you click them.
+      </p>
+      <h2>Contact channels</h2>
+      <p>
+        Phone and email links on this site open your own phone/mail apps — any data you share there
+        goes to the city office or provider you contacted, not to this portal.
+      </p>
+    </>
+  );
+}
+
+function AccessibilityContent() {
+  return (
+    <>
+      <p>
+        This portal aims to meet WCAG 2.1 AA practices for public information:
+      </p>
+      <ul>
+        <li>A &ldquo;skip to main content&rdquo; link and landmark navigation (header, nav, main, footer)</li>
+        <li>High-contrast navy/blue palette (text contrast at least 4.5:1) with visible focus rings</li>
+        <li>Touch and click targets of at least 44×44 pixels</li>
+        <li>Semantic headings, tables with captions and header cells, and text alternatives for data</li>
+        <li>Honor for <code>prefers-reduced-motion</code> — animations are disabled for users who request it</li>
+        <li>Atkinson Hyperlegible typeface, designed for readers with low vision</li>
+      </ul>
+      <p>
+        For the city government&apos;s own accessibility statement, see{' '}
+        <a href="https://quezoncity.gov.ph/accessibility-statement/" target="_blank" rel="noreferrer">
+          Quezon City Government — Accessibility Statement
+        </a>
+        .
+      </p>
+    </>
+  );
+}
+
+function SitemapContent() {
+  const internal: { to: string; label: string }[] = [
+    { to: '/', label: 'Home' },
+    { to: '/services', label: 'Services' },
+    { to: '/government', label: 'Government' },
+    { to: '/budget', label: 'Budget & Transparency' },
+    { to: '/statistics', label: 'Statistics' },
+    { to: '/contact', label: 'Contact' },
+    { to: '/faq', label: 'FAQ' },
+    { to: '/terms', label: 'Terms of Use' },
+    { to: '/privacy', label: 'Privacy Policy' },
+    { to: '/accessibility', label: 'Accessibility' },
+    { to: '/sitemap', label: 'Sitemap' },
+  ];
+  return (
+    <>
+      <h2>Pages on this portal</h2>
+      <ul className="sitemap-list">
+        {internal.map((p) => (
+          <li key={p.to}>
+            <Link to={p.to}>{p.label}</Link>
+          </li>
+        ))}
+      </ul>
+      <h2>Official resources</h2>
+      <ul className="sitemap-list">
+        <li><a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">Quezon City Government (official)</a></li>
+        <li><a href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">QC E-Services</a></li>
+        <li><a href={BUDGET_PORTAL_URL} target="_blank" rel="noreferrer">Quezon City Budget Portal (FY2027)</a></li>
+        <li><a href="https://budget.bettergov.ph" target="_blank" rel="noreferrer">BetterGov.ph Budget Portal (national)</a></li>
+        <li><a href="https://data.gov.ph" target="_blank" rel="noreferrer">Open Data Philippines</a></li>
+        <li><a href="https://www.foi.gov.ph" target="_blank" rel="noreferrer">Freedom of Information</a></li>
+      </ul>
+    </>
+  );
+}
+
+const CONTENT: Record<InfoKind, ReactNode> = {
+  faq: <FaqContent />,
+  terms: <TermsContent />,
+  privacy: <PrivacyContent />,
+  accessibility: <AccessibilityContent />,
+  sitemap: <SitemapContent />,
+};
+
+export function InfoPage({ kind }: { kind: InfoKind }) {
+  return (
+    <div className="page">
+      <div className="container narrow">
+        <p className="eyebrow eyebrow-dark">Better Quezon City</p>
+        <h1>{TITLES[kind]}</h1>
+        <div className="prose">{CONTENT[kind]}</div>
+      </div>
+    </div>
+  );
+}

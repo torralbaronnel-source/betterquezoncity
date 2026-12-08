@@ -1,0 +1,58 @@
+import { useEffect } from 'react';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Layout } from './components/Layout';
+import { Budget } from './pages/Budget';
+import { Contact } from './pages/Contact';
+import { Government } from './pages/Government';
+import { Home } from './pages/Home';
+import { InfoPage } from './pages/Info';
+import { Services } from './pages/Services';
+import { Statistics } from './pages/Statistics';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [pathname]);
+  return null;
+}
+
+function NotFound() {
+  return (
+    <div className="page">
+      <div className="container narrow">
+        <p className="eyebrow eyebrow-dark">404</p>
+        <h1>Page not found</h1>
+        <p className="page-lede">
+          The page you are looking for does not exist on this portal. Go back to the{' '}
+          <Link to="/">home page</Link> or browse <Link to="/services">city services</Link>.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <ErrorBoundary>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="services" element={<Services />} />
+          <Route path="government" element={<Government />} />
+          <Route path="budget" element={<Budget />} />
+          <Route path="statistics" element={<Statistics />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="faq" element={<InfoPage kind="faq" />} />
+          <Route path="terms" element={<InfoPage kind="terms" />} />
+          <Route path="privacy" element={<InfoPage kind="privacy" />} />
+          <Route path="accessibility" element={<InfoPage kind="accessibility" />} />
+          <Route path="sitemap" element={<InfoPage kind="sitemap" />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </ErrorBoundary>
+  );
+}

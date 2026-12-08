@@ -1,0 +1,355 @@
+/**
+ * Live data for Better Quezon City. Everything comes from public APIs:
+ * budget figures from the BetterGov.ph Budget API, weather from Open-Meteo,
+ * and the USD/PHP rate from open.er-api.com. There is no backend of our own.
+ *
+ * The budget scope logic (offices + place-name queries, whole-word rule,
+ * region kept client-side) follows the official transparency-portal template
+ * (bettergovph/transparency-portal, MIT): a project is in scope when the
+ * documents list it under Quezon City's two DPWH district engineering
+ * offices, or when its title names Quezon City in NCR (or gives no region).
+ * Amounts, statuses and labels are the API's, row for row.
+ */
+
+export interface Disclaimer {
+  id: string;
+  title: string;
+  body: string;
+  url?: string;
+}
+
+export interface ProjectRow {
+  id: string;
+  dataset: string;
+  title: string;
+  program?: string | null;
+  pap?: string | null;
+  region?: string | null;
+  region_key: string | null;
+  office?: string | null;
+  nep_php: number | null;
+  house_php: number | null;
+  bridge_group: string;
+  held?: boolean;
+}
+
+interface Meta {
+  notice?: string;
+  [key: string]: unknown;
+}
+
+interface ProjectList {
+  total: number;
+  rows: ProjectRow[];
+}
+
+interface Envelope<T> {
+  meta: Meta;
+  disclaimers?: Disclaimer[];
+  data: T;
+}
+
+export const BRIDGE_GROUPS = [
+  'house_only',
+  'nep_only',
+  'unchanged',
+  'increased',
+  'decreased',
+  'scope_review',
+] as const;
+export type BridgeGroup = (typeof BRIDGE_GROUPS)[number];
+
+export const BRIDGE_LABELS: Record<BridgeGroup, string> = {
+  house_only: 'In the House bill only — insertion candidates',
+  nep_only: 'In the NEP only — deletion candidates',
+  unchanged: 'Same amount in both',
+  increased: 'Higher in the House bill',
+  decreased: 'Lower in the House bill',
+  scope_review: 'Different stretch of the same road — not counted as a change',
+};
+
+const API = 'https://budget.bettergov.ph/api/v1/hgab/2027';
+const PAGE_SIZE = 200;
+const MAX_ROWS_PER_QUERY = 4000;
+
+export const QC_OFFICES = [
+  'Quezon City 1st District Engineering Office',
+  'Quezon City 2nd District Engineering Office',
+] as const;
+
+const DATASETS = ['dpwh', 'fmr', 'hfep', 'nia'] as const;
+type DatasetKey = (typeof DATASETS)[number];
+
+const fold = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** True when some word of `q` appears in the texts only inside longer words. */
+function onlyInsideWords(q: string, ...texts: (string | null | undefined)[]): boolean {
+  const text = fold(texts.filter(Boolean).join('\n'));
+  return fold(q)
+    .split(/\s+/)
+    .filter(Boolean)
+    .some((word) => {
+      const whole = new RegExp(
+        `(?<![\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`,
+        'u',
+      );
+      return text.includes(word) && !whole.test(text);
+    });
+}
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const res = await fetch(url, { headers: { accept: 'application/json' } });
+  if (!res.ok) {
+    let message = `${res.status} ${res.statusText}`;
+    try {
+      const body = (await res.json()) as { error?: { message?: string } };
+      if (body?.error?.message) message = body.error.message;
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(`Budget API request failed (${message})`);
+  }
+  return (await res.json()) as T;
+}
+
+function projectsUrl(dataset: string, params: Record<string, string | number>): string {
+  const url = new URL(`${API}/datasets/${dataset}/projects`);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
+  return url.toString();
+}
+
+async function allProjects(
+  dataset: DatasetKey,
+  filters: Record<string, string>,
+): Promise<{ first: Envelope<ProjectList>; rows: ProjectRow[] }> {
+  const first = await fetchJson<Envelope<ProjectList>>(
+    projectsUrl(dataset, { ...filters, limit: PAGE_SIZE, offset: 0 }),
+  );
+  const total = Math.min(first.data.total, MAX_ROWS_PER_QUERY);
+  const offsets: number[] = [];
+  for (let o = PAGE_SIZE; o < total; o += PAGE_SIZE) offsets.push(o);
+  const pages: Envelope<ProjectList>[] = [];
+  for (let i = 0; i < offsets.length; i += 4) {
+    const batch = offsets
+      .slice(i, i + 4)
+      .map((offset) => fetchJson<Envelope<ProjectList>>(projectsUrl(dataset, { ...filters, limit: PAGE_SIZE, offset })));
+    pages.push(...(await Promise.all(batch)));
+  }
+  return { first, rows: [first, ...pages].flatMap((p) => p.data.rows) };
+}
+
+export interface QCScopeQuery {
+  label: string;
+  total: number;
+  kept: number;
+}
+
+export interface QCScope {
+  projects: ProjectRow[];
+  total: number;
+  nep: { rows: number; php: number };
+  house: { rows: number; php: number };
+  groups: Record<BridgeGroup, { rows: number; nep_php: number; house_php: number }>;
+  unconfirmed: number;
+  byOffice: Record<string, number>;
+  disclaimers: Disclaimer[];
+  notice?: string;
+  queries: QCScopeQuery[];
+}
+
+async function resolveQCScope(): Promise<QCScope> {
+  const jobs: { label: string; dataset: DatasetKey; params: Record<string, string>; region?: string }[] = [
+    ...QC_OFFICES.map((office) => ({ label: office, dataset: 'dpwh' as DatasetKey, params: { office } })),
+    ...DATASETS.map((dataset) => ({
+      label: 'Quezon City',
+      dataset,
+      params: { q: 'Quezon City' },
+      region: 'NCR',
+    })),
+  ];
+
+  const results = await Promise.all(jobs.map((j) => allProjects(j.dataset, j.params)));
+
+  const byKey = new Map<string, ProjectRow>();
+  const disclaimers = new Map<string, Disclaimer>();
+  const queries: QCScopeQuery[] = [];
+  let notice: string | undefined;
+
+  for (const [i, job] of jobs.entries()) {
+    const { first, rows: fetched } = results[i];
+    notice ??= first.meta.notice;
+    for (const d of first.disclaimers ?? []) {
+      if (!disclaimers.has(d.id)) disclaimers.set(d.id, d);
+    }
+    const isPlace = job.params.q !== undefined;
+    const named = isPlace
+      ? fetched.filter(
+          (r) => !onlyInsideWords(job.params.q, r.title, r.program, r.pap, r.region, r.office),
+        )
+      : fetched;
+    const rows = job.region
+      ? named.filter((r) => r.region_key == null || r.region_key === job.region)
+      : named;
+    queries.push({ label: job.label, total: first.data.total, kept: rows.length });
+    for (const row of rows) {
+      const key = `${row.dataset}:${row.id}`;
+      if (!byKey.has(key)) byKey.set(key, row);
+    }
+  }
+
+  const projects = [...byKey.values()];
+  const groups = Object.fromEntries(
+    BRIDGE_GROUPS.map((g) => [g, { rows: 0, nep_php: 0, house_php: 0 }]),
+  ) as QCScope['groups'];
+  const summary: QCScope = {
+    projects,
+    total: projects.length,
+    nep: { rows: 0, php: 0 },
+    house: { rows: 0, php: 0 },
+    groups,
+    unconfirmed: 0,
+    byOffice: {},
+    disclaimers: [...disclaimers.values()].sort(
+      (a, b) => Number(a.id === 'disclaimer-offices') - Number(b.id === 'disclaimer-offices'),
+    ),
+    notice,
+    queries,
+  };
+
+  for (const r of projects) {
+    if (r.nep_php != null) {
+      summary.nep.rows += 1;
+      summary.nep.php += r.nep_php;
+    }
+    if (r.house_php != null) {
+      summary.house.rows += 1;
+      summary.house.php += r.house_php;
+    }
+    if (r.held) summary.unconfirmed += 1;
+    const g = summary.groups[r.bridge_group as BridgeGroup] ?? {
+      rows: 0,
+      nep_php: 0,
+      house_php: 0,
+    };
+    g.rows += 1;
+    g.nep_php += r.nep_php ?? 0;
+    g.house_php += r.house_php ?? 0;
+    summary.groups[r.bridge_group as BridgeGroup] = g;
+    const office = r.office ?? 'Not listed under a district engineering office';
+    summary.byOffice[office] = (summary.byOffice[office] ?? 0) + 1;
+  }
+  return summary;
+}
+
+let scopePromise: Promise<QCScope> | null = null;
+/** Memoised for the page's lifetime, like the template client. */
+export function getQCScope(): Promise<QCScope> {
+  if (!scopePromise) {
+    scopePromise = resolveQCScope();
+    scopePromise.catch(() => {
+      scopePromise = null;
+    });
+  }
+  return scopePromise;
+}
+
+/* ---------- Weather (Open-Meteo, no key) ---------- */
+
+export interface WeatherDay {
+  date: string;
+  maxC: number;
+  minC: number;
+  label: string;
+}
+
+export interface WeatherNow {
+  tempC: number;
+  humidity: number;
+  windKmh: number;
+  label: string;
+  daily: WeatherDay[];
+}
+
+export function weatherLabel(code: number): string {
+  if (code === 0) return 'Clear';
+  if (code <= 2) return 'Partly cloudy';
+  if (code === 3) return 'Overcast';
+  if (code === 45 || code === 48) return 'Foggy';
+  if (code >= 51 && code <= 57) return 'Drizzle';
+  if (code >= 61 && code <= 65) return 'Rain';
+  if (code >= 66 && code <= 67) return 'Freezing rain';
+  if (code >= 71 && code <= 77) return 'Snow';
+  if (code >= 80 && code <= 82) return 'Rain showers';
+  if (code >= 95) return 'Thunderstorm';
+  return '—';
+}
+
+interface OpenMeteoResponse {
+  current: {
+    temperature_2m: number;
+    relative_humidity_2m: number;
+    weather_code: number;
+    wind_speed_10m: number;
+  };
+  daily: {
+    time: string[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    weather_code: number[];
+  };
+}
+
+export async function getWeather(): Promise<WeatherNow> {
+  const url =
+    'https://api.open-meteo.com/v1/forecast?latitude=14.6509&longitude=121.0486' +
+    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FManila&forecast_days=7';
+  const res = await fetch(url, { headers: { accept: 'application/json' } });
+  if (!res.ok) throw new Error(`Weather request failed (${res.status})`);
+  const j = (await res.json()) as OpenMeteoResponse;
+  return {
+    tempC: j.current.temperature_2m,
+    humidity: j.current.relative_humidity_2m,
+    windKmh: j.current.wind_speed_10m,
+    label: weatherLabel(j.current.weather_code),
+    daily: j.daily.time.map((date, i) => ({
+      date,
+      maxC: j.daily.temperature_2m_max[i],
+      minC: j.daily.temperature_2m_min[i],
+      label: weatherLabel(j.daily.weather_code[i]),
+    })),
+  };
+}
+
+/* ---------- USD/PHP (open.er-api.com, no key) ---------- */
+
+export interface UsdPhp {
+  rate: number;
+  updated: string;
+}
+
+export async function getUsdPhp(): Promise<UsdPhp> {
+  const res = await fetch('https://open.er-api.com/v6/latest/USD', {
+    headers: { accept: 'application/json' } },
+  );
+  if (!res.ok) throw new Error(`Exchange-rate request failed (${res.status})`);
+  const j = (await res.json()) as { rates?: { PHP?: number }; time_last_update_utc?: string };
+  const rate = j.rates?.PHP;
+  if (typeof rate !== 'number') throw new Error('PHP rate missing from response');
+  return { rate, updated: j.time_last_update_utc ?? '' };
+}
+
+/* ---------- Formatting ---------- */
+
+export function formatPhp(value: number): string {
+  return `₱${Math.round(value).toLocaleString('en-PH')}`;
+}
+
+export function formatCompactPhp(value: number): string {
+  const abs = Math.abs(value);
+  if (abs >= 1e9) return `₱${(value / 1e9).toFixed(2)}B`;
+  if (abs >= 1e6) return `₱${(value / 1e6).toFixed(1)}M`;
+  if (abs >= 1e3) return `₱${(value / 1e3).toFixed(1)}K`;
+  return formatPhp(value);
+}

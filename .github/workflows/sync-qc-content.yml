@@ -1,0 +1,49 @@
+name: Sync QC content
+
+# Keeps the committed snapshots fresh: QC guides/news (quezoncity.gov.ph)
+# and the City Council directory (qccouncil.quezoncity.gov.ph) are synced
+# from their public pages and committed back when something changed.
+# No server or database involved — the site stays static/API-direct.
+
+on:
+  schedule:
+    # Daily at 18:00 UTC (02:00 Asia/Manila)
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-qc-content
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Sync QC guides + news
+        run: bun run sync:qc
+
+      - name: Sync QC council directory
+        run: bun run sync:council
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/generated public/qc-media
+          if git diff --cached --quiet; then
+            echo "No content changes."
+          else
+            git commit -m "chore: sync QC guides, news, and council data"
+            git push
+          fi

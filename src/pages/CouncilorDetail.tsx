@@ -1,0 +1,182 @@
+import { Link, useParams } from 'react-router-dom';
+import { IconExternal, IconMail } from '../components/icons';
+import {
+  findCouncilor,
+  groupedCouncilors,
+  type Councilor,
+} from '../lib/qcCouncil';
+
+function initialsOf(name: string): string {
+  const words = name.replace(/["()]/g, '').split(/\s+/).filter(Boolean);
+  const first = words[0]?.charAt(0) ?? '?';
+  const last = words.length > 1 ? words[words.length - 1].charAt(0) : '';
+  return `${first}${last}`.toUpperCase();
+}
+
+const BG_LABELS = ['Education:', 'Achievements & Recognitions:', 'Organizations & Affiliations:'];
+
+function BackgroundSections({ text }: { text: string }) {
+  const pattern = new RegExp(`(${BG_LABELS.map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`);
+  const parts = text.split(pattern).filter((p) => p.trim().length > 0);
+  if (parts.length <= 1) return <p>{text}</p>;
+  const blocks: { label: string | null; body: string }[] = [];
+  let label: string | null = null;
+  let body = '';
+  for (const part of parts) {
+    if (BG_LABELS.includes(part.trim())) {
+      if (label || body) blocks.push({ label, body: body.trim() });
+      label = part.trim().replace(/:$/, '');
+      body = '';
+    } else {
+      body += ` ${part}`;
+    }
+  }
+  if (label || body.trim()) blocks.push({ label, body: body.trim() });
+  return (
+    <>
+      {blocks.map((b, i) => (
+        <div key={i}>
+          {b.label && <h3>{b.label}</h3>}
+          {b.body && <p>{b.body}</p>}
+        </div>
+      ))}
+    </>
+  );
+}
+
+function MeasureList({ title, items }: { title: string; items: Councilor['ordinances'] }) {
+  if (items.length === 0) return null;
+  return (
+    <section aria-labelledby={`measures-${title}`}>
+      <h2 id={`measures-${title}`} className="page-h2">{title}</h2>
+      <ul className="measure-list">
+        {items.map((m) => (
+          <li key={m.url}>
+            <a href={m.url} target="_blank" rel="noreferrer">
+              <span className="measure-num">{m.number}</span>{' '}
+              <span>{m.title}</span> <IconExternal size={14} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="stat-note">PDFs open from the official council site (qccouncil.quezoncity.gov.ph).</p>
+    </section>
+  );
+}
+
+export function CouncilorDetail() {
+  const { slug = '' } = useParams();
+  const councilor = findCouncilor(slug);
+
+  if (!councilor) {
+    return (
+      <div className="page">
+        <div className="container narrow">
+          <p className="eyebrow eyebrow-dark">City Council</p>
+          <h1>Councilor not found</h1>
+          <p className="page-lede">
+            This profile is not in the portal&apos;s current council sync. Browse the directory or
+            check the official council site.
+          </p>
+          <p>
+            <Link to="/government" className="btn btn-primary">Back to Government</Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const sameDistrict = councilor.district.startsWith('District')
+    ? councilor.district
+    : null;
+  const related = sameDistrict
+    ? (groupedCouncilors().find((g) => g.district === sameDistrict)?.members ?? []).filter(
+        (c) => c.slug !== councilor.slug,
+      )
+    : [];
+
+  return (
+    <div className="page">
+      <div className="container">
+        <p>
+          <Link to="/government" className="back-link">← Government</Link>
+        </p>
+        <div className="person-head">
+          {councilor.photo ? (
+            <img
+              className="person-photo-lg"
+              src={councilor.photo}
+              alt={councilor.name}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          ) : (
+            <span className="person-initials" aria-hidden="true">
+              {initialsOf(councilor.name)}
+            </span>
+          )}
+          <div>
+            <p className="eyebrow eyebrow-dark">{councilor.district}</p>
+            <h1>{councilor.name}</h1>
+            {councilor.committee && (
+              <p className="page-lede" style={{ marginBottom: 0 }}>{councilor.committee}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="cards two-cards">
+          <article className="card">
+            <span className="card-office">Contact</span>
+            {councilor.email ? (
+              <p className="card-desc">
+                <a href={`mailto:${councilor.email}`}>
+                  <IconMail size={16} /> {councilor.email}
+                </a>
+              </p>
+            ) : (
+              <p className="card-desc">No public email listed on the official profile.</p>
+            )}
+            {councilor.address && <p className="card-desc">{councilor.address}</p>}
+            <a className="card-link" href={councilor.sourceUrl} target="_blank" rel="noreferrer">
+              Official profile <IconExternal size={16} />
+            </a>
+          </article>
+        </div>
+
+        {councilor.backgroundText && (
+          <section aria-labelledby="background-heading">
+            <h2 id="background-heading" className="page-h2">Background</h2>
+            <div className="prose">
+              <BackgroundSections text={councilor.backgroundText} />
+            </div>
+          </section>
+        )}
+
+        <MeasureList title="Ordinances" items={councilor.ordinances} />
+        <MeasureList title="Resolutions" items={councilor.resolutions} />
+
+        {related.length > 0 && (
+          <section aria-labelledby="related-councilors-heading">
+            <h2 id="related-councilors-heading" className="page-h2">
+              More from {councilor.district}
+            </h2>
+            <ul className="sitemap-list">
+              {related.map((c) => (
+                <li key={c.slug}>
+                  <Link to={`/government/councilor/${c.slug}`}>{c.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <p className="stat-note">
+          Profile synced from the official Quezon City Council site (qccouncil.quezoncity.gov.ph).
+          View the <a href={councilor.sourceUrl} target="_blank" rel="noreferrer">official profile</a>{' '}
+          for the latest updates.
+        </p>
+      </div>
+    </div>
+  );
+}

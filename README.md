@@ -54,6 +54,13 @@ Everything is fetched from public APIs or synced snapshots — there is no serve
 - **Facts** (hotlines, officials, stats, history): sourced from official portals — see
   `src/data/qc.ts` comments. Nothing is invented; verify against the linked sources.
 
+- **City Council — synced snapshot:** `scripts/sync-qc-council.mjs` fetches the council directory from
+  [qccouncil.quezoncity.gov.ph](https://qccouncil.quezoncity.gov.ph/councilors) (councilors by district,
+  committees, contacts, background, listed ordinances/resolutions, photos resized locally) into
+  `src/data/generated/qc-council.json`. **Automation:** `.github/workflows/sync-qc-content.yml` runs both
+  syncs daily on GitHub Actions and commits changes back — no server needed. (The workflow activates once
+  this repo is pushed to GitHub.)
+
 ## Run it locally
 
 ```bash
@@ -61,6 +68,7 @@ bun install     # or: npm install
 bun run dev     # http://localhost:5173
 bun run build
 bun run sync:qc # refresh QC guides/news snapshot
+bun run sync:council # refresh QC council directory snapshot
 ```
 
 Design system: `ui-ux-pro-max` "Accessible & Ethical" (persisted in `design-system/`): navy

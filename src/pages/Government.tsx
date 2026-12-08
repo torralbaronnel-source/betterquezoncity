@@ -1,21 +1,38 @@
+import { Link } from 'react-router-dom';
 import {
+  IconArrowRight,
   IconExternal,
   IconMail,
   IconPhone,
 } from '../components/icons';
 import { DISTRICT_REPS, OFFICIAL_LINKS } from '../data/qc';
+import {
+  COUNCIL_SYNCED_AT,
+  formatDate,
+  groupedCouncilors,
+  VICE_MAYOR,
+} from '../lib/qcCouncil';
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
+function truncate(s: string, max: number): string {
+  return s.length > max ? `${s.slice(0, max - 1).trim()}…` : s;
+}
+
 export function Government() {
+  const vmName = VICE_MAYOR?.name ?? 'Gian Carlo G. Sotto';
+  const groups = groupedCouncilors();
+
   return (
     <div className="page">
       <div className="container">
         <p className="eyebrow eyebrow-dark">Government</p>
         <h1>Quezon City Government</h1>
         <p className="page-lede">
-          Elected officials and public servants of Quezon City. This page summarizes the official
-          directory — always confirm details on <a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">quezoncity.gov.ph</a>.
+          Elected officials and public servants of Quezon City — the city leadership here, the full
+          Sangguniang Panlungsod directory synced inside this portal, and Quezon City&apos;s
+          representatives in Congress. Always confirm details on{' '}
+          <a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">quezoncity.gov.ph</a>.
         </p>
 
         <h2 className="page-h2">City Leadership</h2>
@@ -39,10 +56,14 @@ export function Government() {
             </div>
           </article>
           <article className="card leader-card">
-            <img className="avatar-img" src="/qc-media/site/vice-mayor-sotto.png" alt="Vice Mayor Gian Carlo Sotto" />
+            {VICE_MAYOR?.photo ? (
+              <img className="avatar-img" src={VICE_MAYOR.photo} alt={vmName} />
+            ) : (
+              <span className="avatar" aria-hidden="true">GS</span>
+            )}
             <div>
               <p className="card-office">Vice Mayor</p>
-              <h3>Hon. Gian Carlo G. Sotto</h3>
+              <h3>Hon. {vmName}</h3>
               <p className="card-desc">
                 Presiding officer of the Sangguniang Panlungsod (City Council).
               </p>
@@ -55,11 +76,64 @@ export function Government() {
           </article>
         </div>
 
-        <h2 className="page-h2">Legislative Districts &amp; Representatives</h2>
+        <h2 className="page-h2">City Council (Sangguniang Panlungsod)</h2>
         <p className="page-lede">
-          Representatives are shown so readers can find their district in budget data. Nothing here
-          establishes that a representative requested, sponsored, or controlled any project or amount.
-          District figures in the budget portal come from DPWH offices (Tier B — shared, never split).
+          All {groups.reduce((n, g) => n + g.members.length, 0)} councilors by district — committees,
+          contacts, and listed measures copied inside this portal from the official council site
+          (directory synced {formatDate(COUNCIL_SYNCED_AT)} from{' '}
+          <a href="https://qccouncil.quezoncity.gov.ph/councilors" target="_blank" rel="noreferrer">
+            qccouncil.quezoncity.gov.ph/councilors <IconExternal size={14} />
+          </a>
+          ).
+        </p>
+
+        {groups.map((group) => (
+          <section key={group.district} aria-labelledby={`council-${group.district.replace(/\s/g, '-').toLowerCase()}`}>
+            <h3 id={`council-${group.district.replace(/\s/g, '-').toLowerCase()}`} className="page-h2" style={{ marginTop: '1.75rem' }}>
+              {group.district} <span className="stat-note">· {group.members.length} councilors</span>
+            </h3>
+            <div className="cards">
+              {group.members.map((c) => (
+                <article key={c.slug} className="card">
+                  {c.photo && (
+                    <img
+                      className="councilor-photo"
+                      src={c.photo}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  )}
+                  <p className="card-office">{c.district}</p>
+                  <h3>
+                    <Link to={`/government/councilor/${c.slug}`}>{c.name}</Link>
+                  </h3>
+                  {c.committee && <p className="card-desc">{truncate(c.committee, 170)}</p>}
+                  <div className="btn-row" style={{ marginTop: 'auto' }}>
+                    <Link className="card-link" to={`/government/councilor/${c.slug}`}>
+                      Profile &amp; measures <IconArrowRight size={16} />
+                    </Link>
+                    {c.email && (
+                      <a className="card-link" href={`mailto:${c.email}`} aria-label={`Email ${c.name}`}>
+                        <IconMail size={16} /> Email
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <h2 className="page-h2">Quezon City in Congress (2027 Budget Districts)</h2>
+        <p className="page-lede">
+          House representatives by legislative district, from the BetterGov.ph Budget API district
+          mapping. Representatives are shown so readers can find their district in budget data —
+          nothing here establishes that a representative requested, sponsored, or controlled any
+          project or amount. District figures come from DPWH offices (Tier B — shared, never split).
         </p>
         <div className="cards">
           {DISTRICT_REPS.map((rep) => (

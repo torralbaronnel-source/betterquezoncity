@@ -1333,6 +1333,78 @@ a.card:hover {
   box-shadow: 0 10px 28px rgb(15 23 42 / 0.12);
 }
 
+/* ---------- Council directory ---------- */
+
+.councilor-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 85% 50%;
+  border-radius: 12px;
+  background: #e2e8f0;
+}
+
+.person-head {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+.person-photo-lg {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  object-position: 85% 50%;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.person-initials {
+  display: grid;
+  place-items: center;
+  width: 180px;
+  height: 180px;
+  border-radius: 16px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 3rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.measure-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.measure-list li {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: var(--card);
+}
+
+.measure-list a {
+  color: var(--secondary);
+  text-decoration: none;
+}
+
+.measure-list a:hover {
+  text-decoration: underline;
+}
+
+.measure-num {
+  font-weight: 700;
+  color: var(--primary);
+}
+
 /* ---------- Footer ---------- */
 
 .site-footer {

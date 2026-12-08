@@ -5,6 +5,7 @@ import { Layout } from './components/Layout';
 import { ArticleDetail } from './pages/ArticleDetail';
 import { Budget } from './pages/Budget';
 import { Contact } from './pages/Contact';
+import { CouncilorDetail } from './pages/CouncilorDetail';
 import { Government } from './pages/Government';
 import { Home } from './pages/Home';
 import { InfoPage } from './pages/Info';
@@ -45,6 +46,7 @@ export function App() {
           <Route path="services" element={<Services />} />
           <Route path="services/:slug" element={<ArticleDetail kind="guide" />} />
           <Route path="government" element={<Government />} />
+          <Route path="government/councilor/:slug" element={<CouncilorDetail />} />
           <Route path="budget" element={<Budget />} />
           <Route path="statistics" element={<Statistics />} />
           <Route path="news" element={<NewsPage />} />

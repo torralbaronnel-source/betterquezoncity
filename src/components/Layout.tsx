@@ -1,18 +1,108 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { HOTLINES, MAINTAINER_URL, OFFICIAL_LINKS } from '../data/qc';
 import { getUsdPhp, getWeather } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
-import { IconClose, IconExternal, IconMenu, IconPhone } from './icons';
+import {
+  IconChevronDown,
+  IconClose,
+  IconExternal,
+  IconMenu,
+  IconPhone,
+} from './icons';
 
-const NAV = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/services', label: 'Services', end: false },
-  { to: '/government', label: 'Government', end: false },
-  { to: '/budget', label: 'Budget', end: false },
-  { to: '/statistics', label: 'Statistics', end: false },
-  { to: '/news', label: 'News', end: false },
-  { to: '/contact', label: 'Contact', end: false },
+interface NavMenuItem {
+  label: string;
+  to?: string;
+  href?: string;
+}
+
+interface NavEntry {
+  label: string;
+  to: string;
+  menu: NavMenuItem[];
+}
+
+const NAV: NavEntry[] = [
+  {
+    label: 'Home',
+    to: '/',
+    menu: [
+      { label: 'Popular Services', to: '/#popular-heading' },
+      { label: 'FY2027 Budget Snapshot', to: '/#budget-snapshot-heading' },
+      { label: 'History', to: '/#history-heading' },
+      { label: 'Weather & Map', to: '/#weather-heading' },
+      { label: 'City Leadership', to: '/#leadership-heading' },
+      { label: 'Latest Updates', to: '/#updates-heading' },
+    ],
+  },
+  {
+    label: 'Services',
+    to: '/services',
+    menu: [
+      { label: 'All service guides', to: '/services' },
+      { label: 'Business', to: '/services?category=Business' },
+      { label: 'Health', to: '/services?category=Health' },
+      { label: 'Assistance', to: '/services?category=Assistance' },
+      { label: 'Documents', to: '/services?category=Documents' },
+      { label: 'Emergency', to: '/services?category=Emergency' },
+      { label: 'Welfare', to: '/services?category=Welfare' },
+      { label: 'Youth', to: '/services?category=Youth' },
+      { label: 'Employment', to: '/services?category=Employment' },
+      { label: 'Clearances', to: '/services?category=Clearances' },
+    ],
+  },
+  {
+    label: 'Government',
+    to: '/government',
+    menu: [
+      { label: 'City Council (synced directory)', to: '/government#city-council' },
+      { label: 'Barangay Officials', to: '/inside/quezon-city-barangay-officials/' },
+      { label: 'Department Directory', to: '/inside/departments/' },
+      { label: 'Organizational Chart', to: '/inside/qc-organizational-chart/' },
+      { label: 'Government Directory', to: '/inside/quezon-city-government-directory/' },
+      { label: 'QC E-Services', href: OFFICIAL_LINKS.eServices },
+    ],
+  },
+  {
+    label: 'Budget',
+    to: '/budget',
+    menu: [
+      { label: 'Budget overview (this portal)', to: '/budget' },
+      { label: 'Full budget portal', href: 'https://quezon-city-budget.lovable.app' },
+      { label: 'Budgets 2020–2026 (full portal)', href: 'https://quezon-city-budget.lovable.app/gaa' },
+      { label: 'About the data (full portal)', href: 'https://quezon-city-budget.lovable.app/about' },
+      { label: 'City Budget Department', to: '/inside/departments/city-budget-department/' },
+    ],
+  },
+  {
+    label: 'Statistics',
+    to: '/statistics',
+    menu: [
+      { label: 'Overview & facts', to: '/statistics' },
+      { label: 'Population growth', to: '/statistics#population' },
+      { label: 'Budget figures', to: '/statistics#budget-figures' },
+    ],
+  },
+  {
+    label: 'News',
+    to: '/news',
+    menu: [
+      { label: 'Latest news', to: '/news' },
+      { label: 'Public Notices', to: '/inside/public-notices/' },
+      { label: 'City Programs', to: '/inside/programs/' },
+      { label: '@QCGov on Facebook', href: OFFICIAL_LINKS.facebook },
+    ],
+  },
+  {
+    label: 'Contact',
+    to: '/contact',
+    menu: [
+      { label: 'Contact page', to: '/contact' },
+      { label: 'Emergency hotlines', to: '/contact#hotlines' },
+      { label: 'Department Directory', to: '/inside/departments/' },
+    ],
+  },
 ];
 
 function ManilaClock() {
@@ -54,6 +144,38 @@ function UtilityBar() {
 
 export function Layout() {
   const [open, setOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    setOpenMenu(null);
+    setOpen(false);
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, []);
+
+  const hoverCapable = () =>
+    typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
+  const toggleMenu = (label: string) =>
+    setOpenMenu((prev) => (prev === label ? null : label));
+  const isActive = (item: NavEntry) =>
+    item.label === 'Home'
+      ? location.pathname === '/'
+      : location.pathname.startsWith(item.to);
   const year = new Date().getFullYear();
 
   return (
@@ -114,19 +236,58 @@ export function Layout() {
             {open ? <IconClose /> : <IconMenu />}
           </button>
         </div>
-        <nav id="main-nav" className={open ? 'main-nav open' : 'main-nav'} aria-label="Sections">
+        <nav
+          id="main-nav"
+          ref={navRef}
+          className={open ? 'main-nav open' : 'main-nav'}
+          aria-label="Sections"
+        >
           <div className="container">
             <ul>
               {NAV.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.end}
-                    className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
-                    onClick={() => setOpen(false)}
+                <li
+                  key={item.label}
+                  className={openMenu === item.label ? 'nav-item open' : 'nav-item'}
+                  onMouseEnter={() => {
+                    if (hoverCapable()) setOpenMenu(item.label);
+                  }}
+                  onMouseLeave={() => {
+                    if (hoverCapable()) setOpenMenu(null);
+                  }}
+                >
+                  <button
+                    type="button"
+                    className={isActive(item) ? 'nav-link nav-toggle active' : 'nav-link nav-toggle'}
+                    aria-haspopup="true"
+                    aria-expanded={openMenu === item.label}
+                    onClick={() => toggleMenu(item.label)}
                   >
                     {item.label}
-                  </NavLink>
+                    <IconChevronDown size={16} className={openMenu === item.label ? 'chev open' : 'chev'} />
+                  </button>
+                  <div className={openMenu === item.label ? 'dropdown open' : 'dropdown'}>
+                    <ul>
+                      {item.menu.map((m) => (
+                        <li key={m.label}>
+                          {m.href ? (
+                            <a href={m.href} target="_blank" rel="noreferrer">
+                              {m.label} <IconExternal size={14} />
+                            </a>
+                          ) : (
+                            <Link
+                              to={m.to ?? item.to}
+                              onClick={() => {
+                                setOpenMenu(null);
+                                setOpen(false);
+                              }}
+                            >
+                              {m.label}
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </li>
               ))}
             </ul>

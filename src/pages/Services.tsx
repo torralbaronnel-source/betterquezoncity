@@ -13,7 +13,7 @@ import { useAsync } from '../lib/useAsync';
 export function Services() {
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') ?? '');
-  const [category, setCategory] = useState<string>('All');
+  const [category, setCategory] = useState<string>(params.get('category') ?? 'All');
   const guidesData = useAsync(loadGuidesPayload);
   const guides = guidesData.data?.items ?? [];
 

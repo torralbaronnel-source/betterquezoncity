@@ -79,7 +79,7 @@ export function Contact() {
           </article>
         </div>
 
-        <h2 className="page-h2">Emergency &amp; City Hotlines</h2>
+        <h2 id="hotlines" className="page-h2">Emergency &amp; City Hotlines</h2>
         <ul className="hotline-rows">
           {HOTLINES.map((h) => (
             <li key={h.label}>

@@ -29,7 +29,7 @@ export function Statistics() {
           ))}
         </div>
 
-        <h2 className="page-h2">Population growth</h2>
+        <h2 id="population" className="page-h2">Population growth</h2>
         <div className="chart-card">
           {POPULATION_SERIES.map((p) => (
             <div key={p.year} className="bar-row">
@@ -50,7 +50,7 @@ export function Statistics() {
           </p>
         </div>
 
-        <h2 className="page-h2">FY2027 budget in scope (per version)</h2>
+        <h2 id="budget-figures" className="page-h2">FY2027 budget in scope (per version)</h2>
         <div className="chart-card">
           {budget.loading && <p aria-busy="true">Loading budget figures…</p>}
           {budget.error && (

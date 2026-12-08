@@ -15,10 +15,14 @@ import { Services } from './pages/Services';
 import { Statistics } from './pages/Statistics';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [pathname]);
+    if (hash) {
+      document.querySelector(hash)?.scrollIntoView();
+    } else {
+      window.scrollTo({ top: 0 });
+    }
+  }, [pathname, hash]);
   return null;
 }
 

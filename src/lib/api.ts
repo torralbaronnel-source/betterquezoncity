@@ -537,3 +537,172 @@ export async function getNepNcrByDepartment(): Promise<NepDeptAmount[]> {
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 8);
 }
+
+/* ---------- PhilGEPS procurement (BetterGov transparency search) ---------- */
+
+/**
+ * Quezon City Government contracts from the PhilGEPS index behind
+ * transparency.bettergov.ph (bettergovph/transparency-dashboard, MIT).
+ * The search key below is the public, search-only key shipped in that
+ * app's own frontend bundle; it grants search access only. If it rotates,
+ * the page degrades to an error state with a link to the source site.
+ * Scope: organization_name = "CITY OF QUEZON" (the city government as
+ * procuring entity). Barangay/school/hospital entities are separate
+ * organization_name values and are not included by default.
+ */
+const PHILGEPS_HOST = 'https://search2.bettergov.ph';
+const PHILGEPS_SEARCH_KEY = '307c9f43a066a443cc37d62b45fa47fde2b39f765139dd964ea151daed65f55c';
+const QC_ORG = 'CITY OF QUEZON';
+
+export interface ProcurementContract {
+  id: string;
+  referenceId: string;
+  contractNo: string;
+  awardTitle: string;
+  noticeTitle: string;
+  awardee: string;
+  area: string;
+  category: string;
+  amount: number | null;
+  date: string | null;
+  status: string;
+}
+
+export interface ProcurementPage {
+  hits: ProcurementContract[];
+  estimatedTotal: number;
+  categories: { name: string; count: number }[];
+}
+
+interface RawProcurementHit {
+  id: string;
+  reference_id?: string;
+  contract_no?: string;
+  award_title?: string;
+  notice_title?: string;
+  awardee_name?: string;
+  area_of_delivery?: string;
+  business_category?: string;
+  contract_amount?: string | number;
+  award_date?: string;
+  award_status?: string;
+}
+
+function meiliEscape(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+async function meiliSearch<T>(index: string, body: Record<string, unknown>): Promise<T> {
+  const res = await fetch(`${PHILGEPS_HOST}/indexes/${index}/search`, {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      authorization: `Bearer ${PHILGEPS_SEARCH_KEY}`,
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw new Error(`Procurement search request failed (${res.status} ${res.statusText})`);
+  }
+  return (await res.json()) as T;
+}
+
+export type ProcurementSort = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc';
+
+const PROC_SORTS: Record<ProcurementSort, string> = {
+  'date-desc': 'award_date:desc',
+  'date-asc': 'award_date:asc',
+  'amount-desc': 'contract_amount:desc',
+  'amount-asc': 'contract_amount:asc',
+};
+
+export async function searchProcurement(opts: {
+  q?: string;
+  category?: string;
+  sort?: ProcurementSort;
+  offset?: number;
+  limit?: number;
+}): Promise<ProcurementPage> {
+  const filter = [`organization_name = "${meiliEscape(QC_ORG)}"`];
+  if (opts.category) filter.push(`business_category = "${meiliEscape(opts.category)}"`);
+  const raw = await meiliSearch<{
+    hits: RawProcurementHit[];
+    estimatedTotalHits?: number;
+    facetDistribution?: { business_category?: Record<string, number> };
+  }>('philgeps', {
+    q: opts.q ?? '',
+    limit: opts.limit ?? 20,
+    offset: opts.offset ?? 0,
+    filter,
+    sort: [PROC_SORTS[opts.sort ?? 'date-desc']],
+    facets: ['business_category'],
+    attributesToRetrieve: [
+      'id',
+      'reference_id',
+      'contract_no',
+      'award_title',
+      'notice_title',
+      'awardee_name',
+      'area_of_delivery',
+      'business_category',
+      'contract_amount',
+      'award_date',
+      'award_status',
+    ],
+  });
+  const cats = raw.facetDistribution?.business_category ?? {};
+  return {
+    estimatedTotal: raw.estimatedTotalHits ?? raw.hits.length,
+    categories: Object.entries(cats)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count),
+    hits: raw.hits.map((h) => {
+      const amt = typeof h.contract_amount === 'string' ? Number(h.contract_amount) : h.contract_amount;
+      return {
+        id: h.id,
+        referenceId: h.reference_id ?? '',
+        contractNo: h.contract_no ?? '',
+        awardTitle: h.award_title ?? '',
+        noticeTitle: h.notice_title ?? '',
+        awardee: h.awardee_name ?? '',
+        area: h.area_of_delivery ?? '',
+        category: h.business_category ?? '',
+        amount: typeof amt === 'number' && Number.isFinite(amt) ? amt : null,
+        date: h.award_date ?? null,
+        status: h.award_status ?? '',
+      };
+    }),
+  };
+}
+
+export interface ProcurementAggregate {
+  count: number;
+  total: number;
+  startDate: string | null;
+  endDate: string | null;
+}
+
+export async function getQcProcurementAggregate(): Promise<ProcurementAggregate> {
+  const raw = await meiliSearch<{
+    hits: {
+      count?: number;
+      total?: number;
+      start_date?: string;
+      end_date?: string;
+    }[];
+  }>('philgeps_organizations', {
+    q: QC_ORG,
+    limit: 20,
+  });
+  // organization_name is not a filterable attribute on this index; match exactly client-side.
+  const hit =
+    raw.hits.find((h) => (h as { organization_name?: string }).organization_name === QC_ORG) ??
+    raw.hits[0];
+  return {
+    count: hit?.count ?? 0,
+    total: hit?.total ?? 0,
+    startDate: hit?.start_date ?? null,
+    endDate: hit?.end_date ?? null,
+  };
+}

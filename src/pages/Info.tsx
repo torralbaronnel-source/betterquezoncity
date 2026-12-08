@@ -108,6 +108,13 @@ function PrivacyContent() {
           <strong>BetterGov.ph Budget API</strong> (budget.bettergov.ph) — budget figures and notices
         </li>
         <li>
+          <strong>BetterGov transparency search</strong> (search2.bettergov.ph) — PhilGEPS
+          procurement records on the Procurement page; searches are sent only when you use that page
+        </li>
+        <li>
+          <strong>juris-assets.bettergov.ph</strong> — House member portraits on the Government page
+        </li>
+        <li>
           <strong>Open-Meteo</strong> — Quezon City weather
         </li>
         <li>

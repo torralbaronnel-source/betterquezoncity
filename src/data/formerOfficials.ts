@@ -197,19 +197,128 @@ export const FORMER_OFFICIALS: FormerOfficial[] = [
     ],
   },
   {
-    name: 'Nenita Valdez · Ana Liza Rosero · Ritchie Poblacion',
-    formerOffice: 'Former Punong Barangays — Mariblo · Teacher’s Village West · Quirino 2-B (2020 SAP suspensions)',
+    name: 'Ronald Noga Tagle & Richelle Ann Formanes Santillan',
+    formerOffice:
+      'Punong Barangay & Barangay Treasurer, Quirino 3-B (Claro) — PB incumbent under Ombudsman preventive suspension (Oct 2026); listed here because the Ombudsman order is a documented public record (see also the Claro barangay profile)',
     cases: [
       {
-        title: 'Ombudsman preventive suspensions — Social Amelioration Program (SAP) Tranche 1 anomalies',
-        courtOrBody: 'Office of the Ombudsman (on DILG complaint)',
-        dateLabel: 'Preventive suspension orders, Sep 2020 (6 months)',
+        title: 'Ombudsman preventive suspension — ₱22.28M unsettled COA disallowances, alleged ghost projects',
+        courtOrBody: 'Office of the Ombudsman',
+        dateLabel: 'Preventive suspension ordered Oct 2026 (up to 6 months, without pay); MR filed 30 Oct 2026 (reported)',
         outcome:
-          'Preventive suspension (not a conviction) — administrative charges for serious dishonesty, grave misconduct, abuse of authority, conduct prejudicial to the service',
+          'Preventive suspension (not a conviction) — administrative charges for grave misconduct and gross neglect of duty, pending resolution',
         summary:
-          'Among 89 barangay captains nationwide preventively suspended for six months in Sep 2020 over SAP Tranche 1 anomalies, the DILG/PNA lists named QC Punong Barangays Nenita Valdez (Mariblo), Ana Liza Rosero (Teacher’s Village West), and Ritchie Poblacion (Quirino 2-B). Preventive suspension pending administrative resolution is not a final finding of guilt.',
+          'The Ombudsman preventively suspended Tagle and Santillan based on COA audits (2017–2023) that issued Audit Observation Memoranda and Notices of Disallowance for undocumented disbursements. Reported figures: ₱22.71M released without required disbursement vouchers (2018–2023), reduced on appeal to ₱22.28M unsettled; ~₱1.4M in 2017–2018 procurement lacked complete documents; the order alleges barangay savings were withdrawn for non-existent projects. Reports say the officials filed a motion for reconsideration and state they submitted counter-affidavits within the period — filing an MR does not by itself lift the order. Preventive suspension is not a penalty and guilt is not finally decided.',
         plainTl:
-          'Sa simpleng salita: pinahinto muna sila ng 6 na buwan noong 2020 habang iniimbestigahan ang ayuda (SAP). Hindi ito hatol na guilty — preventive lang habang dinidinig ang kaso.',
+          'Sa simpleng salita: pinahinto muna sila sa trabaho hanggang 6 na buwan habang dinidinig ang kaso. Hindi pa ito hatol na guilty. Ang nakita ng COA: ₱22.28M na gastos na kulang ang dokumento at hindi pa naaayos.',
+        sources: [
+          {
+            label: 'Office of the Ombudsman press release, 30 Oct 2026',
+            url: 'https://www.ombudsman.gov.ph/?p=135085',
+          },
+          {
+            label: 'Inquirer.net, 30 Oct 2026 (Ombudsman order)',
+            url: 'https://newsinfo.inquirer.net/2333180/ombudsman-suspends-2-qc-barangay-execs-for-undocumented-transactions',
+          },
+          {
+            label: 'GMA News Online, 30 Oct 2026',
+            url: 'https://www.gmanetwork.com/news/topstories/nation/1007733/ombudsman-suspends-2-qc-brgy-execs-over-p22-28m-unsettled-disallowances-ghost-projects/story/',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Fermin B. Bilaos',
+    formerOffice: 'Barangay Captain, Bagong Pag-asa (convicted; former official)',
+    cases: [
+      {
+        title: 'Graft (RA 3019 Sec. 3(e)) — Private security business operated inside barangay hall',
+        courtOrBody: 'RTC Quezon City Branch 98 (2018), affirmed with modified penalty by Sandiganbayan First Division (SB-18-A/R-0016, 15 Mar 2019)',
+        dateLabel: 'Sandiganbayan affirmation 15 Mar 2019',
+        outcome:
+          'Guilty — 6 years 1 month to 10 years imprisonment + perpetual disqualification from public office (penalty modified on appeal from RTC 2y1m–4y6m). Co-accused barangay officials acquitted.',
+        summary:
+          'The courts found Bilaos, then Barangay Captain of Bagong Pag-asa, allowed a private security agency (Pistoleros) to hold office and operate inside the barangay hall — government property built with public funds — causing undue injury to the barangay government. The Sandiganbayan affirmed the RTC conviction, modifying the penalty to the RA 3019 range (6y1m–10y) with perpetual disqualification. The current Bagong Pag-asa PB is a different, incumbent official; this entry concerns the former captain only.',
+        plainTl:
+          'Sa simpleng salita: hinatulan siya dahil pinahintulutan ang pribadong security business na mag-operate sa loob ng barangay hall. 6–10 taong kulong ang hatol ng Sandiganbayan.',
+        sources: [
+          {
+            label: 'Sandiganbayan decision SB-18-A/R-0016 (15 Mar 2019)',
+            url: 'https://sb.judiciary.gov.ph/wp-content/uploads/2024/08/114_SB18AR0016-DECISION-PROM-ON-3.15.2019.pdf',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Nenita Valdez',
+    formerOffice: 'Former Punong Barangay, Mariblo',
+    cases: [
+      {
+        title: 'Ombudsman preventive suspension — SAP Tranche 1 anomalies (2020)',
+        courtOrBody: 'Office of the Ombudsman (on DILG complaint)',
+        dateLabel: 'Preventive suspension order Sep 2020 (6 months)',
+        outcome:
+          'Preventive suspension (not a conviction) — among 89 PBs nationwide suspended over SAP Tranche 1 anomalies; charges include serious dishonesty/grave misconduct',
+        summary:
+          'Named in the DILG/PNA lists of 89 punong barangays preventively suspended for six months in Sep 2020 over Social Amelioration Program Tranche 1 anomalies. Preventive suspension pending administrative resolution is not a final finding of guilt.',
+        plainTl:
+          'Sa simpleng salita: pinahinto siya ng 6 na buwan noong 2020 habang iniimbestigahan ang ayuda (SAP). Preventive lang ito, hindi hatol.',
+        sources: [
+          {
+            label: 'DILG news release, 12 Sep 2020',
+            url: 'https://dilg.gov.ph/news/DILG-89-Punong-Barangays-nationwide-suspended-over-SAP-Tranche-1-anomalies/NC-2020-1307',
+          },
+          {
+            label: 'PNA, 13 Sep 2020',
+            url: 'https://www.pna.gov.ph/articles/1115277',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Ana Liza Rosero',
+    formerOffice: 'Former Punong Barangay, Teacher’s Village West',
+    cases: [
+      {
+        title: 'Ombudsman preventive suspension — SAP Tranche 1 anomalies (2020)',
+        courtOrBody: 'Office of the Ombudsman (on DILG complaint)',
+        dateLabel: 'Preventive suspension order Sep 2020 (6 months)',
+        outcome:
+          'Preventive suspension (not a conviction) — among 89 PBs nationwide suspended over SAP Tranche 1 anomalies',
+        summary:
+          'Named in the DILG/PNA lists of 89 punong barangays preventively suspended for six months in Sep 2020 over SAP Tranche 1 anomalies. Preventive suspension pending administrative resolution is not a final finding of guilt.',
+        plainTl:
+          'Sa simpleng salita: pinahinto siya ng 6 na buwan noong 2020 habang iniimbestigahan ang ayuda (SAP). Preventive lang ito, hindi hatol.',
+        sources: [
+          {
+            label: 'DILG news release, 12 Sep 2020',
+            url: 'https://dilg.gov.ph/news/DILG-89-Punong-Barangays-nationwide-suspended-over-SAP-Tranche-1-anomalies/NC-2020-1307',
+          },
+          {
+            label: 'PNA, 13 Sep 2020',
+            url: 'https://www.pna.gov.ph/articles/1115277',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Ritchie Poblacion',
+    formerOffice: 'Former Punong Barangay, Quirino 2-B',
+    cases: [
+      {
+        title: 'Ombudsman preventive suspension — SAP Tranche 1 anomalies (2020)',
+        courtOrBody: 'Office of the Ombudsman (on DILG complaint)',
+        dateLabel: 'Preventive suspension order Sep 2020 (6 months)',
+        outcome:
+          'Preventive suspension (not a conviction) — among 89 PBs nationwide suspended over SAP Tranche 1 anomalies',
+        summary:
+          'Named in the DILG/PNA lists of 89 punong barangays preventively suspended for six months in Sep 2020 over SAP Tranche 1 anomalies. Preventive suspension pending administrative resolution is not a final finding of guilt.',
+        plainTl:
+          'Sa simpleng salita: pinahinto siya ng 6 na buwan noong 2020 habang iniimbestigahan ang ayuda (SAP). Preventive lang ito, hindi hatol.',
         sources: [
           {
             label: 'DILG news release, 12 Sep 2020',

@@ -91,9 +91,12 @@ export function FormerOfficialsPage() {
         <ul className="rules-list">
           <li>
             This page covers former QC mayors, city administrators, councilors, department heads, and
-            barangay captains whose cases reached a court decision or an Ombudsman order reported by
-            reputable outlets (SC, Sandiganbayan, PNA, GMA, Inquirer, Rappler, Philstar, ABS-CBN,
-            Tribune, DILG).
+            barangay officials (punong barangays and treasurers) whose cases reached a court decision
+            or an Ombudsman order reported by reputable outlets (SC, Sandiganbayan, Ombudsman, PNA,
+            GMA, Inquirer, Rappler, Philstar, ABS-CBN, Tribune, DILG). An incumbent punong barangay
+            under Ombudsman preventive suspension (Quirino 3-B, Claro) is included here because the
+            order is a documented public record — the same case also appears on that barangay&apos;s
+            profile page.
           </li>
           <li>
             It is not a complete list of every QC case ever filed — only entries this portal has

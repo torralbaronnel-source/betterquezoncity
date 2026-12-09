@@ -162,6 +162,10 @@ export function OfficialDetailPage() {
           </a>{' '}
           · snapshot synced {formatDate(servants.data?.fetchedAt)}
         </p>
+        <p className="stat-note">
+          Profile text is as published by the Quezon City Government (LGU source); biographical
+          and achievements claims have not been independently verified by this portal.
+        </p>
 
         {person.image && (
           <figure className="article-hero">
@@ -410,6 +414,18 @@ export function Government() {
         ) : null}
 
         <OfficialsSection />
+
+        <h2 className="page-h2">2025 Elections — Complete Results</h2>
+        <p className="page-lede">
+          The officials profiled on this page are the winners of the May 2025 elections. The full
+          record — every candidate on the ballot, including defeated candidates with their vote
+          totals — is kept on a separate page so this directory stays a neutral civic reference.
+        </p>
+        <p>
+          <Link to="/government/elections" className="btn btn-outline">
+            View complete 2025 results <IconArrowRight size={18} />
+          </Link>
+        </p>
 
         <h2 className="page-h2">Official Directory</h2>
         <div className="cards">

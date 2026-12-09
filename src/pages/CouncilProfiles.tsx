@@ -87,6 +87,10 @@ function ProfileView({
           </a>{' '}
           · snapshot synced {formatDate(fetchedAt)}
         </p>
+        <p className="stat-note">
+          Profile content is as published by the council (LGU source) and has not been
+          independently verified against national records.
+        </p>
 
         {image && (
           <figure className="article-hero">

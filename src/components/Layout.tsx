@@ -59,6 +59,7 @@ const NAV: NavEntry[] = [
     menu: [
       { label: 'City Council (synced directory)', to: '/government#city-council' },
       { label: 'Other city officials', to: '/government#city-officials' },
+      { label: '2025 election results (all candidates)', to: '/government/elections' },
       { label: 'Barangay Directory (142)', to: '/government/barangays' },
       { label: 'Barangay Officials', to: '/inside/quezon-city-barangay-officials/' },
       { label: 'Department Directory', to: '/inside/departments/' },

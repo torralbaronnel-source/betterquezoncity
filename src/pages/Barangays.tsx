@@ -37,7 +37,8 @@ export function BarangaysPage() {
         <p className="stat-note">
           Population and household counts are from the barangay registry (RBI) as published by the
           city — not PSA census figures, so they may differ from Philippine Statistics Authority
-          census counts.
+          census counts. This directory lists incumbent officials (2023 BSKE winners) as published
+          by the city; defeated candidates are not included.
         </p>
 
         <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>

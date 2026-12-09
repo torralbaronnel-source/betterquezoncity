@@ -170,6 +170,11 @@ export function CouncilorDetail() {
         {councilor.backgroundText && (
           <section aria-labelledby="background-heading">
             <h2 id="background-heading" className="page-h2">Background</h2>
+            <p className="stat-note">
+              The biographical text below is reproduced from the official council profile as
+              published by the LGU (qccouncil.quezoncity.gov.ph). This portal has not independently
+              verified education, achievements, or affiliation claims.
+            </p>
             <div className="prose">
               <BackgroundSections text={councilor.backgroundText} />
             </div>

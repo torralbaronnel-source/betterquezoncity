@@ -8,6 +8,7 @@ import { Contact } from './pages/Contact';
 import { CouncilorDetail } from './pages/CouncilorDetail';
 import { BarangayDetailPage, BarangaysPage } from './pages/Barangays';
 import { CitySecretaryPage, ViceMayorPage } from './pages/CouncilProfiles';
+import { ElectionsPage } from './pages/Elections';
 import { Government, OfficialDetailPage } from './pages/Government';
 import { HealthCentersPage } from './pages/HealthCenters';
 import { Home } from './pages/Home';
@@ -59,6 +60,7 @@ export function App() {
           <Route path="government/vice-mayor" element={<ViceMayorPage />} />
           <Route path="government/city-secretary" element={<CitySecretaryPage />} />
           <Route path="government/official/:slug" element={<OfficialDetailPage />} />
+          <Route path="government/elections" element={<ElectionsPage />} />
           <Route path="government/barangays" element={<BarangaysPage />} />
           <Route path="government/barangay/:slug" element={<BarangayDetailPage />} />
           <Route path="health-centers" element={<HealthCentersPage />} />

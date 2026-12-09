@@ -245,13 +245,42 @@ function SitemapContent() {
         ))}
       </ul>
       <h2>Official resources</h2>
+      <h3>BetterGov.ph transparency tools (volunteer-run, free public data — not government websites)</h3>
+      <ul className="sitemap-list">
+        <li><a href="https://bettergov.ph/" target="_blank" rel="noreferrer">BetterGov.ph portal</a> — volunteer-run national portal: services, guides, and news</li>
+        <li><a href="https://transparency.bettergov.ph/" target="_blank" rel="noreferrer">BetterGov Transparency Portal</a> — search procurement (PhilGEPS), DPWH projects, budget, and BIR tax collections in one place</li>
+        <li><a href="https://budget.bettergov.ph" target="_blank" rel="noreferrer">BetterGov Budget Portal (national)</a> — GAA 2020–2026, NEP 2027, House bill, hearings · <a href="https://budget.bettergov.ph/docs" target="_blank" rel="noreferrer">Budget API docs</a></li>
+        <li><a href="https://data.bettergov.ph/" target="_blank" rel="noreferrer">BetterGov Open Data Portal</a> — public datasets incl. BIR collections (dataset 20), BIR regional collections (8), BIR zonal values (17) · <a href="https://data.bettergov.ph/docs" target="_blank" rel="noreferrer">Open Data API docs</a></li>
+        <li><a href="https://saln.bettergov.ph/" target="_blank" rel="noreferrer">SALN Tracker PH</a> — publicly released SALNs of national officials (aggregator; originals from Ombudsman/House/Senate)</li>
+        <li><a href="https://bettergov.ph/guides" target="_blank" rel="noreferrer">BetterGov Guides</a> — plain-language filing guides (e.g., BIR Form 1701A)</li>
+        <li><a href="https://juris.ph/" target="_blank" rel="noreferrer">Juris.ph</a> — search Supreme Court decisions and Republic Acts</li>
+        <li><a href="https://dynasties.bettergov.ph/" target="_blank" rel="noreferrer">Dynasties (BetterGov research)</a> — dataset on political dynasties in election results</li>
+        <li><a href="https://lgu.bettergov.ph/" target="_blank" rel="noreferrer">BetterGov LGU project</a> (lgu.bettergov.ph)</li>
+        <li><a href="https://about.bettergov.ph/" target="_blank" rel="noreferrer">About BetterGov.ph / all projects</a></li>
+      </ul>
+      <h3>Quezon City Government (official LGU)</h3>
       <ul className="sitemap-list">
         <li><a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">Quezon City Government (official)</a></li>
         <li><a href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">QC E-Services</a></li>
-        <li><a href={BUDGET_PORTAL_URL} target="_blank" rel="noreferrer">Quezon City Budget Portal (FY2027)</a></li>
-        <li><a href="https://budget.bettergov.ph" target="_blank" rel="noreferrer">BetterGov.ph Budget Portal (national)</a></li>
+        <li><a href={BUDGET_PORTAL_URL} target="_blank" rel="noreferrer">Quezon City Budget Portal (FY2027) — this community</a></li>
+      </ul>
+      <h3>National government (official)</h3>
+      <ul className="sitemap-list">
+        <li><a href="https://www.gov.ph/" target="_blank" rel="noreferrer">Gov.PH</a> — official portal of the Republic of the Philippines</li>
+        <li><a href="https://www.officialgazette.gov.ph/" target="_blank" rel="noreferrer">Official Gazette</a> — laws, issuances, and official publications</li>
+        <li><a href="https://www.coa.gov.ph/reports/annual-audit-reports/" target="_blank" rel="noreferrer">Commission on Audit — Annual Audit Reports</a></li>
+        <li><a href="https://comelec.gov.ph/" target="_blank" rel="noreferrer">Commission on Elections (COMELEC)</a> · <a href="https://2025electionresults.comelec.gov.ph/" target="_blank" rel="noreferrer">2025 results dashboard</a></li>
+        <li><a href="https://www.dbm.gov.ph/" target="_blank" rel="noreferrer">Department of Budget and Management (DBM)</a> — national budget documents</li>
+        <li><a href="https://fdpp.dilg.gov.ph/" target="_blank" rel="noreferrer">DILG Full Disclosure Policy Portal</a> — LGU budget/procurement postings</li>
+        <li><a href="https://psa.gov.ph/" target="_blank" rel="noreferrer">Philippine Statistics Authority (PSA)</a> — census &amp; PSGC</li>
+        <li><a href="https://www.bir.gov.ph/" target="_blank" rel="noreferrer">Bureau of Internal Revenue (BIR)</a> — taxes, forms, RDOs</li>
+        <li><a href="https://philgeps.gov.ph/" target="_blank" rel="noreferrer">PhilGEPS</a> — Philippine Government Electronic Procurement System</li>
+        <li><a href="https://www.ombudsman.gov.ph/" target="_blank" rel="noreferrer">Office of the Ombudsman</a> — SALN copies &amp; complaints</li>
+        <li><a href="https://elibrary.judiciary.gov.ph/" target="_blank" rel="noreferrer">Supreme Court E-Library</a> — decisions &amp; jurisprudence</li>
+        <li><a href="https://sb.judiciary.gov.ph/" target="_blank" rel="noreferrer">Sandiganbayan</a> — anti-graft court decisions</li>
         <li><a href="https://data.gov.ph" target="_blank" rel="noreferrer">Open Data Philippines</a></li>
-        <li><a href="https://www.foi.gov.ph" target="_blank" rel="noreferrer">Freedom of Information</a></li>
+        <li><a href="https://www.foi.gov.ph" target="_blank" rel="noreferrer">Freedom of Information</a> — request government records</li>
+        <li><a href="https://blgf.gov.ph" target="_blank" rel="noreferrer">BLGF Portal</a> — local treasury/finance</li>
       </ul>
     </>
   );

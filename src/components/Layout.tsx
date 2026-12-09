@@ -349,6 +349,11 @@ export function Layout() {
               <li><a href="https://www.foi.gov.ph" target="_blank" rel="noreferrer">Freedom of Information <IconExternal size={14} /></a></li>
               <li><a href="https://blgf.gov.ph" target="_blank" rel="noreferrer">BLGF Portal <IconExternal size={14} /></a></li>
               <li><a href="https://budget.bettergov.ph" target="_blank" rel="noreferrer">BetterGov Budget Portal <IconExternal size={14} /></a></li>
+              <li><a href="https://transparency.bettergov.ph/" target="_blank" rel="noreferrer">BetterGov Transparency Portal <IconExternal size={14} /></a></li>
+              <li><a href="https://data.bettergov.ph/" target="_blank" rel="noreferrer">BetterGov Open Data Portal <IconExternal size={14} /></a></li>
+              <li><a href="https://saln.bettergov.ph/" target="_blank" rel="noreferrer">SALN Tracker PH <IconExternal size={14} /></a></li>
+              <li><a href="https://www.coa.gov.ph/reports/annual-audit-reports/" target="_blank" rel="noreferrer">COA Audit Reports <IconExternal size={14} /></a></li>
+              <li><a href="https://comelec.gov.ph/" target="_blank" rel="noreferrer">COMELEC <IconExternal size={14} /></a></li>
             </ul>
           </nav>
         </div>

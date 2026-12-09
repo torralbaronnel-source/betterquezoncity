@@ -189,7 +189,6 @@ export function Government() {
   const councilors = councilData.data?.councilors ?? [];
   const vmName = councilData.data?.viceMayor?.name ?? 'Gian Carlo G. Sotto';
   const vmPhoto = councilData.data?.viceMayor?.photo ?? null;
-  const citySecretary = councilData.data?.citySecretary ?? null;
   const groups = groupCouncilors(councilors);
   const districts = useAsync(getQCDistricts);
 
@@ -411,13 +410,6 @@ export function Government() {
 
         <h2 className="page-h2">Official Directory</h2>
         <div className="cards">
-          {citySecretary && (
-            <Link className="card link-card" to="/government/city-secretary">
-              <span className="card-office">Council Secretary</span>
-              <h3>Office of the City Secretary</h3>
-              <p>Secretary to the Sangguniang Panlungsod — functions, contacts, and citizen charter info synced from the council site.</p>
-            </Link>
-          )}
           <Link className="card link-card" to="/government/barangays">
             <span className="card-office">142 barangays</span>
             <h3>Barangay Directory</h3>

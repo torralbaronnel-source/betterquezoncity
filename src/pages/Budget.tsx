@@ -239,7 +239,9 @@ function HouseOnlySection({ projects }: { projects: ProjectRow[] }) {
                   </td>
                   <td>{r.rep}</td>
                   <td>{r.office ?? '—'}</td>
-                  <td>{r.house_php != null ? formatPhp(r.house_php) : '—'}</td>
+                  <td title={r.house_php != null ? formatPhp(r.house_php) : undefined}>
+                    {r.house_php != null ? formatCompactPhp(r.house_php) : '—'}
+                  </td>
                   <td>
                     {pdf ? (
                       <a href={pdf} target="_blank" rel="noreferrer">
@@ -328,8 +330,8 @@ export function Budget() {
           <>
             <p className="budget-lede">
               <strong>{data.total} projects</strong> for Quezon City in the 2027 budget. The NEP lists{' '}
-              {data.nep.rows} of them, for {formatPhp(data.nep.php)}; the House bill lists{' '}
-              {data.house.rows}, for {formatPhp(data.house.php)}. The versions are compared, never
+              {data.nep.rows} of them, for {formatCompactPhp(data.nep.php)}; the House bill lists{' '}
+              {data.house.rows}, for {formatCompactPhp(data.house.php)}. The versions are compared, never
               added. Projects found in only one version are candidates to check, not confirmed changes.
               {data.unconfirmed > 0 && (
                 <> {data.unconfirmed} matches are unconfirmed pairings flagged by the API.</>
@@ -338,12 +340,12 @@ export function Budget() {
 
             <div className="stat-grid">
               <div className="stat-card">
-                <span className="stat-value">{formatPhp(data.nep.php)}</span>
+                <span className="stat-value" title={formatPhp(data.nep.php)}>{formatCompactPhp(data.nep.php)}</span>
                 <span className="stat-label">NEP (per version)</span>
                 <span className="stat-note">{data.nep.rows} projects</span>
               </div>
               <div className="stat-card">
-                <span className="stat-value">{formatPhp(data.house.php)}</span>
+                <span className="stat-value" title={formatPhp(data.house.php)}>{formatCompactPhp(data.house.php)}</span>
                 <span className="stat-label">House bill (per version)</span>
                 <span className="stat-note">{data.house.rows} projects</span>
               </div>

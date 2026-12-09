@@ -774,7 +774,9 @@ export async function getAwardeeAggregate(
   const raw = await meiliSearch<{
     hits: { awardee_name?: string; count?: number; total?: number }[];
   }>('philgeps_awardees', { q: name, limit: 20 });
-  const hit = raw.hits.find((h) => h.awardee_name === name) ?? raw.hits[0];
+  // Exact match only — a fuzzy first hit would attribute another
+  // company's nationwide totals to this awardee.
+  const hit = raw.hits.find((h) => h.awardee_name === name);
   if (!hit) return null;
   return { count: hit.count ?? 0, total: hit.total ?? 0 };
 }

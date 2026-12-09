@@ -159,6 +159,7 @@ export function CouncilorDetail() {
           committee={councilor.committee}
           ordinanceCount={councilor.ordinances.length}
           resolutionCount={councilor.resolutions.length}
+          recordKey={councilor.slug}
         />
 
         <div className="cards two-cards">

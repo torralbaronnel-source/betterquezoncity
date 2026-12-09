@@ -184,6 +184,7 @@ export function OfficialDetailPage() {
                 ? 'vice-mayor'
                 : 'official'
           }
+          recordKey={slug}
         />
 
         {slug === 'mayor-joy-belmonte' ? (

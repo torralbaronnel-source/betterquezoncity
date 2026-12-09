@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { IconExternal } from './icons';
 import { RACES_2025 } from '../data/elections2025';
+import { CITY_AUDIT, getPersonalIssues } from '../data/publicRecord';
 
 export type OfficialKind = 'mayor' | 'vice-mayor' | 'councilor' | 'secretary' | 'official';
 
@@ -98,6 +99,7 @@ export function TermRecord({
   committee,
   ordinanceCount,
   resolutionCount,
+  recordKey,
 }: {
   name: string;
   kind: OfficialKind;
@@ -105,11 +107,14 @@ export function TermRecord({
   committee?: string | null;
   ordinanceCount?: number;
   resolutionCount?: number;
+  /** Portal slug used to look up documented personal issues (publicRecord.ts). */
+  recordKey?: string;
 }) {
   const match =
     kind === 'mayor' || kind === 'vice-mayor'
       ? findElection2025(name)
       : findElection2025(name, districtLabel);
+  const issues = getPersonalIssues(recordKey);
   return (
     <section aria-labelledby="term-record-heading">
       <h2 id="term-record-heading" className="page-h2">Term record — what the public record shows</h2>
@@ -169,18 +174,68 @@ export function TermRecord({
           </li>
         )}
         <li>
-          <strong>City audit context:</strong> COA issued Quezon City an unmodified opinion on its
-          CY2024 financial statements (fifth straight year), and COA&apos;s 2024 Annual Financial
-          Report puts city revenue at ₱31.434 billion. This is city-level context for officials in
-          office during the audited years — not a personal grade.{' '}
-          <Link to="/budget#accountability-heading">Accountability sources</Link>
+          <strong>City audit (COA):</strong> {CITY_AUDIT.opinions} COA&apos;s 2024 Annual Financial
+          Report puts QC revenue at ₱{CITY_AUDIT.revenue2024B} billion in 2024 (up from ₱
+          {CITY_AUDIT.revenue2023B} billion in 2023; real property tax ₱{CITY_AUDIT.rpt2024B}B) —
+          the highest among 1,694 LGUs covered. This is city-level context for officials in office
+          during the audited years, not a personal grade.{' '}
+          <Link to="/budget#accountability-heading">Full audit details &amp; sources</Link>
+          <br />
+          <em>{CITY_AUDIT.plainTl}</em>
         </li>
         <li>
-          <strong>Issues in the public record:</strong> this portal lists an issue only with a
-          verifiable citation (COA findings or disallowances, court/Ombudsman decisions, COMELEC
-          records). No such item is listed for this official in the sources checked as of Dec 2026 —
-          that is not a clearance. The checkable personal records are the salary schedule and SALN
-          status on this page. Found a documented item? Report it via GitHub with the source link.
+          <strong>Personal audit records:</strong> (1) Salary — prescribed by national schedule
+          (DBM), shown below; salary is pay for the office, not personal wealth. (2) SALN —
+          the official&apos;s sworn declaration of assets, liabilities, and net worth, shown below;
+          no public SALN entry was found for this official in the databases checked as of Dec 2026,
+          and copies may be requested from the Ombudsman. (3) COA disallowances — when COA
+          disapproves a transaction in audit, it issues a Notice of Disallowance; this portal names
+          a person only when COA/Ombudsman/court records name them (see issues below).
+          <br />
+          <em>
+            Sa simpleng salita: suweldo = bayad sa trabaho. SALN = listahan ng ari-arian at utang.
+            Disallowance = gastos na hindi inaprubahan ng COA at kailangang ayusin/isauli ayon sa
+            proseso — hindi agad ibig sabihin guilty ang tao, may appeal pa.
+          </em>
+        </li>
+        <li>
+          <strong>Issues in the public record:</strong>{' '}
+          {issues.length > 0 ? (
+            <>
+              Documented item(s) naming this official/barangay leadership:
+              {issues.map((iss) => (
+                <span key={iss.title}>
+                  <br />
+                  <strong>{iss.title}</strong> ({iss.dateLabel}). {iss.summary}{' '}
+                  <em>{iss.plainTl}</em> Sources:{' '}
+                  {iss.sources.map((s, si) => (
+                    <span key={s.url}>
+                      {si > 0 ? ' · ' : ''}
+                      <a href={s.url} target="_blank" rel="noreferrer">
+                        {s.label} <IconExternal size={14} />
+                      </a>
+                    </span>
+                  ))}
+                  .
+                </span>
+              ))}
+            </>
+          ) : (
+            <>
+              This portal lists an issue only with a verifiable citation (COA findings or
+              disallowances naming the person, court/Ombudsman decisions, COMELEC records). No such
+              item naming this official was found in the sources checked as of Dec 2026. That is{' '}
+              <strong>not</strong> a clearance — it means no documented item was found in those
+              checks. The records anyone can verify are the COA reports and the SALN status above.
+              Found a documented item? Report it via GitHub with the source link.
+              <br />
+              <em>
+                Sa simpleng salita: “walang nakita” ay hindi nangangahulugang malinis — ibig sabihin
+                lang, wala kaming nahanap na dokumentadong kaso sa COA/COMELEC/Ombudsman/korte sa
+                checks namin.
+              </em>
+            </>
+          )}
         </li>
       </ul>
     </section>

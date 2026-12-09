@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IconArrowRight, IconExternal, IconMail, IconPhone, IconSearch } from '../components/icons';
+import { getPersonalIssues } from '../data/publicRecord';
 import { BARANGAY_HONORARIA_MAX } from '../data/salaries';
 import { formatPhp } from '../lib/api';
 import { formatDate, loadBarangaysPayload, type QcBarangay } from '../lib/qcContent';
@@ -176,6 +177,7 @@ export function BarangayDetailPage() {
   }
 
   const b = barangay;
+  const issues = getPersonalIssues(b.slug);
   return (
     <div className="page">
       <div className="container narrow">
@@ -242,6 +244,35 @@ export function BarangayDetailPage() {
             value={`${formatPhp(BARANGAY_HONORARIA_MAX.skChairperson.step1)} /month · SG ${BARANGAY_HONORARIA_MAX.skChairperson.grade}`}
           />
         </div>
+
+        {issues.length > 0 && (
+          <section aria-labelledby="barangay-issues-heading">
+            <h2 id="barangay-issues-heading" className="page-h2">
+              Public record &amp; issues (barangay officials)
+            </h2>
+            {issues.map((iss) => (
+              <article key={iss.title} className="card" style={{ marginBottom: '1rem' }}>
+                <p className="card-office">{iss.dateLabel}</p>
+                <h3>{iss.title}</h3>
+                <p className="card-desc">{iss.summary}</p>
+                <p className="stat-note">
+                  <em>{iss.plainTl}</em>
+                </p>
+                <p className="stat-note">
+                  Sources:{' '}
+                  {iss.sources.map((s, si) => (
+                    <span key={s.url}>
+                      {si > 0 ? ' · ' : ''}
+                      <a href={s.url} target="_blank" rel="noreferrer">
+                        {s.label} <IconExternal size={14} />
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              </article>
+            ))}
+          </section>
+        )}
 
         <h2 className="page-h2">Contact</h2>
         <div className="cards">

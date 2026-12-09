@@ -24,6 +24,7 @@ interface ProfileViewProps {
   retry: () => void;
   salary?: { label: string; entry: SalaryEntry; legalBasis: string } | null;
   termKind?: OfficialKind;
+  recordKey?: string;
 }
 
 function ProfileView({
@@ -37,6 +38,7 @@ function ProfileView({
   retry,
   salary,
   termKind,
+  recordKey,
 }: ProfileViewProps) {
   if (loading) {
     return (
@@ -102,6 +104,7 @@ function ProfileView({
         <TermRecord
           name={profile.name && profile.name !== title ? profile.name : title}
           kind={termKind ?? 'official'}
+          recordKey={recordKey}
         />
 
         {salary && (
@@ -167,6 +170,7 @@ export function ViceMayorPage() {
       error={council.error}
       retry={council.retry}
       termKind="vice-mayor"
+      recordKey="vice-mayor-gian-carlo-sotto"
     />
   );
 }
@@ -184,6 +188,7 @@ export function CitySecretaryPage() {
       error={council.error}
       retry={council.retry}
       termKind="secretary"
+      recordKey="city-secretary"
     />
   );
 }

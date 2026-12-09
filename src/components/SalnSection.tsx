@@ -21,6 +21,13 @@ export function SalnSection({ name }: { name: string }) {
       <h2 id="saln-heading" className="page-h2">
         SALN — Assets, Liabilities &amp; Net Worth
       </h2>
+      <p className="stat-note">
+        <strong>Sa simpleng salita:</strong> ang SALN ay listahan ng ari-arian (assets), utang
+        (liabilities), at net worth (assets minus utang) na isinusumpa ng opisyal. Ginagamit ito
+        para makita kung lumaki o bumaba ang yaman habang nakaupo sa puwesto — pero sariling
+        deklarasyon ito ng opisyal, hindi garantisadong tama. Ang suweldo (see salary schedule on
+        this page) ay hindi kasama bilang “yaman”; SALN ang personal na audit ng yaman.
+      </p>
 
       {records.length > 0 ? (
         <>
@@ -82,11 +89,13 @@ export function SalnSection({ name }: { name: string }) {
               Ombudsman (Deputy Ombudsman for Luzon).
             </li>
             <li>
-              Under Ombudsman Memorandum Circular No. 3 (2025), copies of SALNs filed with the
-              Ombudsman — including local officials’ — may be requested from its Public Assistance
-              and Corruption Prevention Office/Bureaus (redacted copies; requesters who publish
-              SALN-derived material undertake to furnish the Ombudsman a copy or link within five
-              days). See{' '}
+              <strong>Paano humingi ng kopya (step by step):</strong> (1) Mag-request sa Ombudsman
+              Public Assistance and Corruption Prevention Office/Bureau (local officials file with
+              the Deputy Ombudsman for Luzon). (2) Makakatanggap ng <strong>redacted copy</strong> —
+              tinanggal ang home address, pangalan ng minor children, signatures, at contact
+              details para sa privacy/security. (3) Kung ipu-publish ang SALN-derived material,
+              kailangang ipadala sa Ombudsman ang kopya o link ng published material sa loob ng
+              limang araw (undertaking under MC No. 3, 2025). See{' '}
               <a href={OMBUDSMAN_SALN_URL} target="_blank" rel="noreferrer">
                 how to request a SALN copy <IconExternal size={14} />
               </a>{' '}
@@ -94,7 +103,8 @@ export function SalnSection({ name }: { name: string }) {
               <a href={GAZETTE_SALN_URL} target="_blank" rel="noreferrer">
                 Official Gazette SALN guide <IconExternal size={14} />
               </a>
-              .
+              . <em>Hanggang walang public release, hindi kami maglalagay ng numero — hula lang iyon
+              at hindi public record.</em>
             </li>
           </ul>
         </div>

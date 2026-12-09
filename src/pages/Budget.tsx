@@ -337,6 +337,26 @@ export function Budget() {
               .
             </li>
             <li>
+              <strong>City audit in plain language.</strong> “Unmodified opinion” means COA found
+              the city&apos;s financial statements fairly presented in all material respects —{' '}
+              <em>sa simpleng salita: walang nakitang material na mali sa presentation ng pera ng
+              lungsod.</em>{' '}
+              It is not a grade for services, and it does not erase audit observations. A sixth
+              straight unmodified opinion covering CY2025 was announced by the city in June 2026;
+              read the report itself on the COA page above. Key COA-reported figures (2024 Annual
+              Financial Report, via Philstar): total revenue ₱31.434B in 2024 vs ₱29.143B in 2023;
+              real property tax ₱10.32B vs ₱9.99B; socialized-housing collections ₱974.151M vs
+              ₱895.751M. A <strong>disallowance</strong> is COA&apos;s disapproval in audit of a
+              transaction, in whole or in part (COA Circular No. 2009-006) —{' '}
+              <a href="https://www.coa.gov.ph/FAQS/what-is-disallowance" target="_blank" rel="noreferrer">
+                COA FAQ <IconExternal size={14} />
+              </a>{' '}
+              <em>(sa simpleng salita: gastos na hindi inaprubahan ng COA; may appeal at settlement
+              process, hindi agad hatol)</em>. This portal names a person in an issue only when
+              COA/Ombudsman/court records name them — see the documented barangay case on the
+              Quirino 3-B (Claro) profile.
+            </li>
+            <li>
               <strong>DILG Full Disclosure Policy Portal.</strong> Quezon City&apos;s legally
               required postings — annual budget report, procurement plan, bid results, statements of
               receipts and expenditures, fund utilizations, and more — validated by the Department

@@ -7,7 +7,7 @@ import {
   IconPhone,
   IconPin,
 } from '../components/icons';
-import { HOTLINES, OFFICIAL_LINKS } from '../data/qc';
+import { HOTLINES, MAINTAINER_EMAIL, OFFICIAL_LINKS } from '../data/qc';
 
 export function Contact() {
   return (
@@ -117,6 +117,9 @@ export function Contact() {
           <Link className="btn btn-primary" to="/feedback">
             Send a correction or dataset <IconArrowRight size={18} />
           </Link>
+          <a className="btn btn-outline" href={`mailto:${MAINTAINER_EMAIL}`}>
+            <IconMail size={18} /> Email the maintainer (confidential)
+          </a>
         </div>
       </div>
     </div>

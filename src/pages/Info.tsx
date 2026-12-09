@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { BUDGET_PORTAL_URL, OFFICIAL_LINKS } from '../data/qc';
+import { BUDGET_PORTAL_URL, MAINTAINER_EMAIL, OFFICIAL_LINKS } from '../data/qc';
 
 export type InfoKind = 'faq' | 'terms' | 'privacy' | 'accessibility' | 'sitemap';
 
@@ -81,8 +81,10 @@ function FaqContent() {
         For city services and concerns, contact the city directly (see the Contact page, or dial QC
         Helpline 122). For this portal itself — wrong or outdated information, broken pages,
         datasets to add, verified records, or change requests — use the{' '}
-        <Link to="/feedback">Send a Correction or Dataset</Link> page. Submissions go to the
-        public GitHub tracker and are checked against the cited source before anything is
+        <Link to="/feedback">Send a Correction or Dataset</Link> page — public GitHub forms for
+        ordinary submissions, or a direct email to the maintainer (
+        <a href={`mailto:${MAINTAINER_EMAIL}`}>{MAINTAINER_EMAIL}</a>) when the matter is
+        confidential. Submissions are checked against the cited source before anything is
         changed.
       </p>
     </>

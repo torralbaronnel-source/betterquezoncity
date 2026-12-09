@@ -30,6 +30,7 @@ const LABELS = {
   '/health-centers': 'Health Centers Directory',
   '/bir': 'BIR Taxes & RDO Finder',
   '/budget': 'Budget & Transparency',
+  '/letter': 'Write a Letter',
   '/procurement': 'Procurement Contracts',
   '/statistics': 'Statistics',
   '/public-notices': 'Public Notices',
@@ -66,6 +67,8 @@ const EXACT = {
     'BIR in Quezon City: RDO finder for all 142 barangays (RDO 28/38/39/40), tax deadlines, TRAIN calculators, forms, zonal values, and collections data.',
   '/budget':
     'Quezon City FY2027 budget transparency: NEP vs House Bill amounts, hearings, COA audit record, and procurement — from the BetterGov.ph Budget API.',
+  '/letter':
+    'Write to your Quezon City representative about FY2027 DPWH projects: explanation, documents, and accountability — on the budget portal.',
   '/procurement':
     'Quezon City procurement contracts from PhilGEPS: awards searchable and downloadable as CSV, free for public reuse with attribution.',
   '/statistics':
@@ -91,6 +94,7 @@ const PREFIX = [
   { re: /^\/government\/councilor\//, title: 'Councilor Profile', description: 'Quezon City councilor profile: term record, committee role, authored measures, and cited public records.' },
   { re: /^\/government\/(vice-mayor|city-secretary|official)\//, title: 'City Official Profile', description: 'Quezon City official profile: term record, salary schedule, SALN status, and cited public records.' },
   { re: /^\/news\//, title: 'City News', description: 'Quezon City government news article synced from quezoncity.gov.ph, labeled LGU-published.' },
+  { re: /^\/letter\//, title: 'Letter to Your Representative', description: 'Letter to your Quezon City representative on FY2027 DPWH projects, with annexes of inserted, adjusted, and dropped lines — on the budget portal.' },
   { re: /^\/inside\//, title: 'Quezon City Government Page', description: 'Official Quezon City Government page mirrored for readability and labeled LGU-published; verify against the source page.' },
 ];
 

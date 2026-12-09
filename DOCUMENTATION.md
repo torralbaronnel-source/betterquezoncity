@@ -181,6 +181,8 @@ traced to its author in one click.
 
 | 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Upstream PR #132 closed, fork deleted (`bettergovph/ai-budget`) | — | Closed the community-portal link PR and deleted the torralbaronnel-source/ai-budget fork at maintainer request: QC budget portal stays standalone (own repo, Lovable-hosted); no upstream fork/PR remains | Open upstream PR + fork left over from integration exploration | `d02f60e` (closed unmerged) | Maintainer correction: standalone lang tayo. The PR diff is preserved in this repo history only as the closed PR record; reopening would require a fresh fork+PR | this commit |
 
+| 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Budget portal hearings page (`betterquezoncity-budget` PR #3) | New /hearings page searching FY2027 House budget hearing records mentioning Quezon City (GET /api/v1/hearings/search): topic cards with agency/date/outcome, summary, first matching moment with timestamp video link, full-record link; outcome filter + load-more with retry; nav link added. API audit: portal previously unused hearings/documents/regions/reconciliation/budget-cycle endpoints | — | No way to search what was said about QC in the hearings from the budget portal | `2987bc3` | Maintainer instruction: check other APIs and upgrade budget features. Short PR per identity rule |
+
 ## 5. Bug log (recurring / notable)
 
 | Date | Bug | Root cause | Fix / prevention |

@@ -21,6 +21,8 @@ const SITE = 'https://betterquezoncity.org';
 const LABELS = {
   '/services': 'Services',
   '/government': 'Government',
+  '/government/vice-mayor': 'Vice Mayor',
+  '/government/city-secretary': 'City Secretary to the Sanggunian',
   '/government/elections': '2025 Election Results',
   '/government/former-officials': 'Former Officials — Documented Cases',
   '/government/barangays': 'Barangay Directory (142)',
@@ -48,6 +50,10 @@ const EXACT = {
     'Quezon City government: mayor, vice mayor, city council, department heads, election results, and documented former-official cases from court/Ombudsman records.',
   '/government/barangays':
     'All 142 Quezon City barangays: Punong Barangay, kagawads, SK Chairperson and SK council where published, contacts, and PSA 2024 population.',
+  '/government/vice-mayor':
+    'Quezon City Vice Mayor: profile, term record, salary schedule, SALN status, and cited public records.',
+  '/government/city-secretary':
+    'Quezon City Secretary to the Sanggunian: profile, term record, salary schedule, SALN status, and cited public records.',
   '/government/elections':
     'Quezon City 2025 election results — all candidates and races as reported from the COMELEC media-server tally, with barangay-level record notes.',
   '/government/former-officials':
@@ -125,6 +131,16 @@ let written = 0;
 for (const rawPath of paths) {
   const path = rawPath === '' ? '/' : rawPath;
   if (path === '/') continue;
+  // Defense-in-depth: sitemap paths derive from synced-data slugs; never
+  // let a crafted slug escape dist/ at build time.
+  const segments = path.split('/').filter(Boolean);
+  if (
+    !path.startsWith('/') ||
+    segments.some((s) => s === '..' || s === '.' || s.includes('\\') || s.includes(':'))
+  ) {
+    console.warn(`prerender: skipping unsafe path ${path}`);
+    continue;
+  }
   const { title, description } = metaFor(path);
   const url = `${SITE}${path}`;
   let html = template;

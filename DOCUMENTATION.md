@@ -197,6 +197,8 @@ traced to its author in one click.
 
 | 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Budget portal letter restyle (`betterquezoncity-budget` PR #9) | Write-a-letter pages redone in the main budget site layout: picker with district find + office groups; letter page with sidebar (PDF/Text downloads, recipients, how-to-send steps) and A4 paper preview (letterhead, recipients grid, fill-in blanks, annex tables, signature sheet, print stylesheet). Same letter content/data, rendered as styled HTML (escaped) instead of raw pre text | — | Plain pre-text letter page (maintainer: looks horrible) | `72d131f` | Maintainer instruction: use the UI and contents of the main budget site (we use their API) |
 
+| 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Budget portal letter wording parity (`betterquezoncity-budget` PR #10) | Letter composition now follows the main budget.bettergov.ph letter block-for-block (same bullets, numbered requests with lettered sub-items, annexes, signature sheet, notes) rendered as styled HTML; credit line restored to People's Budget Coalition and BetterGov.ph with Better Quezon City ADDED (never removed); explicit list styles restore enumerations hidden by CSS resets | — | Paraphrased letter wording, missing enumerations in preview, credit line replacing (not adding to) PBC/BetterGov credit | `5152969` | Maintainer instruction: same wording as original (API data anyway), enumerations like original, never remove PBC/BetterGov credit - only add Better Quezon City |
+
 ## 5. Bug log (recurring / notable)
 
 | Date | Bug | Root cause | Fix / prevention |

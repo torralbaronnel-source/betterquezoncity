@@ -115,6 +115,11 @@ function PrivacyContent() {
           <strong>juris-assets.bettergov.ph</strong> — House member portraits on the Government page
         </li>
         <li>
+          <strong>BetterGov.ph Open Data Portal API</strong> (data.bettergov.ph) — BIR collection
+          figures read only when you open the BIR Taxes page; amounts you type into the BIR
+          calculators never leave your browser
+        </li>
+        <li>
           <strong>Open-Meteo</strong> — Quezon City weather
         </li>
         <li>
@@ -173,6 +178,7 @@ function SitemapContent() {
   const internal: { to: string; label: string }[] = [
     { to: '/', label: 'Home' },
     { to: '/services', label: 'Services' },
+    { to: '/bir', label: 'BIR Taxes in Quezon City (RDO finder, deadlines, calculators, zonal values)' },
     { to: '/government', label: 'Government' },
     { to: '/budget', label: 'Budget & Transparency' },
     { to: '/statistics', label: 'Statistics' },

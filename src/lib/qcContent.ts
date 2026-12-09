@@ -224,6 +224,36 @@ export function loadServantsPayload(): Promise<QcPayload<QcServant>> {
   return servantsPromise;
 }
 
+/** One row of the BIR 2024 zonal-value schedules (RR 7A / Quezon City). */
+export interface QcZonalRow {
+  /** Source RDO code (DO publisher). */
+  r: number;
+  /** Slugified barangay-group name from the schedule header. */
+  b: string;
+  /** Barangay group as printed in the schedule (e.g. “Escopa I to IV”). */
+  bn: string;
+  /** Street / subdivision / townhouse / condominium. */
+  s: string;
+  /** Vicinity (boundaries/roads). */
+  v: string;
+  /** Classification: RR, CR, RC, CC, PS, I, X, GL, GP, A, CL, APD (or “RC / RR”). */
+  c: string;
+  /** Zonal value in ₱ per square meter. */
+  z: number;
+}
+
+let zonalPromise: Promise<QcPayload<QcZonalRow>> | null = null;
+
+export function loadZonalPayload(): Promise<QcPayload<QcZonalRow>> {
+  if (!zonalPromise) {
+    zonalPromise = fetchPayload<QcZonalRow>('qc-zonal.json');
+    zonalPromise.catch(() => {
+      zonalPromise = null;
+    });
+  }
+  return zonalPromise;
+}
+
 const CATEGORY_LABELS: Record<string, string> = {
   residents: 'Residents',
   business: 'Business',

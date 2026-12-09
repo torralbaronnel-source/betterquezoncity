@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { ArticleDetail } from './pages/ArticleDetail';
+import { BirPage } from './pages/Bir';
 import { Budget } from './pages/Budget';
 import { Contact } from './pages/Contact';
 import { CouncilorDetail } from './pages/CouncilorDetail';
@@ -64,6 +65,7 @@ export function App() {
           <Route path="government/barangays" element={<BarangaysPage />} />
           <Route path="government/barangay/:slug" element={<BarangayDetailPage />} />
           <Route path="health-centers" element={<HealthCentersPage />} />
+          <Route path="bir" element={<BirPage />} />
           <Route path="budget" element={<Budget />} />
           <Route path="procurement" element={<Procurement />} />
           <Route path="statistics" element={<Statistics />} />

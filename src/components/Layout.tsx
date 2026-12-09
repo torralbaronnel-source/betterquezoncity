@@ -51,6 +51,7 @@ const NAV: NavEntry[] = [
       { label: 'Employment', to: '/services?category=Employment' },
       { label: 'Clearances', to: '/services?category=Clearances' },
       { label: 'Health centers directory', to: '/health-centers' },
+      { label: 'BIR taxes & RDO finder', to: '/bir' },
     ],
   },
   {
@@ -88,6 +89,7 @@ const NAV: NavEntry[] = [
       { label: 'Overview & facts', to: '/statistics' },
       { label: 'Population growth', to: '/statistics#population' },
       { label: 'Budget figures', to: '/statistics#budget-figures' },
+      { label: 'BIR collections in QC', to: '/bir#collections-heading' },
     ],
   },
   {

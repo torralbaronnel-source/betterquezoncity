@@ -48,7 +48,9 @@ Budget figures come live from the BetterGov.ph Budget API
    enable it with `git config commit.template .gitmessage`).
 7. Push your branch to your fork and open a **pull request** against
    `main`. Fill in the PR template completely — especially data sources
-   and testing.
+   and testing. A maintainer (`@torralbaronnel-source`) reviews every
+   pull request, and contributions are merged only after maintainer
+   approval and a passing CI build.
 
 ## Commit message template (push format)
 

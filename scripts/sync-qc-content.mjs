@@ -621,6 +621,80 @@ function rewriteLinks(items, guides, pages) {
   }
 }
 
+function decodeEntities(s) {
+  return s
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&quot;/g, '"')
+    .replace(/apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchIssuanceRows(term) {
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`${ORIGIN}/wp-admin/admin-ajax.php?action=getpostsfordatatables`, {
+        method: 'POST',
+        headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ term }),
+        signal: AbortSignal.timeout(60000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status} for term ${term}`);
+      const json = await res.json();
+      return Array.isArray(json?.data) ? json.data : [];
+    } catch (err) {
+      lastError = err;
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 800 * attempt));
+    }
+  }
+  throw lastError;
+}
+
+/**
+ * Legislative issuances (Executive Orders, Memorandum Circulars, Ordinances,
+ * Resolutions, Annual Reports, Transparency Reports). The LGU listing pages
+ * load their tables via AJAX (DataTables + admin-ajax getpostsfordatatables,
+ * term from data-qc-publicnotice-term), so the generic mirror sync only ever
+ * captured empty table shells. Fetch each term's rows directly and store a
+ * structured snapshot for the fact-checked Public Notices page.
+ */
+async function syncPublicNoticesIssuances() {
+  const listings = [
+    { path: '/public-notices/executive-orders/', type: 'Executive Order' },
+    { path: '/public-notices/memorandum-circulars/', type: 'Memorandum Circular' },
+    { path: '/public-notices/ordinance/', type: 'Ordinance' },
+    { path: '/public-notices/resolutions/', type: 'Resolution' },
+    { path: '/public-notices/annual-reports/', type: 'Annual Report' },
+    { path: '/public-notices/transparency-report/', type: 'Transparency Report' },
+  ];
+  const items = [];
+  for (const listing of listings) {
+    const html = await fetchText(`${ORIGIN}${listing.path}`);
+    const terms = [...new Set([...html.matchAll(/data-qc-publicnotice-term="([^"]+)"/g)].map((m) => m[1]))];
+    console.log(`${listing.type}: ${terms.length} term(s)`);
+    for (const term of terms) {
+      const rows = await fetchIssuanceRows(term);
+      for (const row of rows) {
+        items.push({
+          type: listing.type,
+          term,
+          title: decodeEntities(String(row.title ?? '')),
+          date: row.date ?? null,
+          views: Number.isFinite(Number(row.views)) ? Number(row.views) : null,
+          url: row.link ?? null,
+        });
+      }
+    }
+  }
+  items.sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')));
+  return items;
+}
+
 async function main() {
   await mkdir(new URL('../public/qc-data/', import.meta.url), { recursive: true });
   const write = async (name, items) => {
@@ -653,6 +727,12 @@ async function main() {
     console.log('Done (mirror only — guides/news/structured unchanged).');
     return;
   }
+  if (process.argv.includes('--issuances-only')) {
+    const issuances = await syncPublicNoticesIssuances();
+    await write('qc-issuances.json', issuances);
+    console.log('Done (issuances only — other snapshots unchanged).');
+    return;
+  }
   if (process.argv.includes('--structured-only')) {
     const barangays = await syncStructured('brgy-directory-sitemap.xml', 'Barangays', parseBarangay);
     const healthCenters = await syncHealthCenters();
@@ -677,6 +757,7 @@ async function main() {
     return;
   }
   const guides = await syncGuides();
+  const issuances = await syncPublicNoticesIssuances();
   const { pages, departments, programs } = await syncMirrorSets([...guides, ...news]);
   const barangays = await syncStructured('brgy-directory-sitemap.xml', 'Barangays', parseBarangay);
   const healthCenters = await syncHealthCenters();
@@ -700,6 +781,7 @@ async function main() {
   await write('qc-barangays.json', dropHtml(barangays));
   await write('qc-health-centers.json', dropHtml(healthCenters));
   await write('qc-servants.json', dropHtml(servants));
+  await write('qc-issuances.json', issuances);
   console.log(`Guides with empty content: ${guides.filter((g) => !g.html).length}`);
   console.log(`Guides with featured image: ${guides.filter((g) => g.image).length}/${guides.length}`);
   console.log(`Mirror pages with empty content: ${allPages.filter((p) => !p.html).length}`);

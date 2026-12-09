@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IconExternal, IconSearch } from '../components/icons';
 import { downloadCsv } from '../lib/csv';
 import { searchProcurement } from '../lib/api';
-import { formatDate, loadPagesPayload } from '../lib/qcContent';
+import { formatDate, loadIssuancesPayload, loadPagesPayload, type QcIssuanceRow } from '../lib/qcContent';
 import { loadCouncilPayload } from '../lib/qcCouncil';
 import { useAsync } from '../lib/useAsync';
 
@@ -86,9 +86,313 @@ function extractNotices(html: string, category: NoticeCategory): NoticeRow[] {
   return rows;
 }
 
+const ISSUANCE_TYPES: Array<'All' | QcIssuanceRow['type']> = [
+  'All',
+  'Executive Order',
+  'Memorandum Circular',
+  'Ordinance',
+  'Resolution',
+  'Annual Report',
+  'Transparency Report',
+];
+
+function termLabel(term: string): string {
+  return term
+    .replace(/^res-/, '')
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function parseIssuanceNumber(title: string, type: QcIssuanceRow['type']): { num: string; year: string } | null {
+  const patterns: RegExp[] =
+    type === 'Executive Order'
+      ? [/Executive Order No\.?\s*(\d+)[,:]?\s*(?:Series of|S-?)\s*(\d{4})/i]
+      : type === 'Memorandum Circular'
+        ? [/MC No\.?\s*(\d+)[,:]?\s*S-(\d{4})/i]
+        : type === 'Ordinance' || type === 'Resolution'
+          ? [/SP-(\d+)\s*,?\s*S-(\d{4})/i, /Resolution No\.?\s*(\d+)\s*,?\s*S-(\d{4})/i]
+          : [];
+  for (const re of patterns) {
+    const m = title.match(re);
+    if (m) return { num: m[1], year: m[2] };
+  }
+  return null;
+}
+
+function spKey(num: string, year: string): string {
+  return `SP${num}-${year}`;
+}
+
+function IssuancesSection() {
+  const issuances = useAsync(loadIssuancesPayload);
+  const council = useAsync(loadCouncilPayload);
+  const [type, setType] = useState<(typeof ISSUANCE_TYPES)[number]>('All');
+  const [term, setTerm] = useState('');
+  const [query, setQuery] = useState('');
+  const [shown, setShown] = useState(100);
+  useEffect(() => {
+    setShown(100);
+  }, [type, term, query]);
+
+  const items = issuances.data?.items ?? [];
+  const termsForType = useMemo(() => {
+    const set = new Set<string>();
+    for (const it of items) {
+      if (type === 'All' || it.type === type) set.add(it.term);
+    }
+    return [...set].sort();
+  }, [items, type]);
+
+  const councilSpKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of council.data?.councilors ?? []) {
+      for (const m of [...c.ordinances, ...c.resolutions]) {
+        const mm = m.number.toUpperCase().match(/SP-(\d+)\s*,?\s*S-(\d{4})/);
+        if (mm) set.add(spKey(mm[1], mm[2]));
+      }
+    }
+    return set;
+  }, [council.data]);
+
+  const enriched = useMemo(() => {
+    const today = startOfDay(new Date());
+    const keyCounts = new Map<string, number>();
+    for (const it of items) {
+      const parsed = parseIssuanceNumber(it.title, it.type);
+      if (parsed) {
+        const k = `${it.type}|${parsed.num}|${parsed.year}`;
+        keyCounts.set(k, (keyCounts.get(k) ?? 0) + 1);
+      }
+    }
+    return items.map((it) => {
+      const parsed = parseIssuanceNumber(it.title, it.type);
+      const dateObj = it.date ? parsePostedDate(it.date) : null;
+      const flags: string[] = [];
+      if (parsed && dateObj && Number(parsed.year) !== dateObj.getFullYear()) {
+        flags.push(`Series year (${parsed.year}) differs from posted date — verify on LGU post`);
+      }
+      if (parsed && (keyCounts.get(`${it.type}|${parsed.num}|${parsed.year}`) ?? 0) > 1) {
+        flags.push('Duplicate number in listings');
+      }
+      if (dateObj && startOfDay(dateObj) > today) {
+        flags.push('Future-dated — verify on LGU post');
+      }
+      const inCouncilListing =
+        (it.type === 'Ordinance' || it.type === 'Resolution') &&
+        parsed != null &&
+        councilSpKeys.has(spKey(parsed.num, parsed.year));
+      return { ...it, parsed, flags, inCouncilListing };
+    });
+  }, [items, councilSpKeys]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return enriched.filter(
+      (it) =>
+        (type === 'All' || it.type === type) &&
+        (!term || it.term === term) &&
+        (!q || it.title.toLowerCase().includes(q)),
+    );
+  }, [enriched, type, term, query]);
+  const visible = filtered.slice(0, shown);
+
+  return (
+    <section aria-labelledby="issuances-heading">
+      <h2 id="issuances-heading" className="page-h2">
+        Legislative issuances — executive orders, ordinances, resolutions, circulars
+      </h2>
+      <p className="page-lede">
+        Hindi ito mirror: ang listings ay kinukuha namin direkta sa LGU DataTables endpoint
+        (admin-ajax) at sinisuri — number/series-year consistency, duplicates, future dates —
+        at ang ordinances/resolutions ay kina-cross-check sa council directory ng portal na
+        ito (authored listings ng ika-23 Konseho). Ang opisyal na PDF/full text ay nasa LGU
+        post page ng bawat issuance.
+      </p>
+      <p className="stat-note">
+        <strong>Paano namin fina-fact-check:</strong> (1) Ang “Series of YYYY” sa titulo ay
+        inihahambing sa posted date — naka-flag kung hindi magtugma. (2) Duplicate numbers sa
+        listings ay naka-flag. (3) SP numbers ng ordinances/resolutions ay hinahanap sa council
+        authored listings ng portal; ang match ay badge na “In council directory”, ang hindi
+        match ay neutral lang (maraming lumang terms ay hindi sakop ng kasalukuyang council sync).
+        Snapshot synced {issuances.data ? formatDate(issuances.data.fetchedAt) : '…'} ·{' '}
+        {items.length.toLocaleString('en-PH')} issuances.
+      </p>
+
+      {issuances.loading && <p aria-busy="true">Loading legislative issuances…</p>}
+      {issuances.error && (
+        <p className="stat-note" role="alert">
+          Issuances unavailable right now ({issuances.error}).{' '}
+          <button type="button" className="linklike" onClick={issuances.retry}>
+            Try again
+          </button>
+        </p>
+      )}
+
+      {issuances.data && (
+        <>
+          <div className="chip-row" role="group" aria-label="Filter issuances by type">
+            {ISSUANCE_TYPES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className="chip-btn"
+                aria-pressed={type === t}
+                onClick={() => {
+                  setType(t);
+                  setTerm('');
+                }}
+              >
+                {t === 'All' ? 'All types' : `${t}s`}
+              </button>
+            ))}
+          </div>
+          <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
+            <label className="visually-hidden" htmlFor="issuance-search">
+              Search issuances
+            </label>
+            <span className="finder-icon finder-icon-dark" aria-hidden="true">
+              <IconSearch size={20} />
+            </span>
+            <input
+              id="issuance-search"
+              className="input toolbar-input"
+              type="search"
+              placeholder="Search — try “SP-3515”, “Executive Order No. 42”, “suspension”…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </form>
+          {termsForType.length > 1 && (
+            <div className="bir-field" style={{ maxWidth: '18rem' }}>
+              <label htmlFor="issuance-term">Council / term</label>
+              <select
+                id="issuance-term"
+                className="input"
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+              >
+                <option value="">All terms</option>
+                {termsForType.map((t) => (
+                  <option key={t} value={t}>
+                    {termLabel(t)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <p className="result-count" aria-live="polite">
+            {filtered.length.toLocaleString('en-PH')} issuances · showing {visible.length}
+          </p>
+
+          {visible.length > 0 ? (
+            <div className="table-wrap">
+              <table className="data-table">
+                <caption>QC legislative issuances with number/date checks and council cross-reference</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Issuance (LGU post)</th>
+                    <th scope="col">Type / term</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Checks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((it) => (
+                    <tr key={`${it.type}|${it.term}|${it.url ?? it.title}`}>
+                      <th scope="row">
+                        {it.url ? (
+                          <a href={it.url} target="_blank" rel="noreferrer">
+                            {it.title} <IconExternal size={14} />
+                          </a>
+                        ) : (
+                          it.title
+                        )}
+                      </th>
+                      <td>
+                        {it.type}
+                        <br />
+                        <span className="stat-note">{termLabel(it.term)}</span>
+                      </td>
+                      <td>{formatDate(it.date)}</td>
+                      <td>
+                        {it.inCouncilListing && (
+                          <span>
+                            <strong>In council directory</strong> (authored listing)
+                            <br />
+                          </span>
+                        )}
+                        {it.flags.length === 0 && !it.inCouncilListing && (
+                          <span className="stat-note">Number/date consistent</span>
+                        )}
+                        {it.flags.map((f) => (
+                          <span key={f}>
+                            <span className="stat-note">⚠ {f}</span>
+                            <br />
+                          </span>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="empty-state">
+              <h2>No issuances match</h2>
+              <p>Try a different search, type, or term.</p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setQuery('');
+                  setType('All');
+                  setTerm('');
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
+          {filtered.length > shown && (
+            <p style={{ marginTop: '1rem' }}>
+              <button type="button" className="btn btn-outline" onClick={() => setShown((s) => s + 100)}>
+                Show more issuances ({(filtered.length - shown).toLocaleString('en-PH')} more)
+              </button>
+            </p>
+          )}
+          <p>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() =>
+                downloadCsv(
+                  'qc-legislative-issuances-checked.csv',
+                  ['type', 'term', 'title', 'date', 'number', 'series_year', 'in_council_directory', 'check_flags', 'lgu_url'],
+                  filtered.map((it) => [
+                    it.type,
+                    it.term,
+                    it.title,
+                    it.date ?? '',
+                    it.parsed?.num ?? '',
+                    it.parsed?.year ?? '',
+                    it.inCouncilListing ? 'yes' : '',
+                    it.flags.join('; '),
+                    it.url ?? '',
+                  ]),
+                )
+              }
+            >
+              Download checked issuances (CSV) — free for public reuse with attribution to quezoncity.gov.ph
+            </button>
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
 export function PublicNoticesPage() {
   const pages = useAsync(loadPagesPayload);
-  const council = useAsync(loadCouncilPayload);
   const philgeps = useAsync(() => searchProcurement({ sort: 'date-desc', limit: 5 }));
   const [category, setCategory] = useState<'All' | NoticeCategory>('All');
   const [status, setStatus] = useState<'All' | 'Open' | 'Closed' | 'No deadline'>('All');
@@ -168,14 +472,6 @@ export function PublicNoticesPage() {
     }
     return c;
   }, [enriched]);
-
-  const councilCounts = useMemo(() => {
-    const cs = council.data?.councilors ?? [];
-    return {
-      ordinances: cs.reduce((a, c) => a + c.ordinances.length, 0),
-      resolutions: cs.reduce((a, c) => a + c.resolutions.length, 0),
-    };
-  }, [council.data]);
 
   return (
     <div className="page">
@@ -433,48 +729,8 @@ export function PublicNoticesPage() {
           </Link>
         </p>
 
-        <h2 className="page-h2">Legislative issuances (ordinances, resolutions, executive orders)</h2>
-        <p className="page-lede">
-          Ang LGU listing pages para sa ordinances/resolutions/executive orders ay naglo-load
-          sa pamamagitan ng JavaScript sa LGU site at wala sa snapshot namin — kaya hindi namin
-          sila mine-mirror dito. Basahin ang opisyal na listings sa links sa ibaba. Bilang
-          cross-reference, ang council directory ng portal na ito ay naglilista ng{' '}
-          <strong>{councilCounts.ordinances} authored ordinances</strong> at{' '}
-          <strong>{councilCounts.resolutions} resolutions</strong> mula sa synced council
-          records (tingnan ang councilor profiles sa Government page).
-        </p>
-        <ul className="rules-list">
-          <li>
-            <a href="https://quezoncity.gov.ph/public-notices/ordinance/" target="_blank" rel="noreferrer">
-              Ordinances — LGU listings by council term <IconExternal size={14} />
-            </a>
-          </li>
-          <li>
-            <a href="https://quezoncity.gov.ph/public-notices/resolutions/" target="_blank" rel="noreferrer">
-              Resolutions — LGU listings by council term <IconExternal size={14} />
-            </a>
-          </li>
-          <li>
-            <a href="https://quezoncity.gov.ph/public-notices/executive-orders/" target="_blank" rel="noreferrer">
-              Executive Orders — LGU listings <IconExternal size={14} />
-            </a>
-          </li>
-          <li>
-            <a href="https://quezoncity.gov.ph/public-notices/memorandum-circulars/" target="_blank" rel="noreferrer">
-              Memorandum Circulars — LGU listings <IconExternal size={14} />
-            </a>
-          </li>
-          <li>
-            <a href="https://quezoncity.gov.ph/public-notices/annual-reports/" target="_blank" rel="noreferrer">
-              Annual Reports — LGU listings <IconExternal size={14} />
-            </a>
-          </li>
-          <li>
-            <a href="https://quezoncity.gov.ph/public-notices/transparency-report/" target="_blank" rel="noreferrer">
-              Transparency Reports — LGU listings <IconExternal size={14} />
-            </a>
-          </li>
-        </ul>
+        <IssuancesSection />
+
         <p className="stat-note">
           Source ng listings: Quezon City Government public notices (snapshot synced{' '}
           {pages.data ? formatDate(pages.data.fetchedAt) : '…'}). Ang portal na ito ay hindi

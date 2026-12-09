@@ -298,6 +298,35 @@ let zonalPromise: Promise<QcPayload<QcZonalRow>> | null = null;
 
 let psa2024Promise: Promise<QcPayload<QcPsa2024Row>> | null = null;
 
+/** One row of the LGU legislative-issuance listings (EO/MC/ordinances/resolutions/reports). */
+export interface QcIssuanceRow {
+  type:
+    | 'Executive Order'
+    | 'Memorandum Circular'
+    | 'Ordinance'
+    | 'Resolution'
+    | 'Annual Report'
+    | 'Transparency Report';
+  /** Listing term slug from the LGU DataTables term attribute. */
+  term: string;
+  title: string;
+  date: string | null;
+  views: number | null;
+  url: string | null;
+}
+
+let issuancesPromise: Promise<QcPayload<QcIssuanceRow>> | null = null;
+
+export function loadIssuancesPayload(): Promise<QcPayload<QcIssuanceRow>> {
+  if (!issuancesPromise) {
+    issuancesPromise = fetchPayload<QcIssuanceRow>('qc-issuances.json');
+    issuancesPromise.catch(() => {
+      issuancesPromise = null;
+    });
+  }
+  return issuancesPromise;
+}
+
 export function loadPsa2024Payload(): Promise<QcPayload<QcPsa2024Row>> {
   if (!psa2024Promise) {
     psa2024Promise = fetchPayload<QcPsa2024Row>('qc-psa2024.json');

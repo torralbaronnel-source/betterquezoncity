@@ -25,7 +25,19 @@ function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (hash) {
-      document.querySelector(hash)?.scrollIntoView();
+      // querySelector throws on hashes that are not valid selectors (e.g. crafted
+      // shared links); fall back to getElementById so the app never crashes on a fragment.
+      let el: Element | null = null;
+      try {
+        el = document.querySelector(hash);
+      } catch {
+        try {
+          el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        } catch {
+          el = null;
+        }
+      }
+      el?.scrollIntoView();
     } else {
       window.scrollTo({ top: 0 });
     }

@@ -90,6 +90,18 @@ export function FeedbackPage() {
             </article>
           ))}
           <article className="card">
+            <p className="card-office">Confidential</p>
+            <h3>Email the maintainer directly</h3>
+            <p className="card-desc">
+              For submissions that should not be public. Email is not posted on the public
+              tracker; the same source-checking applies before anything is published, and the
+              email itself is never published.
+            </p>
+            <a className="card-link" href={CONFIDENTIAL_MAILTO}>
+              <IconMail size={16} /> {MAINTAINER_EMAIL}
+            </a>
+          </article>
+          <article className="card">
             <p className="card-office">Browse</p>
             <h3>See existing submissions</h3>
             <p className="card-desc">
@@ -101,21 +113,10 @@ export function FeedbackPage() {
           </article>
         </div>
 
-        <h2 className="page-h2">Confidential submissions</h2>
-        <p className="page-lede">
-          If a submission should not be public — for example, it identifies the sender or points
-          to a record that needs checking before release — email the maintainer directly at{' '}
-          <a href={CONFIDENTIAL_MAILTO}>{MAINTAINER_EMAIL}</a>. Email submissions are not posted
-          on the public tracker. The same checking applies: nothing is published without a
-          verifiable public source, and the email itself is never published. For complaints
-          against officials, the proper channels remain the Ombudsman, COMELEC, or the courts;
-          this email is for corrections and data for this portal.
+        <p className="stat-note">
+          Complaints against officials belong to the Ombudsman, COMELEC, or the courts — the
+          email above is for corrections and data for this portal.
         </p>
-        <div className="btn-row">
-          <a className="btn btn-primary" href={CONFIDENTIAL_MAILTO}>
-            <IconMail size={18} /> Email the maintainer (confidential)
-          </a>
-        </div>
 
         <h2 className="page-h2">How checking works</h2>
         <ol className="measure-list">

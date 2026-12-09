@@ -1,5 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { SalnSection } from '../components/SalnSection';
+import { SalaryInfo } from '../components/SalaryInfo';
+import {
+  COUNCILOR_SALARY,
+  MAYOR_SALARY,
+  REPRESENTATIVE_SALARY,
+  VICE_MAYOR_SALARY,
+} from '../data/salaries';
 import {
   IconArrowRight,
   IconExternal,
@@ -7,7 +14,7 @@ import {
   IconPhone,
 } from '../components/icons';
 import { DISTRICT_REPS, OFFICIAL_LINKS } from '../data/qc';
-import { formatCompactPhp, getQCDistricts } from '../lib/api';
+import { formatCompactPhp, formatPhp, getQCDistricts } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
 import {
   formatDate,
@@ -185,6 +192,26 @@ export function OfficialDetailPage() {
           <p>{person.text}</p>
         )}
 
+        {slug === 'mayor-joy-belmonte' ? (
+          <SalaryInfo
+            label="City Mayor"
+            entry={MAYOR_SALARY}
+            legalBasis="LGC Sec. 455(d) prescribes a minimum monthly compensation corresponding to SG 30 for city mayors."
+          />
+        ) : slug === 'vice-mayor-gian-carlo-sotto' ? (
+          <SalaryInfo
+            label="City Vice-Mayor"
+            entry={VICE_MAYOR_SALARY}
+            legalBasis="LGC Sec. 456(b) prescribes SG 28 for the vice-mayor of a highly urbanized city."
+          />
+        ) : (
+          <SalaryInfo
+            label="City Councilor (ex-officio member)"
+            entry={COUNCILOR_SALARY}
+            legalBasis="LGC Sec. 458(b) prescribes SG 27 for sangguniang panlungsod members in highly urbanized cities."
+          />
+        )}
+
         <SalnSection name={person.name} />
       </article>
     </div>
@@ -360,6 +387,11 @@ export function Government() {
                 <h3>{d.repName}</h3>
                 <p className="card-desc">
                   {d.offices.join(', ')}
+                  <br />
+                  Monthly salary (SG 31, 2026 schedule):{' '}
+                  <strong>
+                    {formatPhp(REPRESENTATIVE_SALARY.step1)}–{formatPhp(REPRESENTATIVE_SALARY.step8)}
+                  </strong>
                   {d.nepPhp != null && d.hgabPhp != null && (
                     <>
                       <br />
@@ -397,6 +429,11 @@ export function Government() {
                   <h3>{rep.representative}</h3>
                   <p className="card-desc">
                     {rep.office} · {rep.districtsServedNote}
+                    <br />
+                    Monthly salary (SG 31, 2026 schedule):{' '}
+                    <strong>
+                      {formatPhp(REPRESENTATIVE_SALARY.step1)}–{formatPhp(REPRESENTATIVE_SALARY.step8)}
+                    </strong>
                   </p>
                   <a
                     className="card-link"

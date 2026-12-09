@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { SalnSection } from '../components/SalnSection';
+import { SalaryInfo } from '../components/SalaryInfo';
+import { COUNCILOR_SALARY } from '../data/salaries';
 import { IconExternal, IconMail } from '../components/icons';
 import {
   loadCouncilPayload,
@@ -183,6 +185,12 @@ export function CouncilorDetail() {
 
         <MeasureList title="Ordinances" items={councilor.ordinances} />
         <MeasureList title="Resolutions" items={councilor.resolutions} />
+
+        <SalaryInfo
+          label="City Councilor"
+          entry={COUNCILOR_SALARY}
+          legalBasis="LGC Sec. 458(b) prescribes SG 27 for sangguniang panlungsod members in highly urbanized cities."
+        />
 
         <SalnSection name={councilor.name} />
 

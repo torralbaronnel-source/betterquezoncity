@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IconArrowRight, IconExternal, IconMail, IconPhone, IconSearch } from '../components/icons';
+import { BARANGAY_HONORARIA_MAX } from '../data/salaries';
+import { formatPhp } from '../lib/api';
 import { formatDate, loadBarangaysPayload, type QcBarangay } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
@@ -241,6 +243,18 @@ export function BarangayDetailPage() {
             </article>
           )}
         </div>
+
+        <p className="stat-note">
+          Honoraria (prescribed maxima, 2026 schedule): Punong Barangay up to{' '}
+          {formatPhp(BARANGAY_HONORARIA_MAX.punongBarangay.step1)}/month (SG{' '}
+          {BARANGAY_HONORARIA_MAX.punongBarangay.grade} Step 1); Kagawad up to{' '}
+          {formatPhp(BARANGAY_HONORARIA_MAX.kagawad.step1)}/month (SG{' '}
+          {BARANGAY_HONORARIA_MAX.kagawad.grade} Step 1); SK Chairperson up to{' '}
+          {formatPhp(BARANGAY_HONORARIA_MAX.skChairperson.step1)}/month (SG{' '}
+          {BARANGAY_HONORARIA_MAX.skChairperson.grade} Step 1, pro-rated by attendance). Actual
+          amounts are set by barangay appropriation ordinances within these ceilings (LGC Sec. 393
+          floors: ₱1,000 Punong Barangay / ₱600 Kagawad).
+        </p>
 
         {b.councilors?.length > 0 && (
           <>

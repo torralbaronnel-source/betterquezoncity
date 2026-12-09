@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SalnSection } from '../components/SalnSection';
+import { SalaryInfo } from '../components/SalaryInfo';
+import { VICE_MAYOR_SALARY, type SalaryEntry } from '../data/salaries';
 import { IconArrowRight, IconExternal } from '../components/icons';
 import {
   formatDate,
@@ -19,6 +21,7 @@ interface ProfileViewProps {
   loading: boolean;
   error: string | null;
   retry: () => void;
+  salary?: { label: string; entry: SalaryEntry; legalBasis: string } | null;
 }
 
 function ProfileView({
@@ -30,6 +33,7 @@ function ProfileView({
   loading,
   error,
   retry,
+  salary,
 }: ProfileViewProps) {
   if (loading) {
     return (
@@ -118,6 +122,10 @@ function ProfileView({
           </p>
         )}
 
+        {salary && (
+          <SalaryInfo label={salary.label} entry={salary.entry} legalBasis={salary.legalBasis} />
+        )}
+
         <SalnSection name={profile.name} />
       </article>
     </div>
@@ -138,6 +146,12 @@ export function ViceMayorPage() {
       profile={data?.viceMayor ?? null}
       fetchedAt={data?.fetchedAt}
       fallbackImage={vmServant?.image ?? null}
+      salary={{
+        label: 'City Vice-Mayor',
+        entry: VICE_MAYOR_SALARY,
+        legalBasis:
+          'LGC Sec. 456(b) prescribes SG 28 for the vice-mayor of a highly urbanized city.',
+      }}
       loading={council.loading}
       error={council.error}
       retry={council.retry}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ServiceCard } from '../components/ServiceCard';
 import { IconExternal, IconSearch } from '../components/icons';
@@ -14,6 +14,14 @@ export function Services() {
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [category, setCategory] = useState<string>(params.get('category') ?? 'All');
+  // Re-sync when the URL params change while this page stays mounted
+  // (e.g. clicking a category in the top-nav dropdown from /services).
+  const categoryParam = params.get('category');
+  const qParam = params.get('q');
+  useEffect(() => {
+    setCategory(categoryParam ?? 'All');
+    setQuery(qParam ?? '');
+  }, [categoryParam, qParam]);
   const guidesData = useAsync(loadGuidesPayload);
   const guides = guidesData.data?.items ?? [];
 

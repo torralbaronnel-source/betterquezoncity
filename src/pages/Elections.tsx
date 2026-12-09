@@ -1,6 +1,9 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IconExternal } from '../components/icons';
+import { IconExternal, IconSearch } from '../components/icons';
 import { ELECTION_2025_SOURCE_URL, RACES_2025 } from '../data/elections2025';
+import { loadBarangaysPayload } from '../lib/qcContent';
+import { useAsync } from '../lib/useAsync';
 
 export function ElectionsPage() {
   const totalCandidates = RACES_2025.reduce((n, r) => n + r.candidates.length, 0);
@@ -66,9 +69,9 @@ export function ElectionsPage() {
         <p className="stat-note">
           Council ex-officio seats (Liga ng mga Barangay president and SK Federation president)
           are elected by their peers, not in citywide ballots, and are not in these tables.
-          Barangay elections (BSKE) are covered separately; this portal’s barangay directory
-          lists incumbent officials as published by the city.
         </p>
+
+        <BarangayElectionsSection />
 
         <p>
           <Link to="/government" className="back-link">
@@ -77,5 +80,118 @@ export function ElectionsPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+/**
+ * Barangay-level record: incumbent Punong Barangay and SK Chairperson per
+ * barangay (2023 BSKE winners, still in office after the 2026 BSKE was
+ * postponed to 2028 under RA 12326). Defeated candidates' per-barangay
+ * vote totals are in COMELEC Certificates of Canvass, which are not
+ * published as an open per-barangay dataset (checked COMELEC main and
+ * regional portals, Rappler, OpenHalalan, and PhilDIGITS — the latter
+ * two cover national/local elections only).
+ */
+function BarangayElectionsSection() {
+  const data = useAsync(loadBarangaysPayload);
+  const [query, setQuery] = useState('');
+  const items = data.data?.items ?? [];
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (b) =>
+        b.name.toLowerCase().includes(q) ||
+        (b.punongBarangay ?? '').toLowerCase().includes(q) ||
+        (b.skChairperson ?? '').toLowerCase().includes(q),
+    );
+  }, [items, query]);
+
+  return (
+    <section aria-labelledby="barangay-elections-heading">
+      <h2 id="barangay-elections-heading" className="page-h2">
+        Barangay Elections — 2023 BSKE (142 barangays)
+      </h2>
+      <p className="page-lede">
+        Barangay elections are nonpartisan. The next BSKE was postponed to November 2028
+        (Republic Act No. 12326), so the officials elected on October 30, 2023 remain in office.
+        Below are the incumbent Punong Barangay and SK Chairperson per barangay, from this
+        portal’s synced city directory.
+      </p>
+      <p className="stat-note">
+        Defeated candidates and per-barangay vote totals are recorded in COMELEC Certificates of
+        Canvass / Statements of Votes, which are not published as an open per-barangay dataset.
+        Copies may be requested from COMELEC (Election Officer, Quezon City / NCR) — see the{' '}
+        <a href="https://comelec.gov.ph/?r=2023BSKE" target="_blank" rel="noreferrer">
+          COMELEC 2023 BSKE page <IconExternal size={14} />
+        </a>
+        .
+      </p>
+
+      <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
+        <label className="visually-hidden" htmlFor="barangay-election-search">
+          Search barangay races
+        </label>
+        <span className="finder-icon finder-icon-dark" aria-hidden="true">
+          <IconSearch size={20} />
+        </span>
+        <input
+          id="barangay-election-search"
+          className="input toolbar-input"
+          type="search"
+          placeholder="Search by barangay or candidate — try “Sikatuna”"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </form>
+
+      {data.loading && (
+        <div className="skeleton" aria-busy="true" aria-label="Loading barangay races">
+          <span className="visually-hidden">Loading barangay races…</span>
+        </div>
+      )}
+      {data.error && (
+        <div className="alert-error" role="alert">
+          <p>
+            <strong>Barangay races unavailable right now.</strong> {data.error}
+          </p>
+          <button type="button" className="btn btn-primary" onClick={data.retry}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {data.data && (
+        <>
+          <p className="result-count" aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? 'barangay' : 'barangays'}
+            {query.trim() ? ` matching “${query.trim()}”` : ' shown'}
+          </p>
+          <div className="table-wrap">
+            <table className="data-table">
+              <caption>Incumbent Punong Barangay and SK Chairperson per Quezon City barangay (2023 BSKE winners)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Barangay</th>
+                  <th scope="col">Punong Barangay (incumbent)</th>
+                  <th scope="col">SK Chairperson (incumbent)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((b) => (
+                  <tr key={b.slug}>
+                    <th scope="row">
+                      <Link to={`/government/barangay/${b.slug}`}>{b.name}</Link>
+                    </th>
+                    <td>{b.punongBarangay ?? '—'}</td>
+                    <td>{b.skChairperson ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </section>
   );
 }

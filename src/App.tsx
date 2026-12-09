@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { applySeo } from './lib/seo';
 import { Layout } from './components/Layout';
 import { ArticleDetail } from './pages/ArticleDetail';
 import { BirPage } from './pages/Bir';
@@ -26,6 +27,9 @@ import { Statistics } from './pages/Statistics';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
+  useEffect(() => {
+    applySeo(pathname);
+  }, [pathname]);
   useEffect(() => {
     if (hash) {
       // querySelector throws on hashes that are not valid selectors (e.g. crafted

@@ -1,0 +1,49 @@
+# Better Quezon City
+
+> Better Quezon City (betterquezoncity.org) is a free, independent community transparency portal for Quezon City, Metro Manila, Philippines. It is NOT an official Quezon City Government website. It republishes and structures public records — LGU services and directories, national election/audit/statistical data, and budget figures — in plain language, with sources cited on every page. No account, paywall, or tracking. Data tables are downloadable (CSV) for reuse with attribution to the original source named on each page.
+
+Key facts: 142 barangays; 67 city departments/offices in the directory; QC Helpline 122 (24/7, dial 1 emergencies / 2 public assistance); City Hall trunkline (02) 8988-4242; FY2027 budget portal at https://quezon-city-budget.lovable.app. The 2023 BSKE barangay/SK winners remain in office because the 2026 BSKE was postponed to November 2028 under RA 12326. SK Chairperson is listed for all 142 barangays; SK kagawad rosters are shown only where a public record publishes them.
+
+## Government and barangays
+
+- [Barangay Directory (142)](https://betterquezoncity.org/government/barangays): all 142 barangays with Punong Barangay, kagawads, SK Chairperson, contacts, and PSA 2024 population; each barangay has its own profile page under /government/barangay/<slug>.
+- [Department Directory](https://betterquezoncity.org/departments): 67 city departments and offices with categories, official logos where published, mandates, office hours, and contacts.
+- [Government](https://betterquezoncity.org/government): mayor, vice mayor, city council profiles with term records, salary schedules, and SALN status sections.
+- [2025 Election Results](https://betterquezoncity.org/government/elections): Quezon City 2025 results for all candidates/races as reported from the COMELEC media-server tally.
+- [Former Officials — Documented Cases](https://betterquezoncity.org/government/former-officials): former city/barangay officials with court (Sandiganbayan/SC/RTC) or Ombudsman orders, cited; acquittals shown beside convictions.
+- [Health Centers Directory](https://betterquezoncity.org/health-centers): city health centers with addresses and contact numbers.
+- [Contact](https://betterquezoncity.org/contact): City Hall trunkline, QC Helpline 122, Mayor's Office email, and emergency hotlines.
+
+## Services
+
+- [Service Guides](https://betterquezoncity.org/services): QCitizen ID, medical assistance, scholarships, business permits, payment centers, QC iReport, and other QC services as structured step-by-step guides (each guide at /services/<slug>); full LGU text is included as a labeled source section.
+- [BIR Taxes & RDO Finder](https://betterquezoncity.org/bir): Revenue District Office for all 142 barangays (RDO 28 Novaliches, 38 North QC, 39 South QC, 40 Cubao), tax deadlines, TRAIN calculators, forms, zonal values, and BIR collections data.
+
+## Budget, procurement, and notices
+
+- [Budget & Transparency](https://betterquezoncity.org/budget): Quezon City FY2027 budget (NEP vs House Bill compared line by line, never added), budget hearings, COA audit opinions, and accountability links (DILG Full Disclosure Portal, FOI).
+- [FY2027 Budget Portal](https://quezon-city-budget.lovable.app): standalone budget portal (BetterGov.ph Budget API data).
+- [Procurement Contracts](https://betterquezoncity.org/procurement): PhilGEPS awards searchable, CSV download.
+- [Public Notices](https://betterquezoncity.org/public-notices): procurement notices and legislative issuances with computed deadline status, consistency checks, bid-bulletin cross-references, and a PhilGEPS latest-awards panel.
+
+## Statistics
+
+- [Statistics](https://betterquezoncity.org/statistics): PSA census series for Quezon City, barangay 2024 POPCEN counts, budget figures, and BIR collections (BetterGov Open Data).
+
+## Data sources and methods
+
+- Quezon City LGU site (quezoncity.gov.ph) content is synced as snapshots and labeled "LGU-published" on each page; the portal does not independently verify LGU claims.
+- Budget figures come live from the BetterGov.ph Budget API (budget.bettergov.ph): 2027 NEP and House Bill, enacted budgets 2020-2026. A dash means no such line, never zero.
+- Accountability records come from national/independent sources: COA audit reports, COMELEC results, PSA/PSGC, DBM salary schedules, BIR, PhilGEPS, Ombudsman/court orders.
+- Salaries shown are prescribed DBM/LGC ranges (not personal pay); SALN figures are shown only from curated official releases, otherwise the page states there is no public entry and gives the Ombudsman request route.
+- Former-official cases require a court or Ombudsman order and are cited; preventive suspension is explicitly not a conviction.
+
+## Corrections and submissions
+
+- [Send a Correction or Dataset](https://betterquezoncity.org/feedback): public forms for wrong/outdated information, broken pages, dataset suggestions, fact-checked records, and change requests (GitHub issue tracker); confidential submissions by email to the maintainer (not posted publicly). Submissions are checked against the cited source before anything is published.
+- Source code: https://github.com/torralbaronnel-source/betterquezoncity (MIT).
+
+## About
+
+- Independent community project, not affiliated with or endorsed by the Quezon City Government, the national government, or BetterGov.ph.
+- Sitemap: https://betterquezoncity.org/sitemap.xml

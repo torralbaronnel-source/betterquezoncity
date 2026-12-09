@@ -193,6 +193,7 @@ function SitemapContent() {
     { to: '/', label: 'Home' },
     { to: '/services', label: 'Services' },
     { to: '/bir', label: 'BIR Taxes in Quezon City (RDO finder, deadlines, calculators, zonal values)' },
+    { to: '/government/former-officials', label: 'Former Officials — Documented Cases (court/Ombudsman records)' },
     { to: '/government', label: 'Government' },
     { to: '/budget', label: 'Budget & Transparency' },
     { to: '/statistics', label: 'Statistics' },

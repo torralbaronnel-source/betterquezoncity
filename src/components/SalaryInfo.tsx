@@ -25,7 +25,7 @@ export function SalaryInfo({
       <div className="card">
         <p className="card-office">{label} · Salary Grade {entry.grade}</p>
         <p className="card-desc">
-          <strong>
+          <strong className="salary-amount">
             {formatPhp(entry.step1)} – {formatPhp(entry.step8)} / month
           </strong>{' '}
           (Steps 1–8, 2026 salary schedule). {legalBasis}

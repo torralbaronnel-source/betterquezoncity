@@ -174,24 +174,6 @@ export function OfficialDetailPage() {
           and achievements claims have not been independently verified by this portal.
         </p>
 
-        {person.image && (
-          <figure className="article-hero">
-            <img
-              src={person.image}
-              alt=""
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-          </figure>
-        )}
-
-        {person.html ? (
-          <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(person.html) }} />
-        ) : (
-          <p>{person.text}</p>
-        )}
-
         {slug === 'mayor-joy-belmonte' ? (
           <SalaryInfo
             label="City Mayor"
@@ -210,6 +192,24 @@ export function OfficialDetailPage() {
             entry={COUNCILOR_SALARY}
             legalBasis="LGC Sec. 458(b) prescribes SG 27 for sangguniang panlungsod members in highly urbanized cities."
           />
+        )}
+
+        {person.image && (
+          <figure className="article-hero">
+            <img
+              src={person.image}
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          </figure>
+        )}
+
+        {person.html ? (
+          <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(person.html) }} />
+        ) : (
+          <p>{person.text}</p>
         )}
 
         <SalnSection name={person.name} />
@@ -248,6 +248,10 @@ export function Government() {
               <p className="card-desc">
                 11th elected mayor of Quezon City since 1939, serving since 2019.
               </p>
+              <p className="stat-note">
+                Monthly salary: SG {MAYOR_SALARY.grade} · {formatPhp(MAYOR_SALARY.step1)}–
+                {formatPhp(MAYOR_SALARY.step8)}
+              </p>
               <p className="leader-links">
                 <Link to="/government/official/mayor-joy-belmonte">
                   View profile <IconArrowRight size={16} />
@@ -272,6 +276,10 @@ export function Government() {
               <h3>Hon. {vmName}</h3>
               <p className="card-desc">
                 Presiding officer of the Sangguniang Panlungsod (City Council).
+              </p>
+              <p className="stat-note">
+                Monthly salary: SG {VICE_MAYOR_SALARY.grade} · {formatPhp(VICE_MAYOR_SALARY.step1)}–
+                {formatPhp(VICE_MAYOR_SALARY.step8)}
               </p>
               <p className="leader-links">
                 <Link to="/government/vice-mayor">

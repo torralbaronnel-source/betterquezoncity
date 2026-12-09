@@ -96,6 +96,10 @@ function ProfileView({
           independently verified against national records.
         </p>
 
+        {salary && (
+          <SalaryInfo label={salary.label} entry={salary.entry} legalBasis={salary.legalBasis} />
+        )}
+
         {image && (
           <figure className="article-hero">
             <img
@@ -120,10 +124,6 @@ function ProfileView({
             </a>
             .
           </p>
-        )}
-
-        {salary && (
-          <SalaryInfo label={salary.label} entry={salary.entry} legalBasis={salary.legalBasis} />
         )}
 
         <SalnSection name={profile.name} />

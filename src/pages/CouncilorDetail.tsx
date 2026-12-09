@@ -169,6 +169,12 @@ export function CouncilorDetail() {
           </article>
         </div>
 
+        <SalaryInfo
+          label="City Councilor"
+          entry={COUNCILOR_SALARY}
+          legalBasis="LGC Sec. 458(b) prescribes SG 27 for sangguniang panlungsod members in highly urbanized cities."
+        />
+
         {councilor.backgroundText && (
           <section aria-labelledby="background-heading">
             <h2 id="background-heading" className="page-h2">Background</h2>
@@ -185,12 +191,6 @@ export function CouncilorDetail() {
 
         <MeasureList title="Ordinances" items={councilor.ordinances} />
         <MeasureList title="Resolutions" items={councilor.resolutions} />
-
-        <SalaryInfo
-          label="City Councilor"
-          entry={COUNCILOR_SALARY}
-          legalBasis="LGC Sec. 458(b) prescribes SG 27 for sangguniang panlungsod members in highly urbanized cities."
-        />
 
         <SalnSection name={councilor.name} />
 

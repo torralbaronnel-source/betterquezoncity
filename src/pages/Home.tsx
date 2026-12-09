@@ -15,8 +15,10 @@ import {
   HOTLINES,
   OFFICIAL_LINKS,
 } from '../data/qc';
+import { MAYOR_SALARY, VICE_MAYOR_SALARY } from '../data/salaries';
 import {
   formatCompactPhp,
+  formatPhp,
   getQCScope,
   getWeather,
 } from '../lib/api';
@@ -358,6 +360,10 @@ export function Home() {
               <div>
                 <p className="card-office">City Mayor</p>
                 <h3>Hon. Ma. Josefina &ldquo;Joy&rdquo; G. Belmonte</h3>
+                <p className="stat-note">
+                  Monthly salary: SG {MAYOR_SALARY.grade} · {formatPhp(MAYOR_SALARY.step1)}–
+                  {formatPhp(MAYOR_SALARY.step8)}
+                </p>
                 <p className="leader-links">
                   <Link to="/government/official/mayor-joy-belmonte">
                     View profile <IconArrowRight size={16} />
@@ -376,6 +382,10 @@ export function Home() {
               <div>
                 <p className="card-office">Vice Mayor</p>
                 <h3>Hon. Gian Carlo G. Sotto</h3>
+                <p className="stat-note">
+                  Monthly salary: SG {VICE_MAYOR_SALARY.grade} · {formatPhp(VICE_MAYOR_SALARY.step1)}–
+                  {formatPhp(VICE_MAYOR_SALARY.step8)}
+                </p>
                 <p className="leader-links">
                   <Link to="/government/vice-mayor">
                     View profile <IconArrowRight size={16} />

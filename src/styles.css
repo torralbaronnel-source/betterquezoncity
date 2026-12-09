@@ -1397,6 +1397,11 @@ a.card:hover {
   margin-top: 0;
 }
 
+.salary-amount {
+  font-size: 1.3rem;
+  color: var(--primary);
+}
+
 /* ---------- Images (synced QC media) ---------- */
 
 .card-thumb {

@@ -59,6 +59,8 @@ const NAV: NavEntry[] = [
     menu: [
       { label: 'City Council (synced directory)', to: '/government#city-council' },
       { label: 'Other city officials', to: '/government#city-officials' },
+      { label: 'Vice Mayor profile', to: '/government/vice-mayor' },
+      { label: 'City Secretary', to: '/government/city-secretary' },
       { label: 'Barangay Directory (142)', to: '/government/barangays' },
       { label: 'Barangay Officials', to: '/inside/quezon-city-barangay-officials/' },
       { label: 'Department Directory', to: '/inside/departments/' },

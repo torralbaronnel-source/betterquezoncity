@@ -359,6 +359,9 @@ export function Home() {
                 <p className="card-office">City Mayor</p>
                 <h3>Hon. Ma. Josefina &ldquo;Joy&rdquo; G. Belmonte</h3>
                 <p className="leader-links">
+                  <Link to="/government/official/mayor-joy-belmonte">
+                    View profile <IconArrowRight size={16} />
+                  </Link>
                   <a href="tel:+63289884242">
                     <IconPhone size={16} /> (02) 8988-4242 loc. 8300
                   </a>
@@ -374,6 +377,9 @@ export function Home() {
                 <p className="card-office">Vice Mayor</p>
                 <h3>Hon. Gian Carlo G. Sotto</h3>
                 <p className="leader-links">
+                  <Link to="/government/vice-mayor">
+                    View profile <IconArrowRight size={16} />
+                  </Link>
                   <a href={OFFICIAL_LINKS.cityCouncil} target="_blank" rel="noreferrer">
                     City Council <IconExternal size={16} />
                   </a>

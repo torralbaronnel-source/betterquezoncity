@@ -31,14 +31,19 @@ export interface ViceMayor {
   photoRemote: string | null;
   photo: string | null;
   bioText: string | null;
+  html?: string | null;
+  text?: string | null;
   sourceUrl: string;
 }
+
+export type CitySecretary = ViceMayor;
 
 export interface CouncilPayload {
   fetchedAt: string;
   source: string;
   count: number;
   viceMayor: ViceMayor | null;
+  citySecretary?: CitySecretary | null;
   councilors: Councilor[];
 }
 

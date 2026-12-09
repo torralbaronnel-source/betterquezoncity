@@ -260,9 +260,96 @@ function extractProfile(html, href, district) {
   };
 }
 
-async function syncViceMayor() {
+/**
+ * Cleaned profile HTML: these Next.js pages have no <main>, so climb from
+ * the <h1> to the first ancestor holding substantial text, then strip
+ * nav/scripts/styles and absolutize links/images. Falls back to <body>.
+ */
+function extractProfileHtml($) {
+  let $root = $('h1').first();
+  if ($root.length) {
+    let node = $root;
+    for (let i = 0; i < 8; i++) {
+      const parent = node.parent();
+      if (!parent.length || parent.is('body') || parent.is('html')) break;
+      node = parent;
+      if (clean(node.text()).length > 1500) break;
+    }
+    $root = node.clone();
+  } else {
+    $root = $('body').clone();
+  }
+  if (!$root.length) return '';
+  $root.find('script, style, iframe, svg, nav, header, footer, aside, button, form').remove();
+  // Drop the page banner (the portal renders its own heading/photo header).
+  $root
+    .find('*')
+    .filter((_, el) => ((el.attribs?.class ?? '').toLowerCase().includes('inner-banner')))
+    .remove();
+  $root.find('*').each((_, el) => {
+    for (const name of Object.keys(el.attribs ?? {})) {
+      if (name.toLowerCase().startsWith('on') || name === 'style' || name === 'id') $(el).removeAttr(name);
+    }
+  });
+  $root.removeAttr('id').removeAttr('class').removeAttr('style');
+  $root.find('a[href]').each((_, el) => {
+    const href = $(el).attr('href') ?? '';
+    if (href.startsWith('/')) $(el).attr('href', absolutize(href));
+  });
+  $root.find('img[src]').each((_, el) => {
+    $(el).attr('src', unwrapNextImage($(el).attr('src') ?? ''));
+    $(el).attr('loading', 'lazy').attr('decoding', 'async');
+  });
+  return $root.html()?.trim() ?? '';
+}
+
+function extractProfileText($) {
+  let $root = $('h1').first();
+  if (!$root.length) return clean($('body').text());
+  let node = $root;
+  for (let i = 0; i < 8; i++) {
+    const parent = node.parent();
+    if (!parent.length || parent.is('body') || parent.is('html')) break;
+    node = parent;
+    if (clean(node.text()).length > 1500) break;
+  }
+  const $clone = node.clone();
+  $clone.find('script, style, nav, header, footer, aside').remove();
+  return clean($clone.text()).slice(0, 20000);
+}
+
+async function localizeProfileImages(profile) {
+  if (!profile?.html) return;
+  const urls = [...new Set([...profile.html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]))];
+  for (const url of urls) {
+    let local = null;
+    if (url.startsWith('data:')) {
+      // Inline base64 images would bloat the payload: decode, resize, store as files.
+      const m = url.match(/^data:image\/[^;]+;base64,([\s\S]*)$/);
+      if (!m) continue;
+      try {
+        const buf = await sharp(Buffer.from(m[1], 'base64'))
+          .rotate()
+          .resize({ width: 1024, withoutEnlargement: true })
+          .jpeg({ quality: 78 })
+          .toBuffer();
+        const rel = `qc-media/council/${hash8(url)}.jpg`;
+        await mkdir(new URL('.', new URL(`../public/${rel}`, import.meta.url)), { recursive: true });
+        await writeFile(new URL(`../public/${rel}`, import.meta.url), buf);
+        local = `/${rel}`;
+      } catch {
+        continue;
+      }
+    } else {
+      local = await localizePhoto(url);
+    }
+    if (local) profile.html = profile.html.split(`src="${url}"`).join(`src="${local}"`);
+  }
+}
+
+async function syncCouncilProfilePage(path, fallbackName) {
   try {
-    const html = await fetchText(`${ORIGIN}/vice-mayor`);
+    const html = await fetchText(`${ORIGIN}${path}`);
     const $ = cheerio.load(html);
     const heading = clean($('h1').text());
     const mainText = clean($('main').text() || $('body').text());
@@ -273,17 +360,22 @@ async function syncViceMayor() {
     const photoRaw = ogImage ?? bannerEl.attr('src') ?? null;
     const photo = photoRaw ? unwrapNextImage(photoRaw) : null;
     const ogTitle = clean($('meta[property="og:title"]').attr('content') ?? '').replace(/\s*[-|].*$/, '').trim();
-    const badHeading = !heading || /vice mayor|city council/i.test(heading);
-    const name = !badHeading
-      ? heading
-      : ogTitle && !/vice mayor|city council/i.test(ogTitle)
-        ? ogTitle
-        : 'Gian Carlo G. Sotto';
-    const idx = mainText.indexOf(name.split(' ').slice(-1)[0]);
-    const bioText = idx >= 0 ? clean(mainText.slice(idx)).slice(0, 900) : null;
-    return { name, photoRemote: photo, photo: null, bioText, sourceUrl: `${ORIGIN}/vice-mayor` };
+    const bad = (s) => !s || /vice mayor|city secretary|city council/i.test(s);
+    const name = !bad(heading) ? heading : !bad(ogTitle) ? ogTitle : fallbackName;
+    const profileText = extractProfileText($);
+    const idx = profileText.indexOf(name.split(' ').slice(-1)[0]);
+    const bioText = idx >= 0 ? clean(profileText.slice(idx)).slice(0, 900) : null;
+    return {
+      name,
+      photoRemote: photo,
+      photo: null,
+      bioText,
+      html: extractProfileHtml($),
+      text: profileText,
+      sourceUrl: `${ORIGIN}${path}`,
+    };
   } catch (err) {
-    console.error(`  vice-mayor fetch failed: ${err.message}`);
+    console.error(`  ${path} fetch failed: ${err.message}`);
     return null;
   }
 }
@@ -311,14 +403,20 @@ async function main() {
     if (c.photoRemote) c.photo = await localizePhoto(c.photoRemote);
   });
 
-  const viceMayor = await syncViceMayor();
+  const viceMayor = await syncCouncilProfilePage('/vice-mayor/', 'Gian Carlo G. Sotto');
   if (viceMayor?.photoRemote) viceMayor.photo = await localizePhoto(viceMayor.photoRemote);
+  await localizeProfileImages(viceMayor);
+
+  const citySecretary = await syncCouncilProfilePage('/city-secretary/', 'City Secretary');
+  if (citySecretary?.photoRemote) citySecretary.photo = await localizePhoto(citySecretary.photoRemote);
+  await localizeProfileImages(citySecretary);
 
   const payload = {
     fetchedAt: new Date().toISOString(),
     source: `${ORIGIN}/councilors`,
     count: ok.length,
     viceMayor,
+    citySecretary,
     councilors: ok,
   };
   await mkdir(new URL('../public/qc-data/', import.meta.url), { recursive: true });
@@ -327,7 +425,7 @@ async function main() {
     `${JSON.stringify(payload)}\n`,
   );
   const withPhoto = ok.filter((c) => c.photo).length;
-  console.log(`qc-council.json: ${ok.length} councilors (${withPhoto} with local photos), viceMayor=${viceMayor ? 'yes' : 'no'}`);
+  console.log(`qc-council.json: ${ok.length} councilors (${withPhoto} with local photos), viceMayor=${viceMayor ? 'yes' : 'no'}, citySecretary=${citySecretary ? 'yes' : 'no'}`);
 }
 
 main().catch((err) => {

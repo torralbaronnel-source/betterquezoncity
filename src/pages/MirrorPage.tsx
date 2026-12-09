@@ -4,6 +4,7 @@ import {
   formatDate,
   mirrorLoaderFor,
   pageSectionLabel,
+  rewriteQcHtmlLinks,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
@@ -97,7 +98,7 @@ export function MirrorPage() {
         )}
 
         {page.html ? (
-          <div className="qc-content" dangerouslySetInnerHTML={{ __html: page.html }} />
+          <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(page.html) }} />
         ) : (
           <p>
             The full text of this page is not available in the current snapshot. Read it on the

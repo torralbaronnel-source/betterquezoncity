@@ -159,6 +159,35 @@ export interface QcServant {
   url: string;
   image: string | null;
   text: string;
+  html: string;
+}
+
+/**
+ * Rewrite absolute quezoncity.gov.ph links inside synced article HTML to
+ * this portal's own routes, so readers stay inside the site. Mirrored
+ * department/program/guide links are already rewritten at sync time; this
+ * covers structured sections (barangays, health centers, officials) whose
+ * snapshots were synced before those mappings existed. Uploads/PDFs and
+ * mailto links are left untouched.
+ */
+export function rewriteQcHtmlLinks(html: string): string {
+  return html
+    .replace(
+      /href="https:\/\/quezoncity\.gov\.ph\/brgy-directory\/([^"/]+)\/?"/g,
+      'href="/government/barangay/$1"',
+    )
+    .replace(
+      /href="https:\/\/quezoncity\.gov\.ph\/health_centers\/([^"/]+)\/?"/g,
+      'href="/health-centers"',
+    )
+    .replace(
+      /href="https:\/\/quezoncity\.gov\.ph\/public-servants\/([^"/]+)\/?"/g,
+      'href="/government/official/$1"',
+    )
+    .replace(
+      /href="https:\/\/quezoncity\.gov\.ph\/qcitizen-guides\/([^"/]+)\/?"/g,
+      'href="/services/$1"',
+    );
 }
 
 let barangaysPromise: Promise<QcPayload<QcBarangay>> | null = null;

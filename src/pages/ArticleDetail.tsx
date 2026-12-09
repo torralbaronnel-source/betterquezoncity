@@ -6,6 +6,7 @@ import {
   loadGuidesPayload,
   loadNewsPayload,
   primaryCategory,
+  rewriteQcHtmlLinks,
   type QcGuide,
   type QcNewsItem,
 } from '../lib/qcContent';
@@ -176,7 +177,7 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
         )}
 
         {item.html ? (
-          <div className="qc-content" dangerouslySetInnerHTML={{ __html: item.html }} />
+          <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(item.html) }} />
         ) : (
           <p>
             The full text of this {kind === 'guide' ? 'guide' : 'article'} is not available in the

@@ -15,7 +15,7 @@
  * Re-run whenever the city publishes new guides; review the diff before committing.
  */
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import * as cheerio from 'cheerio';
 import sharp from 'sharp';
 
@@ -433,7 +433,7 @@ async function syncMirrorSets(sourceItems) {
   };
   for (const p of every) {
     const seg = p.split('/').filter(Boolean)[0] ?? '';
-    if (seg === 'departments' || seg === 'program') assign(p);
+    if (seg === 'departments' || seg === 'program' || seg === 'qc-profile') assign(p);
   }
   for (const p of [...topPages, ...linked]) assign(p);
   const [pageItems, deptItems, programItems] = [
@@ -575,7 +575,7 @@ function parseServant(item) {
     url: item.url,
     image: item.image,
     text: item.text,
-    html: '',
+    html: item.html,
   };
 }
 
@@ -585,6 +585,10 @@ function rewriteLinks(items, guides, pages) {
   for (const g of guides) map.set(`/qcitizen-guides/${g.slug}/`, `/services/${g.slug}`);
   for (const p of pages) map.set(p.path, `/inside${p.path}`);
   for (const item of items) {
+    item.html = item.html
+      .replace(/href="https:\/\/quezoncity\.gov\.ph\/brgy-directory\/([^"/]+)\/?"/g, 'href="/government/barangay/$1"')
+      .replace(/href="https:\/\/quezoncity\.gov\.ph\/health_centers\/([^"/]+)\/?"/g, 'href="/health-centers"')
+      .replace(/href="https:\/\/quezoncity\.gov\.ph\/public-servants\/([^"/]+)\/?"/g, 'href="/government/official/$1"');
     item.html = item.html.replace(/href="(https:\/\/quezoncity\.gov\.ph([^"]*))"/g, (m, _full, rest) => {
       const cut = rest.search(/[?#]/);
       const pathOnly = cut >= 0 ? rest.slice(0, cut) : rest;
@@ -605,6 +609,29 @@ async function main() {
     console.log(`${name}: ${items.length} items`);
   };
   const newsOnly = process.argv.includes('--news-only');
+  if (process.argv.includes('--mirror-only')) {
+    const readItems = async (name) => {
+      try {
+        return JSON.parse(await readFile(new URL(`../public/qc-data/${name}`, import.meta.url), 'utf8')).items ?? [];
+      } catch {
+        return [];
+      }
+    };
+    const guides = await readItems('qc-guides.json');
+    const news = await readItems('qc-news.json');
+    const { pages, departments, programs } = await syncMirrorSets([...guides, ...news]);
+    await localizeImages(pages, 'Mirror pages', { width: 800, contentLimit: 6 });
+    await localizeImages(departments, 'Departments', { width: 800, contentLimit: 6 });
+    await localizeImages(programs, 'Programs', { width: 800, contentLimit: 6 });
+    const allPages = [...pages, ...departments, ...programs];
+    rewriteLinks(allPages, guides, allPages);
+    await write('qc-pages.json', pages);
+    await write('qc-departments.json', departments);
+    await write('qc-programs.json', programs);
+    console.log(`Mirror pages with empty content: ${allPages.filter((p) => !p.html).length}`);
+    console.log('Done (mirror only — guides/news/structured unchanged).');
+    return;
+  }
   if (process.argv.includes('--structured-only')) {
     const barangays = await syncStructured('brgy-directory-sitemap.xml', 'Barangays', parseBarangay);
     const healthCenters = await syncHealthCenters();
@@ -615,7 +642,7 @@ async function main() {
     const dropHtml = (items) => items.map(({ html, ...rest }) => rest);
     await write('qc-barangays.json', dropHtml(barangays));
     await write('qc-health-centers.json', dropHtml(healthCenters));
-    await write('qc-servants.json', dropHtml(servants));
+    await write('qc-servants.json', servants);
     console.log(`Barangays parsed: ${barangays.filter((b) => b.punongBarangay).length}/${barangays.length} with Punong Barangay`);
     console.log('Done (structured only).');
     return;

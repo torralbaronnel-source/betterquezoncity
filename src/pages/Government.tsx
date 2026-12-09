@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   IconArrowRight,
   IconExternal,
@@ -13,7 +13,7 @@ import {
   groupCouncilors,
   loadCouncilPayload,
 } from '../lib/qcCouncil';
-import { loadServantsPayload } from '../lib/qcContent';
+import { loadServantsPayload, rewriteQcHtmlLinks } from '../lib/qcContent';
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
@@ -21,7 +21,7 @@ function truncate(s: string, max: number): string {
   return s.length > max ? `${s.slice(0, max - 1).trim()}…` : s;
 }
 
-/** Public-servant profiles beyond the council directory: the Vice Mayor and the two ex-officio council chairs, identified by the role line in their official profile text. */
+/** Public-servant profiles beyond the council directory: the two ex-officio council chairs, identified by the role line in their official profile text. (Mayor and Vice Mayor are linked from the leadership cards above.) */
 function OfficialsSection() {
   const servants = useAsync(loadServantsPayload);
 
@@ -53,7 +53,7 @@ function OfficialsSection() {
   }
 
   const others = servants.data.items.filter((s) =>
-    /vice mayor|liga ng mga barangay|sk federation/i.test(s.text.slice(0, 220)),
+    /liga ng mga barangay|sk federation/i.test(s.text.slice(0, 220)),
   );
   if (others.length === 0) {
     return (
@@ -86,15 +86,101 @@ function OfficialsSection() {
                 }}
               />
             )}
-            <h3>{s.name}</h3>
+            <h3>
+              <Link to={`/government/official/${s.slug}`}>{s.name}</Link>
+            </h3>
             <p className="card-desc">{truncate(s.text.replace(s.name, '').trim(), 220)}</p>
-            <a className="card-link" href={s.url} target="_blank" rel="noreferrer">
-              Official profile <IconExternal size={14} />
-            </a>
+            <Link className="card-link" to={`/government/official/${s.slug}`}>
+              View profile here <IconArrowRight size={16} />
+            </Link>
           </article>
         ))}
       </div>
     </>
+  );
+}
+
+/** Internal profile page for a synced public servant (maintained here, sourced from quezoncity.gov.ph). */
+export function OfficialDetailPage() {
+  const { slug = '' } = useParams();
+  const servants = useAsync(loadServantsPayload);
+  const person = servants.data?.items.find((s) => s.slug === slug);
+
+  if (servants.loading) {
+    return (
+      <div className="page">
+        <div className="container narrow">
+          <div className="skeleton" aria-busy="true" aria-label="Loading official profile">
+            <span className="visually-hidden">Loading…</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (servants.error || !person) {
+    return (
+      <div className="page">
+        <div className="container narrow">
+          <p className="eyebrow eyebrow-dark">City Officials</p>
+          <h1>Profile not found</h1>
+          <p className="page-lede">
+            {servants.error
+              ? `Loading failed: ${servants.error}`
+              : 'This official profile is not in the portal’s current sync snapshot.'}
+          </p>
+          <div className="btn-row">
+            {servants.error && (
+              <button type="button" className="btn btn-primary" onClick={servants.retry}>
+                Try again
+              </button>
+            )}
+            <Link to="/government#city-officials" className="btn btn-outline">
+              <IconArrowRight size={18} /> Other city officials
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page">
+      <article className="container narrow">
+        <p>
+          <Link to="/government#city-officials" className="back-link">
+            ← Other city officials
+          </Link>
+        </p>
+        <p className="eyebrow eyebrow-dark">City Official</p>
+        <h1>{person.name}</h1>
+        <p className="article-meta">
+          Synced from{' '}
+          <a href={person.url} target="_blank" rel="noreferrer">
+            quezoncity.gov.ph <IconExternal size={14} />
+          </a>{' '}
+          · snapshot synced {formatDate(servants.data?.fetchedAt)}
+        </p>
+
+        {person.image && (
+          <figure className="article-hero">
+            <img
+              src={person.image}
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          </figure>
+        )}
+
+        {person.html ? (
+          <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(person.html) }} />
+        ) : (
+          <p>{person.text}</p>
+        )}
+      </article>
+    </div>
   );
 }
 
@@ -103,6 +189,7 @@ export function Government() {
   const councilors = councilData.data?.councilors ?? [];
   const vmName = councilData.data?.viceMayor?.name ?? 'Gian Carlo G. Sotto';
   const vmPhoto = councilData.data?.viceMayor?.photo ?? null;
+  const citySecretary = councilData.data?.citySecretary ?? null;
   const groups = groupCouncilors(councilors);
   const districts = useAsync(getQCDistricts);
 
@@ -129,6 +216,9 @@ export function Government() {
                 11th elected mayor of Quezon City since 1939, serving since 2019.
               </p>
               <p className="leader-links">
+                <Link to="/government/official/mayor-joy-belmonte">
+                  View profile <IconArrowRight size={16} />
+                </Link>
                 <a href="tel:+63289884242">
                   <IconPhone size={16} /> (02) 8988-4242 loc. 8300
                 </a>
@@ -151,6 +241,9 @@ export function Government() {
                 Presiding officer of the Sangguniang Panlungsod (City Council).
               </p>
               <p className="leader-links">
+                <Link to="/government/vice-mayor">
+                  View profile <IconArrowRight size={16} />
+                </Link>
                 <a href={OFFICIAL_LINKS.cityCouncil} target="_blank" rel="noreferrer">
                   City Council <IconExternal size={16} />
                 </a>
@@ -318,6 +411,13 @@ export function Government() {
 
         <h2 className="page-h2">Official Directory</h2>
         <div className="cards">
+          {citySecretary && (
+            <Link className="card link-card" to="/government/city-secretary">
+              <span className="card-office">Council Secretary</span>
+              <h3>Office of the City Secretary</h3>
+              <p>Secretary to the Sangguniang Panlungsod — functions, contacts, and citizen charter info synced from the council site.</p>
+            </Link>
+          )}
           <Link className="card link-card" to="/government/barangays">
             <span className="card-office">142 barangays</span>
             <h3>Barangay Directory</h3>

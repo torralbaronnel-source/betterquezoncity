@@ -128,14 +128,19 @@ function parseGuideSections(html: string): ParsedGuide {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   let bucket: GuideBucket = 'about';
   let extra: { title: string; items: string[] } | null = null;
+  let aboutCount = 0;
   const push = (text: string) => {
     const t = text.trim();
     if (t.length < 2) return;
     if (extra) {
-      if (extra.items.length < 40) extra.items.push(t);
+      if (extra.items.length < 60) extra.items.push(t);
     } else if (bucket === 'about') {
-      if (!out.summary) out.summary = t;
-    } else if (out[bucket].length < 40) {
+      // Summary = first two introductory paragraphs (capped), not just the first line.
+      if (aboutCount < 2) {
+        out.summary = out.summary ? `${out.summary} ${t}` : t;
+        aboutCount += 1;
+      }
+    } else if (out[bucket].length < 60) {
       out[bucket].push(t);
     }
   };

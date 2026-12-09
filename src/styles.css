@@ -1336,6 +1336,67 @@ a.card:hover {
   max-width: 100%;
 }
 
+/* WordPress AdvGB tabs/accordions from synced snapshots: the original
+   plugin JS/CSS is not synced, so render each panel/item as a stacked
+   section card with its header as the section title. All content stays
+   visible in reading order. */
+.qc-content .gsp_post_data,
+.qc-content .wp-block-spacer:empty,
+.qc-content p:empty {
+  display: none;
+}
+
+.qc-content .advgb-tabs-panel {
+  display: none;
+}
+
+.qc-content .advgb-tab-body-container,
+.qc-content .advgb-accordion-item {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  margin: 0 0 1.25rem;
+  overflow: hidden;
+}
+
+.qc-content .advgb-tab-body-header {
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: var(--primary);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.1rem;
+}
+
+.qc-content .advgb-accordion-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0.8rem 1.1rem;
+}
+
+.qc-content .advgb-accordion-header-icon {
+  display: none;
+}
+
+.qc-content .advgb-accordion-header-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.qc-content .advgb-tab-body,
+.qc-content .advgb-accordion-body {
+  padding: 1rem 1.15rem 0.35rem;
+}
+
+.qc-content .advgb-tab-body > :first-child,
+.qc-content .advgb-accordion-body > :first-child {
+  margin-top: 0;
+}
+
 /* ---------- Images (synced QC media) ---------- */
 
 .card-thumb {

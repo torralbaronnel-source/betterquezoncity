@@ -98,7 +98,14 @@ type GuideBucket = 'about' | 'requirements' | 'steps' | 'fees' | 'where' | 'note
 function ownText(el: Element): string {
   const clone = el.cloneNode(true) as Element;
   clone.querySelectorAll('ul, ol').forEach((n) => n.remove());
-  return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
+  // <br> carries no text, so textContent would fuse lines into one jumbled
+  // string (e.g. office name + email + phone). Keep line breaks as '\n'.
+  clone.querySelectorAll('br').forEach((n) => n.replaceWith('\n'));
+  return (clone.textContent ?? '')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n');
 }
 
 function headingBucket(text: string): GuideBucket | 'generic' | null {
@@ -139,6 +146,13 @@ function parseGuideSections(html: string): ParsedGuide {
       if (aboutCount < 2) {
         out.summary = out.summary ? `${out.summary} ${t}` : t;
         aboutCount += 1;
+      }
+    } else if (bucket === 'where') {
+      // Contact blocks: each source line (office, email, phone) is its own
+      // entry so they render on separate lines instead of one fused string.
+      for (const line of t.split('\n')) {
+        const l = line.trim();
+        if (l.length >= 2 && out.where.length < 60) out.where.push(l);
       }
     } else if (out[bucket].length < 60) {
       out[bucket].push(t);
@@ -193,7 +207,9 @@ function GuideBody({ guide }: { guide: QcGuide }) {
   }
   const tips = override?.tips ?? parsed?.notes ?? [];
   const fees = override?.feesNote ?? (parsed && parsed.fees.length ? parsed.fees.join(' ') : null);
-  const where = override?.whereNote ?? (parsed && parsed.where.length ? parsed.where.join('; ') : null);
+  const whereLines: string[] = override?.whereNote
+    ? override.whereNote.split('\n').map((l) => l.trim()).filter(Boolean)
+    : (parsed?.where ?? []);
   return (
     <>
       <section aria-labelledby="guide-at-a-glance">
@@ -250,9 +266,19 @@ function GuideBody({ guide }: { guide: QcGuide }) {
             <strong>Fees / amounts:</strong> {fees}
           </p>
         )}
-        {where && (
+        {whereLines.length > 0 && (
           <p>
-            <strong>Where / schedule:</strong> {where}
+            <strong>Where / schedule:</strong>{' '}
+            {whereLines.map((line, i) => (
+              <span key={i}>
+                {i > 0 && <br />}
+                {/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(line) ? (
+                  <a href={`mailto:${line}`}>{line}</a>
+                ) : (
+                  line
+                )}
+              </span>
+            ))}
           </p>
         )}
         {tips.length > 0 && (

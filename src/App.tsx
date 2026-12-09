@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { applySeo } from './lib/seo';
 import { Layout } from './components/Layout';
@@ -66,6 +66,28 @@ function ScrollToTop() {
   return null;
 }
 
+const BUDGET_PORTAL = 'https://quezon-city-budget.lovable.app';
+
+/** /letter on this domain forwards to the budget portal's letter pages
+ * (the printed letter URL uses betterquezoncity.org). */
+function LetterRedirect() {
+  const { slug } = useParams();
+  const to = slug ? `${BUDGET_PORTAL}/letter/${slug}` : `${BUDGET_PORTAL}/letter`;
+  useEffect(() => {
+    window.location.replace(to);
+  }, [to]);
+  return (
+    <div className="page">
+      <div className="container narrow">
+        <p>
+          Redirecting to the Quezon City budget portal…{' '}
+          <a href={to}>Continue to the letter</a>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function NotFound() {
   return (
     <div className="page">
@@ -119,6 +141,8 @@ export function App() {
           <Route path="privacy" element={<InfoPage kind="privacy" />} />
           <Route path="accessibility" element={<InfoPage kind="accessibility" />} />
           <Route path="sitemap" element={<InfoPage kind="sitemap" />} />
+          <Route path="letter" element={<LetterRedirect />} />
+          <Route path="letter/:slug" element={<LetterRedirect />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

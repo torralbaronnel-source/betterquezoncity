@@ -101,7 +101,7 @@ function ContractDialog({
   if (refFields.length === 0) refFields.push(['Reference / Contract No.', '—']);
   const fields: [string, string][] = [
     ...refFields,
-    ['Amount', contract.amount != null ? formatPhp(contract.amount) : '—'],
+    ['Amount', contract.amount != null ? formatCompactPhp(contract.amount) : '—'],
     ['Award date', formatDate(contract.date)],
     ['Status', contract.status || '—'],
     ['Category', contract.category || '—'],
@@ -170,7 +170,10 @@ function ContractDialog({
         <>
           <p className="stat-note">
             {siblings.length + 1} awards on this notice · combined{' '}
-            {formatPhp(related.data?.combinedTotal ?? 0)} (this contract included). Amounts below are
+            <span title={formatPhp(related.data?.combinedTotal ?? 0)}>
+              {formatCompactPhp(related.data?.combinedTotal ?? 0)}
+            </span>{' '}
+            (this contract included). Amounts below are
             per-lot contract amounts as published.
           </p>
           <div className="table-wrap">
@@ -188,7 +191,9 @@ function ContractDialog({
                 {siblings.map((s) => (
                   <tr key={s.id}>
                     <th scope="row">{s.awardee || '—'}</th>
-                    <td>{s.amount != null ? formatPhp(s.amount) : '—'}</td>
+                    <td title={s.amount != null ? formatPhp(s.amount) : undefined}>
+                      {s.amount != null ? formatCompactPhp(s.amount) : '—'}
+                    </td>
                     <td>{formatDate(s.date)}</td>
                     <td>{s.contractNo || '—'}</td>
                   </tr>
@@ -463,7 +468,9 @@ export function Procurement() {
                           )}
                         </td>
                         <td>{h.category || '—'}</td>
-                        <td>{h.amount != null ? formatPhp(h.amount) : '—'}</td>
+                        <td title={h.amount != null ? formatPhp(h.amount) : undefined}>
+                          {h.amount != null ? formatCompactPhp(h.amount) : '—'}
+                        </td>
                         <td>{formatDate(h.date)}</td>
                         <td>{h.status || '—'}</td>
                         <td>

@@ -174,12 +174,12 @@ export function Statistics() {
                     <tr>
                       <th scope="row">NEP (President&apos;s proposal)</th>
                       <td>{budget.data.nep.rows}</td>
-                      <td>{formatPhp(nepPhp)}</td>
+                      <td title={formatPhp(nepPhp)}>{formatCompactPhp(nepPhp)}</td>
                     </tr>
                     <tr>
                       <th scope="row">House bill (HB 10858)</th>
                       <td>{budget.data.house.rows}</td>
-                      <td>{formatPhp(housePhp)}</td>
+                      <td title={formatPhp(housePhp)}>{formatCompactPhp(housePhp)}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -244,7 +244,7 @@ export function Statistics() {
                     <tr key={d.departmentId}>
                       <th scope="row">{d.department}</th>
                       <td>{d.count.toLocaleString('en-PH')}</td>
-                      <td>{formatPhp(d.amount)}</td>
+                      <td title={formatPhp(d.amount)}>{formatCompactPhp(d.amount)}</td>
                       <td>{d.pct != null ? `${d.pct > 0 ? '+' : ''}${d.pct.toFixed(1)}%` : '—'}</td>
                     </tr>
                   ))}

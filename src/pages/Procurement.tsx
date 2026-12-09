@@ -237,10 +237,21 @@ export function Procurement() {
 
   // Category list comes from the unfiltered (org-only) facet distribution;
   // the current search response narrows it, so keep the widest list seen.
+  // (Updated in an effect — not during render — merging by category name and
+  // keeping the largest count seen, so labels never go stale or shrink.)
   const [allCategories, setAllCategories] = useState<{ name: string; count: number }[]>([]);
-  if (search.data && search.data.categories.length > allCategories.length) {
-    setAllCategories(search.data.categories);
-  }
+  useEffect(() => {
+    if (!search.data) return;
+    const incoming = search.data.categories;
+    setAllCategories((prev) => {
+      const merged = new Map(prev.map((c) => [c.name, c]));
+      for (const c of incoming) {
+        const existing = merged.get(c.name);
+        if (!existing || c.count > existing.count) merged.set(c.name, c);
+      }
+      return [...merged.values()].sort((a, b) => b.count - a.count);
+    });
+  }, [search.data]);
 
   const filtering = appliedQ.trim() !== '' || category !== '' || awardee !== '';
   const effectiveTotal = filtering

@@ -698,14 +698,16 @@ export async function getQcProcurementAggregate(): Promise<ProcurementAggregate>
     limit: 20,
   });
   // organization_name is not a filterable attribute on this index; match exactly client-side.
-  const hit =
-    raw.hits.find((h) => (h as { organization_name?: string }).organization_name === QC_ORG) ??
-    raw.hits[0];
+  // Never fall back to an unrelated org's row — missing exact match means no totals to show.
+  const hit = raw.hits.find(
+    (h) => (h as { organization_name?: string }).organization_name === QC_ORG,
+  );
+  if (!hit) return { count: 0, total: 0, startDate: null, endDate: null };
   return {
-    count: hit?.count ?? 0,
-    total: hit?.total ?? 0,
-    startDate: hit?.start_date ?? null,
-    endDate: hit?.end_date ?? null,
+    count: hit.count ?? 0,
+    total: hit.total ?? 0,
+    startDate: hit.start_date ?? null,
+    endDate: hit.end_date ?? null,
   };
 }
 

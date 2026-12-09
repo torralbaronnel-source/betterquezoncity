@@ -6,6 +6,7 @@ import { ArticleDetail } from './pages/ArticleDetail';
 import { BirPage } from './pages/Bir';
 import { Budget } from './pages/Budget';
 import { Contact } from './pages/Contact';
+import { DepartmentsPage } from './pages/Departments';
 import { CouncilorDetail } from './pages/CouncilorDetail';
 import { BarangayDetailPage, BarangaysPage } from './pages/Barangays';
 import { CitySecretaryPage, ViceMayorPage } from './pages/CouncilProfiles';
@@ -79,6 +80,7 @@ export function App() {
           <Route path="government/former-officials" element={<FormerOfficialsPage />} />
           <Route path="government/barangays" element={<BarangaysPage />} />
           <Route path="government/barangay/:slug" element={<BarangayDetailPage />} />
+          <Route path="departments" element={<DepartmentsPage />} />
           <Route path="health-centers" element={<HealthCentersPage />} />
           <Route path="bir" element={<BirPage />} />
           <Route path="budget" element={<Budget />} />

@@ -508,7 +508,7 @@ export function Government() {
             <h3>Health Centers Directory</h3>
             <p>City health centers with addresses, contact numbers, and directions.</p>
           </Link>
-          <Link className="card link-card" to="/inside/departments/">
+          <Link className="card link-card" to="/departments">
             <span className="card-office">Departments</span>
             <h3>Department Directory</h3>
             <p>Offices, divisions, contact numbers, and citizen charters.</p>

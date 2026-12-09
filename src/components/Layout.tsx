@@ -64,7 +64,7 @@ const NAV: NavEntry[] = [
       { label: 'Former officials — documented cases', to: '/government/former-officials' },
       { label: 'Barangay Directory (142)', to: '/government/barangays' },
       { label: 'Barangay Officials', to: '/inside/quezon-city-barangay-officials/' },
-      { label: 'Department Directory', to: '/inside/departments/' },
+      { label: 'Department Directory', to: '/departments' },
       { label: 'Organizational Chart', to: '/inside/qc-organizational-chart/' },
       { label: 'Government Directory', to: '/inside/quezon-city-government-directory/' },
       { label: 'QC E-Services', href: OFFICIAL_LINKS.eServices },
@@ -109,7 +109,7 @@ const NAV: NavEntry[] = [
     menu: [
       { label: 'Contact page', to: '/contact' },
       { label: 'Emergency hotlines', to: '/contact#hotlines' },
-      { label: 'Department Directory', to: '/inside/departments/' },
+      { label: 'Department Directory', to: '/departments' },
     ],
   },
 ];

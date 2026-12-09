@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { IconArrowRight, IconExternal } from '../components/icons';
 import {
   formatDate,
@@ -17,6 +17,9 @@ export function MirrorPage() {
   const { pathname } = useLocation();
   const key = pathname.replace(/^\/inside/, '') || '/';
   const normalized = key.endsWith('/') ? key : `${key}/`;
+  // The departments index is this portal's own searchable directory now;
+  // send old mirror links there instead of the unstyled LGU tab dump.
+  if (normalized === '/departments/') return <Navigate to="/departments" replace />;
   const loader = mirrorLoaderFor(normalized);
   const state = useAsync(loader, [loader]);
   const page = state.data?.items.find((p) => p.path === normalized);

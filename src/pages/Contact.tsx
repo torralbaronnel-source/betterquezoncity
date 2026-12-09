@@ -99,7 +99,7 @@ export function Contact() {
           <Link className="btn btn-primary" to="/inside/contact-us/">
             Contact Us page <IconArrowRight size={18} />
           </Link>
-          <Link className="btn btn-outline" to="/inside/departments/">
+          <Link className="btn btn-outline" to="/departments">
             Department Directory <IconArrowRight size={18} />
           </Link>
           <a className="btn btn-outline" href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">

@@ -666,6 +666,33 @@ a:hover {
   text-decoration: underline;
 }
 
+.dept-tile {
+  position: relative;
+  height: 88px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 0.35rem;
+}
+
+.dept-initials {
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: 0.04em;
+}
+
+.dept-logo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0.5rem;
+  box-sizing: border-box;
+  background: #fff;
+}
+
 a.card {
   text-decoration: none;
   color: inherit;

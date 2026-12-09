@@ -210,6 +210,28 @@ export function BarangayDetailPage() {
 
         {b.intro && <p className="page-lede">{b.intro}</p>}
 
+        <section aria-labelledby="barangay-officials-heading">
+          <h2 id="barangay-officials-heading" className="page-h2">
+            Barangay Officials
+          </h2>
+          <div className="cards">
+            <FactCard label="Punong Barangay" value={b.punongBarangay} />
+            <FactCard label="SK Chairperson" value={b.skChairperson} />
+          </div>
+          {b.councilors?.length > 0 ? (
+            <>
+              <h3>Barangay Councilors (Kagawad)</h3>
+              <ol className="measure-list">
+                {b.councilors.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            b.officials && <p>{b.officials}</p>
+          )}
+        </section>
+
         <p className="stat-note">
           Honoraria (prescribed maxima, 2026 schedule): Punong Barangay up to{' '}
           {formatPhp(BARANGAY_HONORARIA_MAX.punongBarangay.step1)}/month (SG{' '}
@@ -223,8 +245,6 @@ export function BarangayDetailPage() {
         </p>
 
         <div className="cards">
-          <FactCard label="Punong Barangay" value={b.punongBarangay} />
-          <FactCard label="SK Chairperson" value={b.skChairperson} />
           <FactCard label="Population (RBI)" value={b.population} />
           <FactCard label="Households (RBI)" value={b.households} />
           <FactCard label="Average Household Size" value={b.averageHouseholdSize} />
@@ -303,24 +323,6 @@ export function BarangayDetailPage() {
             </article>
           )}
         </div>
-
-        {b.councilors?.length > 0 && (
-          <>
-            <h2 className="page-h2">Barangay Councilors</h2>
-            <ul className="measure-list">
-              {b.councilors.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        {b.officials && !b.councilors?.length && (
-          <>
-            <h2 className="page-h2">Barangay Officials</h2>
-            <p>{b.officials}</p>
-          </>
-        )}
 
         <p className="stat-note">
           SALN: barangay officials file their Statements of Assets, Liabilities and Net Worth with

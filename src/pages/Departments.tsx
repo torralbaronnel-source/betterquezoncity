@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IconArrowRight, IconSearch } from '../components/icons';
+import { DEPT_LOGOS } from '../data/deptLogos';
 import { formatDate, loadDepartmentsPayload, type QcPage } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
@@ -9,7 +10,10 @@ import { useAsync } from '../lib/useAsync';
  * departments and offices, built from the synced departments snapshot.
  * Category tabs and per-office logos are parsed from the official listing
  * page structure in the snapshot (the listing publishes a logo for only a
- * few offices; the rest get an initials tile — no logo is invented).
+ * few offices). For offices linked from their LGU page to an official
+ * Facebook page, the page avatar (a published logo/seal, visually verified)
+ * is used instead — see data/deptLogos.ts. Remaining offices get an
+ * initials tile — no logo is invented.
  * Office descriptions are LGU-published and live on each office page.
  */
 
@@ -122,7 +126,7 @@ export function DepartmentsPage() {
         title: p.title,
         desc: deptDesc(p),
         categories: index.catsBySlug.get(p.slug) ?? [],
-        logo: index.logoBySlug.get(p.slug) ?? null,
+        logo: index.logoBySlug.get(p.slug) ?? DEPT_LOGOS[p.slug] ?? null,
       }))
       .sort((a, b) => a.title.localeCompare(b.title));
   }, [state.data]);
@@ -161,8 +165,9 @@ export function DepartmentsPage() {
           Open an office page for its mandate, office hours, and contacts as published by the LGU.
         </p>
         <p className="stat-note">
-          Official logo shown where the LGU listing publishes one ({withLogo} offices); offices
-          without a published logo are marked with an initials tile. Office descriptions are
+          Official logo shown where published — LGU listing, or the office&apos;s official
+          Facebook page linked from its LGU page ({withLogo} offices); offices without a
+          published logo are marked with an initials tile. Office descriptions are
           LGU-published.
         </p>
 

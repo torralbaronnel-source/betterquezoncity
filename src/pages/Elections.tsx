@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IconExternal, IconSearch } from '../components/icons';
 import { ELECTION_2025_SOURCE_URL, RACES_2025 } from '../data/elections2025';
+import { downloadCsv } from '../lib/csv';
 import { loadBarangaysPayload } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
@@ -31,6 +32,22 @@ export function ElectionsPage() {
           <a href="https://2025electionresults.comelec.gov.ph/" target="_blank" rel="noreferrer">
             2025electionresults.comelec.gov.ph <IconExternal size={14} />
           </a>
+          .{' '}
+          <button
+            type="button"
+            className="linklike"
+            onClick={() =>
+              downloadCsv(
+                'qc-2025-election-results.csv',
+                ['race', 'rank', 'candidate_ballot_name', 'votes', 'result'],
+                RACES_2025.flatMap((r) =>
+                  r.candidates.map((c, i) => [r.label, i + 1, c.name, c.votes, i < r.seatsWon ? 'Won' : '']),
+                ),
+              )
+            }
+          >
+            Download full 2025 results (CSV) — free for public reuse with attribution to COMELEC/Rappler
+          </button>
           .
         </p>
 

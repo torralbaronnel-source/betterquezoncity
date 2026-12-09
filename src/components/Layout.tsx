@@ -318,7 +318,9 @@ export function Layout() {
             </p>
             <p className="footer-note">
               An independent community portal — not an official Quezon City Government website. Public
-              information is sourced from official portals and the BetterGov.ph Budget API.
+              information is sourced from official portals and the BetterGov.ph Budget API. Free for
+              public use — no account, no paywall; reuse data with attribution to the source named
+              on each page.
             </p>
           </div>
           <nav aria-label="Quick links">

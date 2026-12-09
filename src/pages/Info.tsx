@@ -58,6 +58,18 @@ function FaqContent() {
         figure (for example, barangay registry counts), the page says so. Corrections with an
         authoritative source link are welcome via GitHub.
       </p>
+      <h2>Is everything free for public use?</h2>
+      <p>
+        Yes — this is a transparency portal in all of its existence: no account, no paywall, no ads,
+        no tracking (see the Privacy Policy). Reading, searching, and downloading the data tables
+        (CSV buttons on the Procurement, BIR Taxes, Elections, and Former Officials pages) are free
+        for public reuse. Please attribute the original source named on each page (e.g., COMELEC,
+        COA, BIR, BetterGov.ph APIs, quezoncity.gov.ph for LGU-published text). The portal&apos;s own
+        code is MIT-licensed (see the repository LICENSE); government records themselves belong to
+        the publishing agency. Personal data is minimized: only public office contacts and
+        publicly released records (e.g., SALN figures or redacted Ombudsman copies) are shown —
+        never private home addresses or documents obtained outside public release.
+      </p>
       <h2>How much does this portal cost?</h2>
       <p>
         Nothing to the public: it is volunteer-run and free to access — cost to the people of Quezon
@@ -91,6 +103,24 @@ function TermsContent() {
         endorsed or independently verified by this portal. Budget amounts are as published in the
         cited documents — they are appropriations and proposals, not spending. Always verify
         figures against the source documents linked on each page before quoting them.
+      </p>
+      <h2>Free public use &amp; reuse</h2>
+      <p>
+        This portal is a free public transparency resource: no account, payment, or tracking is
+        required to read or download anything. Data tables offered for download (CSV) may be
+        reused freely with attribution to the original source agency/API named on the page (for
+        example COMELEC, COA, BIR, PSA, PhilGEPS, BetterGov.ph). Text synced from
+        quezoncity.gov.ph remains the Quezon City Government&apos;s publication — attribute it
+        there. The portal&apos;s own code is MIT-licensed (
+        <a
+          href="https://github.com/torralbaronnel-source/betterquezoncity/blob/main/LICENSE"
+          target="_blank"
+          rel="noreferrer"
+        >
+          LICENSE
+        </a>
+        ); official records belong to the publishing agency. Personal data is minimized to public
+        office contacts and publicly released records only.
       </p>
       <h2>External links</h2>
       <p>

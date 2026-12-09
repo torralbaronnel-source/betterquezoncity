@@ -4,6 +4,7 @@ import { IconExternal, IconMail, IconPhone, IconSearch } from '../components/ico
 import { BIR_COMMON_FORMS, BIR_ESERVICES, BIR_OFFICIAL_LINKS } from '../data/bir-content';
 import { BARANGAY_NAMES, BARANGAY_RDO, BIR_RDOS, RR7A_OFFICE, barangaySearchText } from '../data/bir-rdos';
 import { formatPhp } from '../lib/api';
+import { downloadCsv } from '../lib/csv';
 import {
   annualIncomeTax,
   annualTotalMillion,
@@ -568,6 +569,25 @@ function BirCollections() {
                 BIR regional/provincial collections (dataset 8) <IconExternal size={14} />
               </a>
             </p>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() =>
+                downloadCsv(
+                  'qc-bir-collections-2020-2024.csv',
+                  ['year', 'month', 'amount_million_php'],
+                  years.flatMap((y) =>
+                    y.monthlyMillionPhp.map((v, i) => [
+                      y.year,
+                      ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i],
+                      v,
+                    ]),
+                  ),
+                )
+              }
+            >
+              Download collections (CSV) — free for public reuse with source attribution
+            </button>
           </div>
           {latest && (
             <div className="chart-card">
@@ -712,6 +732,20 @@ function ZonalLookup() {
             </div>
           </div>
 
+          <button
+            type="button"
+            className="btn btn-outline"
+            style={{ marginBottom: '1rem' }}
+            onClick={() =>
+              downloadCsv(
+                'qc-zonal-values-filtered.csv',
+                ['rdo', 'barangay_group', 'street_subdivision_condominium', 'vicinity', 'classification', 'zonal_php_per_sqm', 'department_order'],
+                filtered.map((it) => [it.r, it.bn, it.s, it.v, it.c, it.z, ZONAL_DO[it.r] ?? '']),
+              )
+            }
+          >
+            Download filtered zonal rows (CSV) — free for public reuse with attribution to BIR
+          </button>
           <div className="table-wrap">
             <table className="data-table">
               <caption>2024 zonal values (₱ per square meter) — verify against the official RDO schedule before paying</caption>

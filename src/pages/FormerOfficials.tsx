@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { IconExternal } from '../components/icons';
 import { FORMER_OFFICIALS } from '../data/formerOfficials';
+import { downloadCsv } from '../lib/csv';
 
 /**
  * Single page for former QC officials with documented court/Ombudsman
@@ -26,6 +27,31 @@ export function FormerOfficialsPage() {
           halaga at parusa ay galing sa desisyon/report na naka-link; wala kaming dinagdag na hinala.
           Pending allegations without a court/Ombudsman action are not listed here. Corrections with
           source links are welcome via GitHub.
+        </p>
+        <p>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() =>
+              downloadCsv(
+                'qc-former-officials-cases.csv',
+                ['person', 'former_office', 'case', 'court_or_body', 'date', 'outcome', 'sources'],
+                FORMER_OFFICIALS.flatMap((o) =>
+                  o.cases.map((c) => [
+                    o.name,
+                    o.formerOffice,
+                    c.title,
+                    c.courtOrBody,
+                    c.dateLabel,
+                    c.outcome,
+                    c.sources.map((s) => s.url).join(' '),
+                  ]),
+                ),
+              )
+            }
+          >
+            Download documented cases (CSV) — free for public reuse with attribution to the cited courts/Ombudsman reports
+          </button>
         </p>
 
         {FORMER_OFFICIALS.map((o) => (

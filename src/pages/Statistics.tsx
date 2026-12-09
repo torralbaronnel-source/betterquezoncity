@@ -184,8 +184,7 @@ export function Statistics() {
             </div>
             <p className="stat-note">
               NEP is the President&apos;s 2027 proposal, compared with the 2026 GAA baseline as
-              published — not spending. Source: BetterGov.ph Budget API (NEP rollups, region 13 ×
-              department).
+              published — not spending.
             </p>
           </>
         )}

@@ -86,9 +86,23 @@ function ContractDialog({
   if (!contract) return <dialog ref={dialogRef} className="proc-dialog" aria-hidden="true" />;
 
   const siblings = related.data?.hits.filter((h) => h.id !== contract.id) ?? [];
+  // Reference ID equals the contract number on ~92% of QC rows; show one
+  // merged number then, and both only when they genuinely differ.
+  const sameRefNo =
+    contract.referenceId !== '' && contract.referenceId === contract.contractNo;
+  const refFields: [string, string][] = sameRefNo
+    ? [['Reference / Contract No.', contract.referenceId]]
+    : [
+        ...(contract.referenceId
+          ? [['Reference ID', contract.referenceId] as [string, string]]
+          : []),
+        ...(contract.contractNo
+          ? [['Contract no.', contract.contractNo] as [string, string]]
+          : []),
+      ];
+  if (refFields.length === 0) refFields.push(['Reference / Contract No.', '—']);
   const fields: [string, string][] = [
-    ['Reference ID', contract.referenceId || '—'],
-    ['Contract no.', contract.contractNo || '—'],
+    ...refFields,
     ['Amount', contract.amount != null ? formatPhp(contract.amount) : '—'],
     ['Award date', formatDate(contract.date)],
     ['Status', contract.status || '—'],
@@ -190,15 +204,11 @@ function ContractDialog({
       <p className="stat-note">
         <strong>Item-level breakdown:</strong> this dataset carries one amount per award row — it has
         no quantity or per-item price fields. To see what the amount covers item by item, look up the
-        reference ID / contract number above in the official{' '}
+        number above in the official{' '}
         <a href="https://www.philgeps.gov.ph" target="_blank" rel="noreferrer">
           PhilGEPS portal <IconExternal size={14} />
         </a>{' '}
-        award notice, or search the full record on the{' '}
-        <a href="https://transparency.bettergov.ph" target="_blank" rel="noreferrer">
-          BetterGov transparency dashboard <IconExternal size={14} />
-        </a>
-        .
+        award notice.
       </p>
     </dialog>
   );
@@ -414,9 +424,15 @@ export function Procurement() {
                           {h.awardTitle || h.noticeTitle || '—'}
                           {(h.noticeTitle || h.contractNo || h.referenceId) && (
                             <span className="table-sub">
-                              {[h.noticeTitle !== h.awardTitle ? h.noticeTitle : '', h.contractNo, h.referenceId]
-                                .filter(Boolean)
-                                .join(' · ')}
+                              {[
+                                ...new Set(
+                                  [
+                                    h.noticeTitle !== h.awardTitle ? h.noticeTitle : '',
+                                    h.contractNo,
+                                    h.referenceId,
+                                  ].filter(Boolean),
+                                ),
+                              ].join(' · ')}
                             </span>
                           )}
                         </th>
@@ -493,13 +509,12 @@ export function Procurement() {
         />
 
         <p className="stat-note">
-          Source: PhilGEPS records via the BetterGov.ph transparency search (
+          Source: PhilGEPS records via the{' '}
           <a href="https://transparency.bettergov.ph" target="_blank" rel="noreferrer">
-            transparency.bettergov.ph <IconExternal size={14} />
+            BetterGov transparency search <IconExternal size={14} />
           </a>
-          ). Each row is one published award with one contract amount; the dataset has no per-item
-          quantities or unit prices. For the complete national search (all organizations, awardees,
-          areas, and categories), use the transparency dashboard.
+          . Each row is one published award with one contract amount; the dataset has no per-item
+          quantities or unit prices.
         </p>
       </div>
     </div>

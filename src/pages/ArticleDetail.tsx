@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { ServiceCard } from '../components/ServiceCard';
 import { IconArrowRight, IconExternal } from '../components/icons';
-import { OFFICIAL_LINKS } from '../data/qc';
 import {
   formatDate,
   loadGuidesPayload,
@@ -162,14 +161,6 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
           <a href={item.url} target="_blank" rel="noreferrer">
             quezoncity.gov.ph <IconExternal size={14} />
           </a>
-          {kind === 'guide' && (
-            <>
-              {' · '}See also{' '}
-              <a href={OFFICIAL_LINKS.guides} target="_blank" rel="noreferrer">
-                all QCitizen Guides <IconExternal size={14} />
-              </a>
-            </>
-          )}
         </p>
 
         {item.image && (

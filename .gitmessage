@@ -1,0 +1,11 @@
+# <type>: <short imperative summary>
+#
+# Types: Add, Sync, Fix, Update, Remove, Docs
+# Examples:
+#   Add barangay-level 2023 BSKE record to Elections page
+#   Sync full QC coverage: departments, programs, barangays
+#
+# Optional body: what changed and why; name the data sources used.
+#
+# Optional footer:
+# Refs #<issue-or-pr>

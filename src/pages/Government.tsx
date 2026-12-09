@@ -397,7 +397,7 @@ export function Government() {
             <span className="visually-hidden">Loading district figures…</span>
           </div>
         )}
-        {districts.data ? (
+        {districts.data && districts.data.length > 0 ? (
           <div className="cards">
             {districts.data.map((d) => (
               <article key={d.id} className="card">

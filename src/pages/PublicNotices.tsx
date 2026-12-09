@@ -17,8 +17,13 @@ import { useAsync } from '../lib/useAsync';
  *  - deadline status (open/closed) computed from the date in the title,
  *  - date-consistency flags (deadline before posting, duplicate titles),
  *  - bid-bulletin cross-references (bulletin opening dates vs ITB deadlines),
- *  - a live PhilGEPS latest-awards cross-check panel (awards publish after
- *    bid opening; generic listing titles are never auto-matched to awards).
+ *  - a live PhilGEPS latest-awards cross-check (latest 15 CITY OF QUEZON awards,
+ *    each flagged for a project-title match in the checked QC listings; QC
+ *    listings are batch posts, so non-matches are labeled as not verifiable
+ *    from listing titles, never as proof of non-posting),
+ *  - an "Other official posting sources" section (PhilGEPS, DILG FDPP,
+ *    Official Gazette) so notices absent from the QC site can still be
+ *    traced in the national posting systems.
  * Official text and downloadable bidding documents stay on the LGU post page.
  */
 
@@ -61,6 +66,32 @@ function parsePostedDate(text: string | null): Date | null {
 
 function startOfDay(d: Date): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+function normForMatch(s: string): string {
+  return s
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Listing-surface check only: does an award's project title (or its
+ * reference-style code token) appear in any QC listing title/URL in the
+ * snapshot? QC listings are batch posts with generic titles, so a
+ * non-match is NOT proof the notice was never posted — it means the title
+ * is not verifiable from the checked listings surface.
+ */
+function awardTitleInListings(
+  candidates: Array<string | undefined>,
+  corpusNorm: string[],
+): boolean {
+  const normCands = candidates
+    .map((c) => (c ? normForMatch(c) : ''))
+    .filter((c) => c.length >= 12);
+  if (normCands.length === 0) return false;
+  return normCands.some((c) => corpusNorm.some((entry) => entry.includes(c) || (c.length >= 24 && c.includes(entry) && entry.length >= 24)));
 }
 
 function extractNotices(html: string, category: NoticeCategory): NoticeRow[] {
@@ -389,7 +420,7 @@ function IssuancesSection() {
 
 export function PublicNoticesPage() {
   const pages = useAsync(loadPagesPayload);
-  const philgeps = useAsync(() => searchProcurement({ sort: 'date-desc', limit: 5 }));
+  const philgeps = useAsync(() => searchProcurement({ sort: 'date-desc', limit: 15 }));
   const [category, setCategory] = useState<'All' | NoticeCategory>('All');
   const [status, setStatus] = useState<'All' | 'Open' | 'Closed' | 'No deadline'>('All');
   const [query, setQuery] = useState('');
@@ -469,6 +500,16 @@ export function PublicNoticesPage() {
     return c;
   }, [enriched]);
 
+  const awardRows = useMemo(() => {
+    if (!philgeps.data) return [];
+    const corpus = notices.map((n) => normForMatch(`${n.title} ${n.url}`));
+    return philgeps.data.hits.map((h) => ({
+      ...h,
+      inListings: awardTitleInListings([h.noticeTitle, h.awardTitle], corpus),
+    }));
+  }, [philgeps.data, notices]);
+  const awardGapCount = awardRows.filter((h) => !h.inListings).length;
+
   return (
     <div className="page">
       <div className="container">
@@ -484,9 +525,11 @@ export function PublicNoticesPage() {
           Verification basis: deadline/opening dates are read from listing titles and status
           is computed against the current date. Date inconsistencies and duplicate titles are
           flagged. Bid bulletins are cross-referenced by opening date. PhilGEPS awards are
-          published after bid opening; generic listing titles are not auto-matched to awards —
-          project names in the downloadable bidding documents (LGU post) are the matching
-          basis. Listing snapshot synced {pages.data ? formatDate(pages.data.fetchedAt) : '…'}.
+          published after bid opening; award titles are checked against the QC listing titles
+          in this snapshot — QC listings use batch titles, so a non-match only means the project
+          title does not appear in the checked listing titles (project names inside the linked
+          LGU posts are outside this snapshot); verify in PhilGEPS. Listing snapshot synced{' '}
+          {pages.data ? formatDate(pages.data.fetchedAt) : '…'}.
         </p>
 
         <div className="stat-grid" aria-label="Notice counts">
@@ -676,10 +719,20 @@ export function PublicNoticesPage() {
 
         <h2 className="page-h2">Cross-check: latest PhilGEPS awards (CITY OF QUEZON)</h2>
         <p className="page-lede">
-          Latest PhilGEPS awards for CITY OF QUEZON (live via BetterGov transparency search).
-          Awards are published after bid opening. Matching to a notice requires the project
-          name in its downloadable bidding documents on the LGU post page.
+          Latest PhilGEPS awards for CITY OF QUEZON (live via BetterGov transparency search) —
+          the national posting system, independent of the QC website. Each award title is
+          checked against the QC listing titles in this snapshot.
         </p>
+        {philgeps.data && (
+          <p className="stat-note">
+            {awardGapCount} of {awardRows.length} latest awards have no matching project title
+            in the QC listings checked (first listing page per category, snapshot synced{' '}
+            {pages.data ? formatDate(pages.data.fetchedAt) : '…'}). QC listing titles are batch
+            titles (“Invitation to Bid as of …”); project names are inside the linked LGU posts,
+            which this snapshot does not include — so “no match” means not verifiable from the
+            listing titles checked, not proof of non-posting. Check the PhilGEPS record.
+          </p>
+        )}
         {philgeps.loading && <p aria-busy="true">Loading latest PhilGEPS awards…</p>}
         {philgeps.error && (
           <p className="stat-note" role="alert">
@@ -697,15 +750,19 @@ export function PublicNoticesPage() {
                   <th scope="col">Awardee</th>
                   <th scope="col">Amount</th>
                   <th scope="col">Award date</th>
+                  <th scope="col">In QC listings snapshot?</th>
                 </tr>
               </thead>
               <tbody>
-                {philgeps.data.hits.map((h) => (
+                {awardRows.map((h) => (
                   <tr key={h.id}>
                     <th scope="row">{h.awardTitle || h.noticeTitle || '—'}</th>
                     <td>{h.awardee || '—'}</td>
                     <td>{h.amount != null ? `₱${h.amount.toLocaleString('en-PH')}` : '—'}</td>
                     <td>{formatDate(h.date)}</td>
+                    <td>
+                      {h.inListings ? 'Title match found' : 'No title match in checked listings'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -717,6 +774,64 @@ export function PublicNoticesPage() {
             Search all QC contracts on the Procurement page
           </Link>
         </p>
+
+        <h2 className="page-h2">Other official posting sources</h2>
+        <p className="page-lede">
+          Notices for Quezon City are not posted only on quezoncity.gov.ph. Posting in these
+          national systems is required regardless of what the city website shows — a notice
+          missing from the listings above may still be on record in one of these sources.
+        </p>
+        <div className="cards">
+          <article className="card">
+            <p className="card-office">PhilGEPS</p>
+            <h3>Philippine Government Electronic Procurement System</h3>
+            <p className="card-desc">
+              The national posting system for bid opportunities and awards (RA 12009). Search
+              CITY OF QUEZON records via BetterGov Transparency or the official PhilGEPS site.
+            </p>
+            <a
+              className="card-link"
+              href="https://transparency.bettergov.ph/organizations/CITY%20OF%20QUEZON"
+              target="_blank"
+              rel="noreferrer"
+            >
+              QC records on BetterGov Transparency <IconExternal size={16} />
+            </a>
+          </article>
+          <article className="card">
+            <p className="card-office">DILG FDPP</p>
+            <h3>Full Disclosure Policy Portal</h3>
+            <p className="card-desc">
+              Monthly LGU postings hosted by the Department of the Interior and Local Government
+              — budget utilization, procurement awards, and other required disclosures for
+              Quezon City.
+            </p>
+            <a
+              className="card-link"
+              href="https://fdpp.dilg.gov.ph/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              fdpp.dilg.gov.ph <IconExternal size={16} />
+            </a>
+          </article>
+          <article className="card">
+            <p className="card-office">Official Gazette</p>
+            <h3>Official Gazette of the Republic</h3>
+            <p className="card-desc">
+              National laws, proclamations, and issuances affecting local governments, published
+              through the Official Gazette.
+            </p>
+            <a
+              className="card-link"
+              href="https://www.officialgazette.gov.ph/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              officialgazette.gov.ph <IconExternal size={16} />
+            </a>
+          </article>
+        </div>
 
         <IssuancesSection />
 

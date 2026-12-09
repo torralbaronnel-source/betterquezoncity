@@ -187,6 +187,8 @@ traced to its author in one click.
 
 | 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Budget portal hearing video embed (`betterquezoncity-budget` PR #5) | Hearing topic pages now embed the YouTube hearing video (nocookie iframe, starts at the topic timestamp, lazy-loaded) above the minutes, so readers can fact-check transcript/summary spelling and figures against the actual audio/video; Open-on-YouTube link included. No YouTube Data API key needed | — | Text-only minutes with external timestamp links; no in-page playback to verify against | `2aef407` | Maintainer instruction: embed the YouTube video like BetterGov so transcript/summary errors can be checked |
 
+| 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Budget portal abbreviated amounts (`betterquezoncity-budget` PR #6) | Project-page and Senate-section amounts now display in K/M/B/T via php() (exact pesos kept in hover title via phpFull); Home/GAA already abbreviated. phpFull remains for exact/aria values | — | Long zero-heavy amounts (e.g. ₱1,202,119,000) in project + SenateSection tables | `cf17c4c` | Maintainer instruction: instead of many 000000, just use K, M, B or T |
+
 ## 5. Bug log (recurring / notable)
 
 | Date | Bug | Root cause | Fix / prevention |

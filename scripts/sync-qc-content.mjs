@@ -205,6 +205,7 @@ async function downloadImage(url) {
 
 /** Download featured (og) images, resize to cards width, rewrite item.image. */
 async function localizeImages(items, label, { width = 1024, contentLimit = Infinity } = {}) {
+  for (const i of items) i.html = i.html ?? '';
   // A generic og:image shared by many guides makes a poor thumbnail: prefer
   // the guide's own first content image, else no featured image (icon card).
   const freq = new Map();
@@ -362,20 +363,220 @@ function collectMirrorUrls(items) {
   return [...paths].sort();
 }
 
-async function syncLinkedPages(sourceItems) {
-  const paths = collectMirrorUrls(sourceItems);
-  console.log(`Mirror pages: ${paths.length} unique linked/seed pages`);
-  const results = await mapPool(paths, CONCURRENCY, async (path, i) => {
+async function sitemapEntries(file) {
+  return parseSitemap(await fetchText(`${ORIGIN}/${file}`));
+}
+
+function toPath(loc) {
+  try {
+    const p = new URL(loc).pathname;
+    return p.endsWith('/') ? p : `${p}/`;
+  } catch {
+    return null;
+  }
+}
+
+/** Every sub-sitemap URL once (dept/program posts also appear in post sitemaps). */
+async function allSitemapPaths() {
+  const index = await fetchText(`${ORIGIN}/sitemap_index.xml`);
+  const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const paths = new Set();
+  await mapPool(files, CONCURRENCY, async (loc) => {
+    try {
+      for (const e of parseSitemap(await fetchText(loc))) {
+        const p = toPath(e.loc);
+        if (p) paths.add(p);
+      }
+    } catch (err) {
+      console.error(`  sitemap failed ${loc}: ${err.message}`);
+    }
+  });
+  return paths;
+}
+
+async function fetchMirrorSet(paths, label) {
+  const list = [...paths].sort();
+  console.log(`${label}: ${list.length} unique pages`);
+  const results = await mapPool(list, CONCURRENCY, async (path, i) => {
     const url = `${ORIGIN}${path}`;
     try {
       const item = extractArticle(await fetchText(url), url);
       return { ...item, path, modified: item.published };
     } catch (err) {
-      console.error(`  failed mirror [${i + 1}/${paths.length}] ${path}: ${err.message}`);
+      console.error(`  failed mirror [${i + 1}/${list.length}] ${path}: ${err.message}`);
       return null;
     }
   });
   return results.filter(Boolean);
+}
+
+/**
+ * Mirrored pages split by first path segment into separate lazy payloads
+ * (qc-pages.json, qc-departments.json, qc-programs.json) so a mirror page
+ * never downloads the whole corpus. Enumeration: every departments and
+ * program URL from all sitemaps, every top-level page from
+ * page-sitemap.xml, plus seeds and guide/news-linked pages.
+ */
+async function syncMirrorSets(sourceItems) {
+  const linked = collectMirrorUrls(sourceItems);
+  const every = await allSitemapPaths();
+  const topPages = (await sitemapEntries('page-sitemap.xml')).map((e) => toPath(e.loc)).filter(Boolean);
+  const departments = new Set();
+  const programs = new Set();
+  const pages = new Set();
+  const assign = (p) => {
+    if (!p || p === '/') return;
+    const seg = p.split('/').filter(Boolean)[0] ?? '';
+    if (seg === 'departments') departments.add(p);
+    else if (seg === 'program') programs.add(p);
+    else pages.add(p);
+  };
+  for (const p of every) {
+    const seg = p.split('/').filter(Boolean)[0] ?? '';
+    if (seg === 'departments' || seg === 'program') assign(p);
+  }
+  for (const p of [...topPages, ...linked]) assign(p);
+  const [pageItems, deptItems, programItems] = [
+    await fetchMirrorSet(pages, 'Mirror pages (top/seed/linked)'),
+    await fetchMirrorSet(departments, 'Mirror pages (departments)'),
+    await fetchMirrorSet(programs, 'Mirror pages (programs)'),
+  ];
+  return { pages: pageItems, departments: deptItems, programs: programItems };
+}
+
+function labeled(text, re) {
+  return text.match(re)?.[1]?.trim().replace(/\s+/g, ' ') ?? null;
+}
+
+async function syncStructured(sitemapFile, label, parse) {
+  const entries = await sitemapEntries(sitemapFile);
+  console.log(`${label}: ${entries.length} URLs in sitemap`);
+  const results = await mapPool(entries, CONCURRENCY, async (entry, i) => {
+    try {
+      const item = extractArticle(await fetchText(entry.loc), entry.loc);
+      return parse(item);
+    } catch (err) {
+      console.error(`  failed ${label} [${i + 1}/${entries.length}] ${entry.loc}: ${err.message}`);
+      return null;
+    }
+  });
+  return results.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function cellText(html, labelRe) {
+  const m = html.match(new RegExp(`${labelRe}[\\s\\S]*?<\\/td>\\s*<td>([\\s\\S]*?)<\\/td>`, 'i'));
+  if (!m) return null;
+  return m[1]
+    .split(/<br\s*\/?>/i)
+    .map((s) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
+function parseBarangay(item) {
+  const t = item.text;
+  const addrIdx = t.search(/\bAddress\s*:/i);
+  const intro = addrIdx > 0 ? t.slice(0, addrIdx).trim() : null;
+  const officialsIdx = t.search(/Punong Barangay\s*:/i);
+  const councilors = cellText(item.html, 'Barangay Councilors') ?? [];
+  const avgHH = cellText(item.html, 'Average Household Size');
+  const voters = cellText(item.html, 'Number of Registered Voters');
+  return {
+    slug: item.slug,
+    name: item.title,
+    url: item.url,
+    image: item.image,
+    intro,
+    address: labeled(t, /Address\s*:\s*(.+?)(?=\s*Contact Number)/i),
+    phone: labeled(t, /Contact Number\s*:\s*(.+?)(?=\s*Email address)/i),
+    email: labeled(t, /Email address\s*:\s*(\S+@\S+)/i)?.replace(/Official$/i, '') ?? null,
+    punongBarangay: labeled(t, /Punong Barangay\s*:\s*(.+?)(?=\s*Need to Know|\s*Barangay Councilors|$)/i),
+    skChairperson: labeled(t, /SK Chairperson\s*:?\s*(.+?)(?=\s*Barangay Population|$)/i),
+    population: labeled(t, /Barangay Population\s*:?\s*([\d,]+)/i),
+    households: labeled(t, /Number of Households\s*:?\s*([\d,]+)/i),
+    councilors,
+    averageHouseholdSize: avgHH?.[0] ?? null,
+    registeredVoters: voters ?? [],
+    officials: officialsIdx >= 0 ? t.slice(officialsIdx).trim() : null,
+    text: t,
+    html: '',
+  };
+}
+
+function parseHealthCenter(item) {
+  const t = item.text;
+  const rest = t.startsWith(item.title) ? t.slice(item.title.length).trim() : t;
+  const phones = [...rest.matchAll(/09\d{2}[\s-]?\d{3}[\s-]?\d{4}|\(\d{2,3}\)\s?\d{3,4}-\d{4}|\d{3,4}-\d{4}|\b\d{7,8}\b/g)];
+  const last = phones[phones.length - 1];
+  return {
+    slug: item.slug,
+    name: item.title,
+    url: item.url,
+    image: item.image,
+    address: last ? rest.slice(0, last.index).trim() || null : rest || null,
+    phone: last ? last[0] : null,
+    text: t,
+    html: '',
+  };
+}
+
+/**
+ * Health-center pages use a different template (.healthcenter-box with a
+ * location/phone list) that the generic article extractor misses, so parse
+ * them directly. Falls back to the generic text parse when no box exists.
+ */
+async function syncHealthCenters() {
+  const entries = await sitemapEntries('health_centers-sitemap.xml');
+  console.log(`Health centers: ${entries.length} URLs in sitemap`);
+  const results = await mapPool(entries, CONCURRENCY, async (entry, i) => {
+    try {
+      const html = await fetchText(entry.loc);
+      const $ = cheerio.load(html);
+      const box = $('.healthcenter-box').first();
+      if (!box.length) {
+        return parseHealthCenter(extractArticle(html, entry.loc));
+      }
+      const name =
+        cleanTitle(box.find('.healthcenter-title').first().text().trim()) ||
+        cleanTitle($('meta[property="og:title"]').attr('content') ?? '');
+      let address = null;
+      let phone = null;
+      box.find('li').each((_, li) => {
+        const text = $(li).text().replace(/\s+/g, ' ').trim();
+        if (!text) return;
+        const icon = $(li).find('i').attr('class') ?? '';
+        if (icon.includes('location')) address = text;
+        else if (icon.includes('phone')) phone = text;
+        else if (!address) address = text;
+        else if (!phone) phone = text;
+      });
+      const slug = new URL(entry.loc).pathname.split('/').filter(Boolean).pop() ?? entry.loc;
+      return {
+        slug,
+        name,
+        url: entry.loc,
+        image: $('meta[property="og:image"]').attr('content') ?? null,
+        address,
+        phone,
+        text: [name, address, phone].filter(Boolean).join(' '),
+        html: '',
+      };
+    } catch (err) {
+      console.error(`  failed Health centers [${i + 1}/${entries.length}] ${entry.loc}: ${err.message}`);
+      return null;
+    }
+  });
+  return results.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function parseServant(item) {
+  return {
+    slug: item.slug,
+    name: item.title,
+    url: item.url,
+    image: item.image,
+    text: item.text,
+    html: '',
+  };
 }
 
 /** Rewrite city-site links to internal routes (guides → /services, mirrored pages → /inside). */
@@ -397,13 +598,28 @@ function rewriteLinks(items, guides, pages) {
 
 async function main() {
   await mkdir(new URL('../public/qc-data/', import.meta.url), { recursive: true });
-  const newsOnly = process.argv.includes('--news-only');
   const write = async (name, items) => {
     const payload = { fetchedAt: new Date().toISOString(), source: ORIGIN, count: items.length, items };
     const path = new URL(`../public/qc-data/${name}`, import.meta.url);
     await writeFile(path, `${JSON.stringify(payload)}\n`);
     console.log(`${name}: ${items.length} items`);
   };
+  const newsOnly = process.argv.includes('--news-only');
+  if (process.argv.includes('--structured-only')) {
+    const barangays = await syncStructured('brgy-directory-sitemap.xml', 'Barangays', parseBarangay);
+    const healthCenters = await syncHealthCenters();
+    const servants = await syncStructured('qcservants-sitemap.xml', 'Public servants', parseServant);
+    await localizeImages(barangays, 'Barangays');
+    await localizeImages(healthCenters, 'Health centers');
+    await localizeImages(servants, 'Public servants');
+    const dropHtml = (items) => items.map(({ html, ...rest }) => rest);
+    await write('qc-barangays.json', dropHtml(barangays));
+    await write('qc-health-centers.json', dropHtml(healthCenters));
+    await write('qc-servants.json', dropHtml(servants));
+    console.log(`Barangays parsed: ${barangays.filter((b) => b.punongBarangay).length}/${barangays.length} with Punong Barangay`);
+    console.log('Done (structured only).');
+    return;
+  }
   const news = await syncNews();
   if (newsOnly) {
     await localizeImages(news, 'News');
@@ -413,17 +629,33 @@ async function main() {
     return;
   }
   const guides = await syncGuides();
-  const pages = await syncLinkedPages([...guides, ...news]);
+  const { pages, departments, programs } = await syncMirrorSets([...guides, ...news]);
+  const barangays = await syncStructured('brgy-directory-sitemap.xml', 'Barangays', parseBarangay);
+  const healthCenters = await syncHealthCenters();
+  const servants = await syncStructured('qcservants-sitemap.xml', 'Public servants', parseServant);
   await localizeImages(guides, 'Guides');
   await localizeImages(news, 'News');
   await localizeImages(pages, 'Mirror pages', { width: 800, contentLimit: 6 });
-  rewriteLinks([...guides, ...news, ...pages], guides, pages);
+  await localizeImages(departments, 'Departments', { width: 800, contentLimit: 6 });
+  await localizeImages(programs, 'Programs', { width: 800, contentLimit: 6 });
+  await localizeImages(barangays, 'Barangays');
+  await localizeImages(healthCenters, 'Health centers');
+  await localizeImages(servants, 'Public servants');
+  const allPages = [...pages, ...departments, ...programs];
+  rewriteLinks([...guides, ...news, ...allPages], guides, allPages);
+  const dropHtml = (items) => items.map(({ html, ...rest }) => rest);
   await write('qc-guides.json', guides);
   await write('qc-news.json', news);
   await write('qc-pages.json', pages);
+  await write('qc-departments.json', departments);
+  await write('qc-programs.json', programs);
+  await write('qc-barangays.json', dropHtml(barangays));
+  await write('qc-health-centers.json', dropHtml(healthCenters));
+  await write('qc-servants.json', dropHtml(servants));
   console.log(`Guides with empty content: ${guides.filter((g) => !g.html).length}`);
   console.log(`Guides with featured image: ${guides.filter((g) => g.image).length}/${guides.length}`);
-  console.log(`Mirror pages with empty content: ${pages.filter((p) => !p.html).length}`);
+  console.log(`Mirror pages with empty content: ${allPages.filter((p) => !p.html).length}`);
+  console.log(`Barangays parsed: ${barangays.filter((b) => b.punongBarangay).length}/${barangays.length} with Punong Barangay`);
   console.log('Done.');
 }
 

@@ -1,0 +1,266 @@
+import { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { IconArrowRight, IconExternal, IconMail, IconPhone, IconSearch } from '../components/icons';
+import { formatDate, loadBarangaysPayload, type QcBarangay } from '../lib/qcContent';
+import { useAsync } from '../lib/useAsync';
+
+function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^+\d]/g, '')}`;
+}
+
+export function BarangaysPage() {
+  const data = useAsync(loadBarangaysPayload);
+  const [query, setQuery] = useState('');
+  const items = data.data?.items ?? [];
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (b) =>
+        b.name.toLowerCase().includes(q) ||
+        (b.punongBarangay ?? '').toLowerCase().includes(q) ||
+        (b.address ?? '').toLowerCase().includes(q),
+    );
+  }, [items, query]);
+
+  return (
+    <div className="page">
+      <div className="container">
+        <p className="eyebrow eyebrow-dark">Government</p>
+        <h1>Barangay Directory</h1>
+        <p className="page-lede">
+          {items.length > 0 ? `${items.length} official` : 'Official'} Quezon City barangay profiles
+          synced from quezoncity.gov.ph (snapshot synced{' '}
+          {data.data ? formatDate(data.data.fetchedAt) : '…'}): Punong Barangay, councilors, SK
+          chairperson, contacts, and population — searchable inside this portal.
+        </p>
+
+        <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
+          <label className="visually-hidden" htmlFor="barangay-search">
+            Search barangays
+          </label>
+          <span className="finder-icon finder-icon-dark" aria-hidden="true">
+            <IconSearch size={20} />
+          </span>
+          <input
+            id="barangay-search"
+            className="input toolbar-input"
+            type="search"
+            placeholder="Search by barangay, punong barangay, or address — try “Sikatuna”"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </form>
+
+        {data.loading && (
+          <div className="skeleton" aria-busy="true" aria-label="Loading barangay directory">
+            <span className="visually-hidden">Loading barangay directory…</span>
+          </div>
+        )}
+        {data.error && (
+          <div className="alert-error" role="alert">
+            <p>
+              <strong>Barangay directory unavailable right now.</strong> {data.error}
+            </p>
+            <button type="button" className="btn btn-primary" onClick={data.retry}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {data.data && (
+          <>
+            <p className="result-count" aria-live="polite">
+              {filtered.length} {filtered.length === 1 ? 'barangay' : 'barangays'} found
+              {query.trim() ? ` for “${query.trim()}”` : ''}
+            </p>
+            {filtered.length > 0 ? (
+              <div className="cards">
+                {filtered.map((b) => (
+                  <article key={b.slug} className="card">
+                    <p className="card-office">Barangay</p>
+                    <h3>
+                      <Link to={`/government/barangay/${b.slug}`}>{b.name}</Link>
+                    </h3>
+                    <p className="card-desc">
+                      {b.punongBarangay && (
+                        <>
+                          Punong Barangay: <strong>{b.punongBarangay}</strong>
+                          <br />
+                        </>
+                      )}
+                      {b.phone ?? b.address ?? b.intro ?? ''}
+                    </p>
+                    <Link className="card-link" to={`/government/barangay/${b.slug}`}>
+                      View profile <IconArrowRight size={16} />
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="empty-state">
+                <h2>No barangays match that search</h2>
+                <p>Try a shorter keyword.</p>
+                <button type="button" className="btn btn-primary" onClick={() => setQuery('')}>
+                  Clear search
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FactCard({ label, value }: { label: string; value: string | null }) {
+  if (!value) return null;
+  return (
+    <article className="card">
+      <p className="card-office">{label}</p>
+      <h3>{value}</h3>
+    </article>
+  );
+}
+
+export function BarangayDetailPage() {
+  const { slug = '' } = useParams();
+  const data = useAsync(loadBarangaysPayload);
+  const barangay: QcBarangay | undefined = data.data?.items.find((b) => b.slug === slug);
+
+  if (data.loading) {
+    return (
+      <div className="page">
+        <div className="container narrow">
+          <div className="skeleton" aria-busy="true" aria-label="Loading barangay profile">
+            <span className="visually-hidden">Loading…</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (data.error || !barangay) {
+    return (
+      <div className="page">
+        <div className="container narrow">
+          <p className="eyebrow eyebrow-dark">Barangay Directory</p>
+          <h1>Barangay not found</h1>
+          <p className="page-lede">
+            {data.error
+              ? `Loading failed: ${data.error}`
+              : 'This barangay is not in the portal’s current sync snapshot.'}
+          </p>
+          <div className="btn-row">
+            <Link to="/government/barangays" className="btn btn-outline">
+              <IconArrowRight size={18} /> All barangays
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const b = barangay;
+  return (
+    <div className="page">
+      <div className="container narrow">
+        <p>
+          <Link to="/government/barangays" className="back-link">
+            ← All barangays
+          </Link>
+        </p>
+        <p className="eyebrow eyebrow-dark">Barangay Directory</p>
+        <h1>{b.name}</h1>
+        <p className="article-meta">
+          Synced from{' '}
+          <a href={b.url} target="_blank" rel="noreferrer">
+            quezoncity.gov.ph <IconExternal size={14} />
+          </a>{' '}
+          · snapshot synced {formatDate(data.data?.fetchedAt)}
+        </p>
+
+        {b.image && (
+          <figure className="article-hero">
+            <img
+              src={b.image}
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          </figure>
+        )}
+
+        {b.intro && <p className="page-lede">{b.intro}</p>}
+
+        <div className="cards">
+          <FactCard label="Punong Barangay" value={b.punongBarangay} />
+          <FactCard label="SK Chairperson" value={b.skChairperson} />
+          <FactCard label="Population (RBI)" value={b.population} />
+          <FactCard label="Households (RBI)" value={b.households} />
+          <FactCard label="Average Household Size" value={b.averageHouseholdSize} />
+          {b.registeredVoters?.length > 0 && (
+            <FactCard label="Registered Voters" value={b.registeredVoters.join(' · ')} />
+          )}
+        </div>
+
+        <h2 className="page-h2">Contact</h2>
+        <div className="cards">
+          {b.address && (
+            <article className="card">
+              <p className="card-office">Address</p>
+              <p className="card-desc">{b.address}</p>
+            </article>
+          )}
+          {b.phone && (
+            <article className="card">
+              <p className="card-office">Contact number</p>
+              <p className="card-desc">
+                <a href={telHref(b.phone)}>
+                  <IconPhone size={16} /> {b.phone}
+                </a>
+              </p>
+            </article>
+          )}
+          {b.email && (
+            <article className="card">
+              <p className="card-office">Email</p>
+              <p className="card-desc">
+                <a href={`mailto:${b.email}`}>
+                  <IconMail size={16} /> {b.email}
+                </a>
+              </p>
+            </article>
+          )}
+        </div>
+
+        {b.councilors?.length > 0 && (
+          <>
+            <h2 className="page-h2">Barangay Councilors</h2>
+            <ul className="measure-list">
+              {b.councilors.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {b.officials && !b.councilors?.length && (
+          <>
+            <h2 className="page-h2">Barangay Officials</h2>
+            <p>{b.officials}</p>
+          </>
+        )}
+
+        <p className="stat-note">
+          Always confirm details on the{' '}
+          <a href={b.url} target="_blank" rel="noreferrer">
+            official barangay page <IconExternal size={14} />
+          </a>
+          .
+        </p>
+      </div>
+    </div>
+  );
+}

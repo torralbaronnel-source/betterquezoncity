@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { IconArrowRight, IconExternal } from '../components/icons';
 import {
   formatDate,
-  loadPagesPayload,
+  mirrorLoaderFor,
   pageSectionLabel,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
@@ -15,8 +15,9 @@ import { useAsync } from '../lib/useAsync';
 export function MirrorPage() {
   const { pathname } = useLocation();
   const key = pathname.replace(/^\/inside/, '') || '/';
-  const state = useAsync(loadPagesPayload);
   const normalized = key.endsWith('/') ? key : `${key}/`;
+  const loader = mirrorLoaderFor(normalized);
+  const state = useAsync(loader, [loader]);
   const page = state.data?.items.find((p) => p.path === normalized);
 
   if (state.loading) {

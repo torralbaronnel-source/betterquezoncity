@@ -13,11 +13,89 @@ import {
   groupCouncilors,
   loadCouncilPayload,
 } from '../lib/qcCouncil';
+import { loadServantsPayload } from '../lib/qcContent';
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
 function truncate(s: string, max: number): string {
   return s.length > max ? `${s.slice(0, max - 1).trim()}…` : s;
+}
+
+/** Public-servant profiles beyond the council directory: the Vice Mayor and the two ex-officio council chairs, identified by the role line in their official profile text. */
+function OfficialsSection() {
+  const servants = useAsync(loadServantsPayload);
+
+  if (servants.loading) {
+    return (
+      <>
+        <h2 id="city-officials" className="page-h2">Other City Officials</h2>
+        <div className="skeleton" aria-busy="true" aria-label="Loading city officials">
+          <span className="visually-hidden">Loading city officials…</span>
+        </div>
+      </>
+    );
+  }
+
+  if (servants.error || !servants.data) {
+    return (
+      <>
+        <h2 id="city-officials" className="page-h2">Other City Officials</h2>
+        <div className="alert-error" role="alert">
+          <p>
+            <strong>City officials directory unavailable right now.</strong> {servants.error}
+          </p>
+          <button type="button" className="btn btn-primary" onClick={servants.retry}>
+            Try again
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  const others = servants.data.items.filter((s) =>
+    /vice mayor|liga ng mga barangay|sk federation/i.test(s.text.slice(0, 220)),
+  );
+  if (others.length === 0) {
+    return (
+      <>
+        <h2 id="city-officials" className="page-h2">Other City Officials</h2>
+        <p className="stat-note">No additional officials beyond the council directory above.</p>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h2 id="city-officials" className="page-h2">Other City Officials</h2>
+      <p className="page-lede">
+        Public-servant profiles synced from quezoncity.gov.ph, beyond the council directory above
+        (synced {formatDate(servants.data.fetchedAt)}).
+      </p>
+      <div className="cards">
+        {others.map((s) => (
+          <article key={s.slug} className="card">
+            {s.image && (
+              <img
+                className="councilor-photo"
+                src={s.image}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            )}
+            <h3>{s.name}</h3>
+            <p className="card-desc">{truncate(s.text.replace(s.name, '').trim(), 220)}</p>
+            <a className="card-link" href={s.url} target="_blank" rel="noreferrer">
+              Official profile <IconExternal size={14} />
+            </a>
+          </article>
+        ))}
+      </div>
+    </>
+  );
 }
 
 export function Government() {
@@ -236,12 +314,19 @@ export function Government() {
           </>
         ) : null}
 
+        <OfficialsSection />
+
         <h2 className="page-h2">Official Directory</h2>
         <div className="cards">
-          <Link className="card link-card" to="/inside/quezon-city-barangay-officials/">
+          <Link className="card link-card" to="/government/barangays">
             <span className="card-office">142 barangays</span>
-            <h3>Barangay Officials</h3>
-            <p>Quezon City barangay directory — mirrored inside this portal.</p>
+            <h3>Barangay Directory</h3>
+            <p>Punong Barangay, councilors, SK chairperson, contacts, and population per barangay — searchable inside this portal.</p>
+          </Link>
+          <Link className="card link-card" to="/health-centers">
+            <span className="card-office">Health</span>
+            <h3>Health Centers Directory</h3>
+            <p>City health centers with addresses, contact numbers, and directions.</p>
           </Link>
           <Link className="card link-card" to="/inside/departments/">
             <span className="card-office">Departments</span>

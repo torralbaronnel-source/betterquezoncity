@@ -92,6 +92,109 @@ export function loadPagesPayload(): Promise<QcPayload<QcPage>> {
   return pagesPromise;
 }
 
+let departmentsPromise: Promise<QcPayload<QcPage>> | null = null;
+let programsPromise: Promise<QcPayload<QcPage>> | null = null;
+
+/** Mirror payloads are split by section so a page only downloads its own file. */
+export function loadDepartmentsPayload(): Promise<QcPayload<QcPage>> {
+  if (!departmentsPromise) {
+    departmentsPromise = fetchPayload<QcPage>('qc-departments.json');
+    departmentsPromise.catch(() => {
+      departmentsPromise = null;
+    });
+  }
+  return departmentsPromise;
+}
+
+export function loadProgramsPayload(): Promise<QcPayload<QcPage>> {
+  if (!programsPromise) {
+    programsPromise = fetchPayload<QcPage>('qc-programs.json');
+    programsPromise.catch(() => {
+      programsPromise = null;
+    });
+  }
+  return programsPromise;
+}
+
+export function mirrorLoaderFor(path: string): () => Promise<QcPayload<QcPage>> {
+  const seg = path.split('/').filter(Boolean)[0] ?? '';
+  if (seg === 'departments') return loadDepartmentsPayload;
+  if (seg === 'program') return loadProgramsPayload;
+  return loadPagesPayload;
+}
+
+export interface QcBarangay {
+  slug: string;
+  name: string;
+  url: string;
+  image: string | null;
+  intro: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  punongBarangay: string | null;
+  skChairperson: string | null;
+  population: string | null;
+  households: string | null;
+  councilors: string[];
+  averageHouseholdSize: string | null;
+  registeredVoters: string[];
+  officials: string | null;
+  text: string;
+}
+
+export interface QcHealthCenter {
+  slug: string;
+  name: string;
+  url: string;
+  image: string | null;
+  address: string | null;
+  phone: string | null;
+  text: string;
+}
+
+export interface QcServant {
+  slug: string;
+  name: string;
+  url: string;
+  image: string | null;
+  text: string;
+}
+
+let barangaysPromise: Promise<QcPayload<QcBarangay>> | null = null;
+let healthCentersPromise: Promise<QcPayload<QcHealthCenter>> | null = null;
+let servantsPromise: Promise<QcPayload<QcServant>> | null = null;
+
+export function loadBarangaysPayload(): Promise<QcPayload<QcBarangay>> {
+  if (!barangaysPromise) {
+    barangaysPromise = fetchPayload<QcBarangay>('qc-barangays.json');
+    barangaysPromise.catch(() => {
+      barangaysPromise = null;
+    });
+  }
+  return barangaysPromise;
+}
+
+export function loadHealthCentersPayload(): Promise<QcPayload<QcHealthCenter>> {
+  if (!healthCentersPromise) {
+    healthCentersPromise = fetchPayload<QcHealthCenter>('qc-health-centers.json');
+    healthCentersPromise.catch(() => {
+      healthCentersPromise = null;
+    });
+  }
+  return healthCentersPromise;
+}
+
+export function loadServantsPayload(): Promise<QcPayload<QcServant>> {
+  if (!servantsPromise) {
+    servantsPromise = fetchPayload<QcServant>('qc-servants.json');
+    servantsPromise.catch(() => {
+      servantsPromise = null;
+    });
+  }
+  return servantsPromise;
+}
+
 const CATEGORY_LABELS: Record<string, string> = {
   residents: 'Residents',
   business: 'Business',

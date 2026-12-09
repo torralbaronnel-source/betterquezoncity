@@ -50,6 +50,7 @@ const NAV: NavEntry[] = [
       { label: 'Youth', to: '/services?category=Youth' },
       { label: 'Employment', to: '/services?category=Employment' },
       { label: 'Clearances', to: '/services?category=Clearances' },
+      { label: 'Health centers directory', to: '/health-centers' },
     ],
   },
   {
@@ -57,6 +58,8 @@ const NAV: NavEntry[] = [
     to: '/government',
     menu: [
       { label: 'City Council (synced directory)', to: '/government#city-council' },
+      { label: 'Other city officials', to: '/government#city-officials' },
+      { label: 'Barangay Directory (142)', to: '/government/barangays' },
       { label: 'Barangay Officials', to: '/inside/quezon-city-barangay-officials/' },
       { label: 'Department Directory', to: '/inside/departments/' },
       { label: 'Organizational Chart', to: '/inside/qc-organizational-chart/' },
@@ -319,6 +322,8 @@ export function Layout() {
             <ul>
               <li><Link to="/services">Services</Link></li>
               <li><Link to="/government">Government</Link></li>
+              <li><Link to="/government/barangays">Barangay Directory</Link></li>
+              <li><Link to="/health-centers">Health Centers</Link></li>
               <li><Link to="/budget">Budget &amp; Transparency</Link></li>
               <li><Link to="/procurement">Procurement Contracts</Link></li>
               <li><Link to="/statistics">Statistics</Link></li>

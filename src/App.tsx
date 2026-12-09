@@ -6,7 +6,9 @@ import { ArticleDetail } from './pages/ArticleDetail';
 import { Budget } from './pages/Budget';
 import { Contact } from './pages/Contact';
 import { CouncilorDetail } from './pages/CouncilorDetail';
+import { BarangayDetailPage, BarangaysPage } from './pages/Barangays';
 import { Government } from './pages/Government';
+import { HealthCentersPage } from './pages/HealthCenters';
 import { Home } from './pages/Home';
 import { InfoPage } from './pages/Info';
 import { MirrorPage } from './pages/MirrorPage';
@@ -53,6 +55,9 @@ export function App() {
           <Route path="services/:slug" element={<ArticleDetail kind="guide" />} />
           <Route path="government" element={<Government />} />
           <Route path="government/councilor/:slug" element={<CouncilorDetail />} />
+          <Route path="government/barangays" element={<BarangaysPage />} />
+          <Route path="government/barangay/:slug" element={<BarangayDetailPage />} />
+          <Route path="health-centers" element={<HealthCentersPage />} />
           <Route path="budget" element={<Budget />} />
           <Route path="procurement" element={<Procurement />} />
           <Route path="statistics" element={<Statistics />} />

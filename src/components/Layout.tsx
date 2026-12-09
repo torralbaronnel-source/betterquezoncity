@@ -98,7 +98,7 @@ const NAV: NavEntry[] = [
     to: '/news',
     menu: [
       { label: 'Latest news', to: '/news' },
-      { label: 'Public Notices (checked)', to: '/public-notices' },
+      { label: 'Public Notices', to: '/public-notices' },
       { label: 'City Programs', to: '/inside/programs/' },
       { label: '@QCGov on Facebook', href: OFFICIAL_LINKS.facebook },
     ],

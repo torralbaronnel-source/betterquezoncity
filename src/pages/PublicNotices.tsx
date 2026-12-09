@@ -12,8 +12,8 @@ import { useAsync } from '../lib/useAsync';
  *
  * Listing rows come from the portal's synced snapshot of the LGU's public
  * notice listing pages (procurement categories only — legislative listing
- * pages load via JS on the LGU site and are not in the snapshot). For each
- * notice we add checks the LGU page itself does not make:
+ * pages load via JS on the LGU site and are not in the snapshot). Each
+ * notice is checked for:
  *  - deadline status (open/closed) computed from the date in the title,
  *  - date-consistency flags (deadline before posting, duplicate titles),
  *  - bid-bulletin cross-references (bulletin opening dates vs ITB deadlines),
@@ -202,18 +202,14 @@ function IssuancesSection() {
         Legislative issuances — executive orders, ordinances, resolutions, circulars
       </h2>
       <p className="page-lede">
-        Hindi ito mirror: ang listings ay kinukuha namin direkta sa LGU DataTables endpoint
-        (admin-ajax) at sinisuri — number/series-year consistency, duplicates, future dates —
-        at ang ordinances/resolutions ay kina-cross-check sa council directory ng portal na
-        ito (authored listings ng ika-23 Konseho). Ang opisyal na PDF/full text ay nasa LGU
-        post page ng bawat issuance.
+        Legislative issuances from the official QC listing endpoint, with number/date
+        consistency checks and council-directory cross-references. Official PDFs and full
+        texts are on the linked LGU post pages.
       </p>
       <p className="stat-note">
-        <strong>Paano namin fina-fact-check:</strong> (1) Ang “Series of YYYY” sa titulo ay
-        inihahambing sa posted date — naka-flag kung hindi magtugma. (2) Duplicate numbers sa
-        listings ay naka-flag. (3) SP numbers ng ordinances/resolutions ay hinahanap sa council
-        authored listings ng portal; ang match ay badge na “In council directory”, ang hindi
-        match ay neutral lang (maraming lumang terms ay hindi sakop ng kasalukuyang council sync).
+        Checks: series year in the title compared with the posted date; duplicate numbers
+        flagged; SP numbers matched against the council authored listings in this portal. A
+        non-match is neutral — older council terms are outside the current council sync.
         Snapshot synced {issuances.data ? formatDate(issuances.data.fetchedAt) : '…'} ·{' '}
         {items.length.toLocaleString('en-PH')} issuances.
       </p>
@@ -382,7 +378,7 @@ function IssuancesSection() {
                 )
               }
             >
-              Download checked issuances (CSV) — free for public reuse with attribution to quezoncity.gov.ph
+              Download issuances (CSV)
             </button>
           </p>
         </>
@@ -477,26 +473,20 @@ export function PublicNoticesPage() {
     <div className="page">
       <div className="container">
         <p className="eyebrow eyebrow-dark">Transparency · Public Notices</p>
-        <h1>Public Notices — Checked, Not Mirrored</h1>
+        <h1>Public Notices</h1>
         <p className="page-lede">
-          Ito ang board ng mga pampublikong abiso ng Quezon City (procurement notices at bid
-          bulletins), pero <strong>hindi ito mirror ng LGU page</strong>: bawat listing ay
-          sinuri namin — deadline status (bukas o sarado na), date consistency, duplicates,
-          at cross-reference sa bid bulletins — at inihambing sa PhilGEPS awards. Ang opisyal
-          na teksto at downloadable bidding documents ay nananatili sa LGU post page; dito
-          makikita ang verdict ng checks.
+          Procurement notices and bid bulletins from official QC listings, with computed
+          deadline status, date-consistency flags, bid-bulletin cross-references, and a
+          PhilGEPS latest-awards cross-check. Official texts and downloadable bidding
+          documents remain on the linked LGU post pages.
         </p>
         <p className="stat-note">
-          <strong>Paano namin fina-fact-check (methodology):</strong> (1) Deadline/opening date
-          ay kinukuha sa petsang nakalagay sa titulo ng LGU listing; “Open” kung ang petsa ay
-          ngayon o sa hinaharap. (2) Iwinawarningan namin kung ang deadline ay bago pa ang
-          posting date, o kung may kaparehong titulo. (3) Ang bid bulletins na may opening
-          date na tumutugma sa ITB deadline ay naka-flag bilang cross-reference. (4) Sa
-          PhilGEPS, awards ay nalalathala <em>pagkatapos</em> ng opening — hindi namin
-          awtomatikong itinutugma ang generic na listing titles sa awards; sa halip ay
-          ipinapakita namin ang pinakabagong PhilGEPS awards ng CITY OF QUEZON sa ibaba para
-          ikaw ang magsuri. Listing snapshot synced{' '}
-          {pages.data ? formatDate(pages.data.fetchedAt) : '…'}.
+          Verification basis: deadline/opening dates are read from listing titles and status
+          is computed against the current date. Date inconsistencies and duplicate titles are
+          flagged. Bid bulletins are cross-referenced by opening date. PhilGEPS awards are
+          published after bid opening; generic listing titles are not auto-matched to awards —
+          project names in the downloadable bidding documents (LGU post) are the matching
+          basis. Listing snapshot synced {pages.data ? formatDate(pages.data.fetchedAt) : '…'}.
         </p>
 
         <div className="stat-grid" aria-label="Notice counts">
@@ -518,7 +508,7 @@ export function PublicNoticesPage() {
           <div className="stat-card">
             <span className="stat-value">{counts.noDeadline}</span>
             <span className="stat-label">No deadline in title</span>
-            <span className="stat-note">mostly bid bulletins — check LGU post</span>
+            <span className="stat-note">no date in listing title</span>
           </div>
         </div>
 
@@ -678,7 +668,7 @@ export function PublicNoticesPage() {
                   )
                 }
               >
-                Download checked notices (CSV) — free for public reuse with attribution to quezoncity.gov.ph
+                Download notices (CSV)
               </button>
             </p>
           </>
@@ -686,10 +676,9 @@ export function PublicNoticesPage() {
 
         <h2 className="page-h2">Cross-check: latest PhilGEPS awards (CITY OF QUEZON)</h2>
         <p className="page-lede">
-          Live from PhilGEPS via BetterGov transparency search. Awards are published after bid
-          opening, so a closed notice above should eventually have a matching award here —
-          match by project name inside the notice&apos;s downloadable bidding documents (on the
-          LGU post), not by the generic listing title.
+          Latest PhilGEPS awards for CITY OF QUEZON (live via BetterGov transparency search).
+          Awards are published after bid opening. Matching to a notice requires the project
+          name in its downloadable bidding documents on the LGU post page.
         </p>
         {philgeps.loading && <p aria-busy="true">Loading latest PhilGEPS awards…</p>}
         {philgeps.error && (
@@ -732,10 +721,10 @@ export function PublicNoticesPage() {
         <IssuancesSection />
 
         <p className="stat-note">
-          Source ng listings: Quezon City Government public notices (snapshot synced{' '}
-          {pages.data ? formatDate(pages.data.fetchedAt) : '…'}). Ang portal na ito ay hindi
-          nagre-republish ng notice PDFs — laging i-verify ang deadline, requirements, at
-          project details sa LGU post at sa PhilGEPS/BAC notices.
+          Listings source: Quezon City Government public notices (snapshot synced{' '}
+          {pages.data ? formatDate(pages.data.fetchedAt) : '…'}). Notice PDFs are not
+          republished here; deadlines, requirements, and project details are on the LGU post
+          and in PhilGEPS/BAC notices.
         </p>
       </div>
     </div>

@@ -224,7 +224,7 @@ function SitemapContent() {
     { to: '/services', label: 'Services' },
     { to: '/bir', label: 'BIR Taxes in Quezon City (RDO finder, deadlines, calculators, zonal values)' },
     { to: '/government/former-officials', label: 'Former Officials — Documented Cases (court/Ombudsman records)' },
-    { to: '/public-notices', label: 'Public Notices — Checked Against PhilGEPS/Council Records (not mirrored)' },
+    { to: '/public-notices', label: 'Public Notices' },
     { to: '/government', label: 'Government' },
     { to: '/budget', label: 'Budget & Transparency' },
     { to: '/statistics', label: 'Statistics' },

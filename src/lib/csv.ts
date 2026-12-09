@@ -13,7 +13,9 @@ export function downloadCsv(
     let s = String(v ?? '');
     // CSV injection guard: spreadsheet apps execute leading =, +, -, @, |, %.
     if (/^\s*[=+\-@|%]/.test(s)) s = `'${s}`;
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    // \r also forces quoting: some parsers treat bare CR as a row break,
+    // which would let the remainder start a new (formula) record.
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [
     headers.map(esc).join(','),

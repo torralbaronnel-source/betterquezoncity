@@ -13,7 +13,8 @@
     "sync:qc": "node scripts/sync-qc-content.mjs",
     "sync:council": "node scripts/sync-qc-council.mjs",
     "predev": "node scripts/generate-sitemap.mjs",
-    "prebuild": "node scripts/generate-sitemap.mjs"
+    "prebuild": "node scripts/generate-sitemap.mjs",
+    "postbuild": "node scripts/prerender.mjs"
   },
   "dependencies": {
     "react": "^19.2.5",

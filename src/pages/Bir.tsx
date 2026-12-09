@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { IconExternal, IconMail, IconPhone, IconSearch } from '../components/icons';
 import { BIR_COMMON_FORMS, BIR_ESERVICES, BIR_OFFICIAL_LINKS } from '../data/bir-content';
 import { BARANGAY_NAMES, BARANGAY_RDO, BIR_RDOS, RR7A_OFFICE, barangaySearchText } from '../data/bir-rdos';
+import { BIR_QC_PSGC_ANNUAL } from '../data/bir-psgc';
 import { formatPhp } from '../lib/api';
 import { downloadCsv } from '../lib/csv';
 import {
@@ -608,6 +609,41 @@ function BirCollections() {
               </p>
             </div>
           )}
+          <div className="chart-card">
+            <h3>Long view 2005–2024 (BIR PSGC annual series)</h3>
+            <p className="stat-note">
+              Annual collections credited to Quezon City, 2005–2024 (₱ millions), from BIR&apos;s
+              PSGC regional/provincial series via BetterGov Open Data dataset 8. The 2020–2024
+              annual totals match the monthly series above to within ₱0.01M rounding — same BIR
+              source, two vintages.
+            </p>
+            <div className="table-wrap">
+              <table className="data-table">
+                <caption>QC BIR collections by year, 2005–2024 (₱ millions)</caption>
+                <tbody>
+                  {BIR_QC_PSGC_ANNUAL.map((y) => (
+                    <tr key={y.year}>
+                      <th scope="row">{y.year}</th>
+                      <td>{y.amountMillionPhp.toLocaleString('en-PH')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() =>
+                downloadCsv(
+                  'qc-bir-collections-psgc-2005-2024.csv',
+                  ['year', 'amount_million_php'],
+                  BIR_QC_PSGC_ANNUAL.map((y) => [y.year, y.amountMillionPhp]),
+                )
+              }
+            >
+              Download PSGC annual series (CSV)
+            </button>
+          </div>
         </>
       )}
     </section>

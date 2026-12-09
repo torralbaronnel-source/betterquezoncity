@@ -1,5 +1,7 @@
 import { POPULATION_SERIES, QC_STATS } from '../data/qc';
+import { PSA_CITY_POPULATION, PSA_GROWTH_RATES, PSA_OPENSTAT_URL } from '../data/psa-population';
 import { formatCompactPhp, formatPhp, getNepNcrByDepartment, getQCScope } from '../lib/api';
+import { downloadCsv } from '../lib/csv';
 import { useAsync } from '../lib/useAsync';
 
 const NEP_SHORT: Record<string, string> = {
@@ -11,6 +13,13 @@ const NEP_SHORT: Record<string, string> = {
 };
 
 export function Statistics() {
+  // Growth rate ending at each census row (2015 <- 2010-2015, 2020 <- 2015-2020, 2024 <- 2020-2024).
+  const rowGrowth: Array<(typeof PSA_GROWTH_RATES)[number] | null> = [
+    null,
+    PSA_GROWTH_RATES[0],
+    PSA_GROWTH_RATES[1],
+    PSA_GROWTH_RATES[3],
+  ];
   const budget = useAsync(getQCScope);
   const nep = useAsync(getNepNcrByDepartment);
   const nepMax = nep.data?.[0]?.amount ?? 1;
@@ -57,6 +66,66 @@ export function Statistics() {
             The most populous city in NCR in both the 2020 Census (2,960,048) and the 2024 POPCEN
             estimate (3,084,270 via PSA PSGC). Commonwealth and Batasan Hills are among the most
             populous barangays in NCR.
+          </p>
+        </div>
+
+        <div className="chart-card">
+          <h3>PSA census series via OpenSTAT (PXWeb table 0211A6DAPG0)</h3>
+          <div className="table-wrap">
+            <table className="data-table">
+              <caption>Quezon City total population by census (PSA), with annual growth rates</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Census</th>
+                  <th scope="col">Reference date</th>
+                  <th scope="col">Total population</th>
+                  <th scope="col">Annual growth rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PSA_CITY_POPULATION.map((r, i) => (
+                  <tr key={r.year}>
+                    <th scope="row">{r.year}</th>
+                    <td>{r.referenceDate}</td>
+                    <td>{r.population.toLocaleString('en-PH')}</td>
+                    <td>
+                      {rowGrowth[i]
+                        ? `${rowGrowth[i]!.ratePercent.toFixed(2)}% (${rowGrowth[i]!.period})`
+                        : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="stat-note">
+            Source:{' '}
+            <a href={PSA_OPENSTAT_URL} target="_blank" rel="noreferrer">
+              PSA OpenSTAT (openstat.psa.gov.ph)
+            </a>{' '}
+            PXWeb API, table 0211A6DAPG0, Quezon City (PSGC 1381300000). Barangay-level 2024 POPCEN
+            counts (table 0171A6DTHP6) are on each{' '}
+            <a href="/government/barangays">barangay profile</a> and sum to the 2024 city total
+            above. Growth slowed sharply in 2015–2020 (0.17%/yr) before rising again in 2020–2024
+            (0.99%/yr) — census counts, not registry estimates.{' '}
+            <button
+              type="button"
+              className="linklike"
+              onClick={() =>
+                downloadCsv(
+                  'qc-psa-census-population.csv',
+                  ['census_year', 'reference_date', 'total_population', 'annual_growth_rate_percent'],
+                  PSA_CITY_POPULATION.map((r, i) => [
+                    r.year,
+                    r.referenceDate,
+                    r.population,
+                    rowGrowth[i] ? rowGrowth[i]!.ratePercent : '',
+                  ]),
+                )
+              }
+            >
+              Download PSA census series (CSV)
+            </button>
           </p>
         </div>
 

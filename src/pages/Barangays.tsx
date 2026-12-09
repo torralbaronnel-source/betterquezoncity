@@ -5,7 +5,8 @@ import { getPersonalIssues } from '../data/publicRecord';
 import { SK_OFFICIALS_SEED } from '../data/sk-officials';
 import { BARANGAY_HONORARIA_MAX } from '../data/salaries';
 import { formatPhp } from '../lib/api';
-import { formatDate, loadBarangaysPayload, type QcBarangay } from '../lib/qcContent';
+import { downloadCsv } from '../lib/csv';
+import { formatDate, loadBarangaysPayload, loadPsa2024Payload, type QcBarangay } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
 function telHref(phone: string): string {
@@ -18,6 +19,7 @@ function cleanName(s: string): string {
 
 export function BarangaysPage() {
   const data = useAsync(loadBarangaysPayload);
+  const psa = useAsync(loadPsa2024Payload);
   const [query, setQuery] = useState('');
   const items = data.data?.items ?? [];
   const filtered = useMemo(() => {
@@ -49,6 +51,24 @@ export function BarangaysPage() {
           by the city; defeated candidates are not included — see the Elections page for the
           barangay-level record and where complete canvass records may be requested.
         </p>
+
+        {psa.data && (
+          <p>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() =>
+                downloadCsv(
+                  'qc-barangay-psa-2024-population.csv',
+                  ['barangay', 'total_population_2024', 'household_population_2024', 'households_2024', 'psgc'],
+                  psa.data!.items.map((r) => [r.name, r.totalPopulation, r.householdPopulation, r.households, r.psgc]),
+                )
+              }
+            >
+              Download barangay PSA 2024 population (CSV) — free for public reuse with attribution to PSA
+            </button>
+          </p>
+        )}
 
         <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
           <label className="visually-hidden" htmlFor="barangay-search">
@@ -152,6 +172,7 @@ function FactCard({ label, value }: { label: string; value: string | null }) {
 export function BarangayDetailPage() {
   const { slug = '' } = useParams();
   const data = useAsync(loadBarangaysPayload);
+  const psaData = useAsync(loadPsa2024Payload);
   const barangay: QcBarangay | undefined = data.data?.items.find((b) => b.slug === slug);
 
   if (data.loading) {
@@ -306,6 +327,21 @@ export function BarangayDetailPage() {
         <div className="cards">
           <FactCard label="Population (RBI)" value={b.population} />
           <FactCard label="Households (RBI)" value={b.households} />
+          {(() => {
+            const psaRow = psaData.data?.items.find((r) => r.slug === b.slug);
+            return psaRow ? (
+              <>
+                <FactCard
+                  label="Population (PSA 2024)"
+                  value={psaRow.totalPopulation.toLocaleString('en-PH')}
+                />
+                <FactCard
+                  label="Households (PSA 2024)"
+                  value={psaRow.households.toLocaleString('en-PH')}
+                />
+              </>
+            ) : null;
+          })()}
           <FactCard label="Average Household Size" value={b.averageHouseholdSize} />
           {b.registeredVoters?.length > 0 && (
             <FactCard label="Registered Voters" value={b.registeredVoters.join(' · ')} />
@@ -323,6 +359,13 @@ export function BarangayDetailPage() {
             value={`${formatPhp(BARANGAY_HONORARIA_MAX.skChairperson.step1)} /month · SG ${BARANGAY_HONORARIA_MAX.skChairperson.grade}`}
           />
         </div>
+
+        <p className="stat-note">
+          PSA 2024 = census count as of 01 July 2024 (PSA OpenSTAT, 2024 POPCEN by barangay — an
+          independent national count). RBI = barangay registry as published by the LGU. The two
+          differ because source and reference date differ; neither replaces the other.{' '}
+          <em>Sa simpleng salita: census = bilang ng PSA; RBI = listahan ng barangay.</em>
+        </p>
 
         {issues.length > 0 && (
           <section aria-labelledby="barangay-issues-heading">

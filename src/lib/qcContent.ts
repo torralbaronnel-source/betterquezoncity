@@ -246,7 +246,31 @@ export interface QcZonalRow {
   z: number;
 }
 
+/** One barangay row of PSA 2024 POPCEN (OpenSTAT table 0171A6DTHP6, NCR). */
+export interface QcPsa2024Row {
+  slug: string;
+  /** Barangay name as published by PSA. */
+  name: string;
+  totalPopulation: number;
+  householdPopulation: number;
+  households: number;
+  /** PSGC geographic code. */
+  psgc: string;
+}
+
 let zonalPromise: Promise<QcPayload<QcZonalRow>> | null = null;
+
+let psa2024Promise: Promise<QcPayload<QcPsa2024Row>> | null = null;
+
+export function loadPsa2024Payload(): Promise<QcPayload<QcPsa2024Row>> {
+  if (!psa2024Promise) {
+    psa2024Promise = fetchPayload<QcPsa2024Row>('qc-psa2024.json');
+    psa2024Promise.catch(() => {
+      psa2024Promise = null;
+    });
+  }
+  return psa2024Promise;
+}
 
 export function loadZonalPayload(): Promise<QcPayload<QcZonalRow>> {
   if (!zonalPromise) {

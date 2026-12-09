@@ -71,7 +71,8 @@ export function withholdingTax(period: PayrollPeriod, taxableCompensation: numbe
   for (let k = 0; k < t.starts.length; k += 1) {
     if (x > t.starts[k]) i = k;
   }
-  if (i <= 0) return 0;
+  // i === 0 is the first TAXABLE bracket (base 0); only below it (i === -1) is tax-free.
+  if (i < 0) return 0;
   return t.bases[i] + t.rates[i] * (x - t.starts[i]);
 }
 

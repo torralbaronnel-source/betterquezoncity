@@ -2,6 +2,8 @@
 import { readFileSync, writeFileSync } from 'fs';
 const BASE_URL = 'https://betterquezoncity.org';
 const load = (f) => JSON.parse(readFileSync(`public/qc-data/${f}.json`, 'utf8'));
+// '/letter' is omitted on purpose: it JS-redirects to the budget portal's
+// letter pages (external), so it is not indexable content on this domain.
 const staticPaths = ['/', '/services', '/government', '/government/vice-mayor', '/government/city-secretary',
   '/government/elections', '/government/former-officials', '/government/barangays', '/departments',
   '/health-centers', '/bir', '/budget', '/procurement', '/statistics', '/public-notices', '/news',

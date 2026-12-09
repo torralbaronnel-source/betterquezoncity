@@ -303,8 +303,11 @@ export function BarangayDetailPage() {
             <p className="stat-note">
               SK Kagawad names for this barangay are <strong>not published</strong> on the LGU
               barangay profile page checked (Dec 2026) — only the SK Chairperson (card above) is
-              listed there. The full SK winners&apos; list is in COMELEC canvass records for the
-              2023 BSKE; confirm at the barangay hall or COMELEC-QC. See also the{' '}
+              listed there. BetterGov Statistics (PSA OpenSTAT) and OpenHalalan were also checked
+              (Dec 2026): neither contains an SK roster — PSA statistics only in the first, and
+              national/local election winners only in the second. The full SK winners&apos; list
+              is in COMELEC canvass records for the 2023 BSKE; confirm at the barangay hall or
+              COMELEC-QC. See also the{' '}
               <Link to="/government/elections">Elections page</Link> barangay-level record.{' '}
               <em>Sa simpleng salita: hindi namin ilalagay ang pangalan kung wala sa public record
               na na-check namin.</em>

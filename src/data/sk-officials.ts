@@ -31,4 +31,20 @@ export const SK_OFFICIALS_SEED: Record<string, SkOfficialsSeed> = {
     sourceUrl:
       'https://d2hj2alpj62gbw.cloudfront.net/resolutions/approved/SP-9655,%20S-2024.pdf',
   },
+  'north-fairview': {
+    kagawads: [
+      'Joshua L. Dayag',
+      'Maria Mariz J. Gazo',
+      'Clair Ivon Baylon',
+      'Jopher C. Bolima',
+      'Angela O. Flores',
+      'Katherine Joy C. Aracena',
+      'Sunshine L. Norte',
+    ],
+    secretary: 'Laurifel Backoy',
+    treasurer: 'Reigne Taganas',
+    sourceLabel:
+      'QC Council Resolution SP-10272, S-2025 (SK North Fairview, PSKA 2025 national finalist — roster read from the signed PDF)',
+    sourceUrl: 'https://quezoncity.gov.ph/wp-content/uploads/2026/01/SP-10272-S-2025.pdf',
+  },
 };

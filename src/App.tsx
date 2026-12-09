@@ -31,23 +31,37 @@ function ScrollToTop() {
     applySeo(pathname);
   }, [pathname]);
   useEffect(() => {
-    if (hash) {
-      // querySelector throws on hashes that are not valid selectors (e.g. crafted
-      // shared links); fall back to getElementById so the app never crashes on a fragment.
-      let el: Element | null = null;
+    if (!hash) {
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    // querySelector throws on hashes that are not valid selectors (e.g. crafted
+    // shared links); fall back to getElementById so the app never crashes on a fragment.
+    // Target sections often mount only after async data loads (e.g. /budget#hearings),
+    // so poll briefly until the element appears instead of scrolling only once.
+    const findEl = (): Element | null => {
       try {
-        el = document.querySelector(hash);
+        return document.querySelector(hash);
       } catch {
         try {
-          el = document.getElementById(decodeURIComponent(hash.slice(1)));
+          return document.getElementById(decodeURIComponent(hash.slice(1)));
         } catch {
-          el = null;
+          return null;
         }
       }
-      el?.scrollIntoView();
-    } else {
-      window.scrollTo({ top: 0 });
-    }
+    };
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      const el = findEl();
+      if (el) {
+        el.scrollIntoView();
+        window.clearInterval(timer);
+      } else if (tries >= 50) {
+        window.clearInterval(timer);
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
   }, [pathname, hash]);
   return null;
 }

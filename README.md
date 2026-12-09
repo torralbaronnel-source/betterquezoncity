@@ -17,6 +17,10 @@ redirected out.
 
 Cost to the People of Quezon City = ₱0. Volunteer-run.
 
+> **Maintainers:** read [`DOCUMENTATION.md`](DOCUMENTATION.md) first — project map, data sources,
+> known gotchas, and the **mandatory append-only changelog** (every change gets your own row:
+> added / changed / removed + bug or PR link). See also [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Pages
 
 | Route | What is on it |

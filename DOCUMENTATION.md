@@ -1,0 +1,158 @@
+# DOCUMENTATION.md — Better Quezon City (main portal)
+
+This file is the project's **living record**: what exists, where it lives, what
+changed, who changed it, and which bugs were found/fixed. It is the first place
+a maintainer should look before touching anything — and the place every change
+must be written down.
+
+> **Maintainer rule (mandatory):** Every change — add, edit, remove, sync,
+> config, docs — must append **your own row** to the
+> [Changelog](#changelog--append-only-maintainer-rows) table in the same
+> commit/PR, before it is merged. No row = not done.
+
+---
+
+## 1. What this project is
+
+Better Quezon City is an independent, volunteer-run **transparency portal**
+for Quezon City, Metro Manila (`https://betterquezoncity.org/`). It is **not**
+an official QC Government website. Design principle, in all of its existence:
+
+- **Everything is for public use** — free, no account, no paywall, no ads,
+  no trackers. Data tables are downloadable (CSV) for reuse with attribution
+  to the source named on each page.
+- **Truthful, without prejudice** — LGU-published content is mirrored for
+  readability but **labeled "LGU-published" and unverified**. Accountability
+  records come from national sources (COA, COMELEC, PSA, DBM, BIR, PhilGEPS,
+  Ombudsman/courts). No invented details, ever: if it is not in a cited public
+  record, it does not go on the site.
+- **Plain language first** — jargon gets a *"Sa simpleng salita"* explanation
+  so readers who are not fluent in English still understand.
+
+Stack: React + Vite + TypeScript SPA. **No backend, database, accounts, or
+cookies of its own.** Content = committed JSON snapshots (`public/qc-data/`)
+synced from official sites + live public APIs. Deployed via Lovable
+(GitHub `main` → Publish button in Lovable takes changes live).
+
+Sibling projects (separate repos, separate changelogs):
+`torralbaronnel-source/betterquezoncity-budget` (standalone FY2027 budget
+portal) and the directory listing PRs in `jmacj/better-lgu-directory`
+(#567 main portal, #570 budget portal).
+
+## 2. Project map
+
+| Area | Files | Notes |
+| --- | --- | --- |
+| Routes | `src/App.tsx` | `/`, `/services`, `/bir`, `/government/*`, `/budget`, `/procurement`, `/statistics`, `/news`, `/inside/*`, `/health-centers`, info pages |
+| Layout/nav/footer | `src/components/Layout.tsx` | Dropdown nav, hotline ticker, Manila clock, weather/USD utility bar |
+| Live APIs | `src/lib/api.ts` | BetterGov Budget API (scope, districts, hearings, NEP rollups), PhilGEPS Meilisearch search, Open-Meteo, USD/PHP |
+| Snapshot loaders | `src/lib/qcContent.ts`, `src/lib/qcCouncil.ts` | Lazy memoized fetchers for `public/qc-data/*.json`; `rewriteQcHtmlLinks` also sanitizes HTML |
+| BIR hub logic | `src/lib/birTax.ts` | TRAIN calculators, deadline generator, BetterGov Open Data collections loader (live + snapshot fallback) |
+| CSV downloads | `src/lib/csv.ts` | Shared exporter (formula-injection guarded) |
+| Static facts | `src/data/qc.ts`, `salaries.ts`, `elections2025.ts`, `saln.ts`, `psa-population.ts` | Hotlines, DBM salary schedules, 2025 COMELEC-via-Rappler tally, SALN curated records (empty until official releases), PSA census series |
+| BIR content | `src/data/bir-rdos.ts`, `bir-content.ts`, `bir-collections.ts`, `bir-psgc.ts` | RDO jurisdictions (RAO 4-2019), forms/eServices guides, collections snapshots |
+| Public-record data | `src/data/publicRecord.ts`, `formerOfficials.ts`, `sk-officials.ts` | COA audit facts, documented personal issues (citation-required), former-official cases, verified SK rosters |
+| Sync scripts | `scripts/sync-qc-content.mjs`, `scripts/sync-qc-council.mjs` | Regenerate snapshots; daily GitHub Actions auto-sync for QC content |
+| Snapshots | `public/qc-data/*.json`, `public/qc-media/` | Guides, news, mirrored pages, barangays, health centers, servants, council, zonal values, PSA 2024 |
+
+### Data sources (never invent; always cite on the page)
+
+- Budget/procurement/tax figures: **BetterGov.ph APIs** (Budget API `budget.bettergov.ph`, transparency search `search2.bettergov.ph`, Open Data Portal `data.bettergov.ph` datasets 8/17/20) — sources are DBM/PhilGEPS/BIR documents.
+- City content (guides, news, departments, programs, barangays, health centers): **synced from quezoncity.gov.ph** (WP REST content endpoints return Kadence 401, so sync uses sitemap + RSS + article extraction). Always labeled LGU-published/unverified for claims.
+- Elections: **COMELEC** media-server tally via Rappler (partial/unofficial — page says so) + COMELEC official dashboard link. Barangay-level: 2023 BSKE winners (incumbents); defeated totals exist only in COMELEC Certificates of Canvass (requestable, not an open dataset).
+- Statistics: **PSA** (OpenSTAT PXWeb tables `0211A6DAPG0` city series, `0171A6DTHP6` 2024 POPCEN by barangay). Barangay RBI counts are LGU registry data and are labeled RBI ≠ PSA census.
+- Salaries: **DBM** NBC 601 / LBC 172 (EO 64 third tranche, 2026) + LGC grades. SALN: only from curated official releases (`src/data/saln.ts`); otherwise Ombudsman MC No. 3 (2025) request route. No estimated figures, ever.
+- BIR: official BIR pages/issuances only (Citizen's Charter directory, RAO No. 4-2019 jurisdictions, RR 8-2018 / RR 11-2018 Annex E tables, Tax Reminder). BIR API Marketplace is authorized-access only and deliberately **not** integrated.
+
+## 3. How to work on this repo
+
+```bash
+bun install
+bun run dev        # http://localhost:5173
+bun run build      # tsc + production build — must pass before requesting review
+bun run sync:qc    # refresh QC LGU snapshots (guides/news/pages/barangays/health/servants)
+bun run sync:council
+```
+
+Workflow (see also `CONTRIBUTING.md`):
+
+1. `git fetch user` first — Lovable may have committed a `lovable-sync` on
+   `main`. Integrate fast-forward only; do not force-push real work.
+2. Branch: `feat/…`, `fix/…`, `sync/…`, `docs/…`, `chore/…`.
+3. Make the change → `bun run build` → browser-verify the affected pages.
+4. **Append your changelog row below (mandatory).**
+5. Commit (`<type>: <summary>` + body naming data sources; template in
+   `.gitmessage`), push, open PR with the PR template filled in
+   (Description / Data sources / Testing / Checklist).
+6. After merge: **Publish in Lovable** or the change will not be live.
+
+### Known gotchas (learned the hard way — check here first when something looks broken)
+
+- **Stale Vite HMR transforms:** new routes/code intermittently missing in the
+  browser (`Page not found` for a route that exists). Kill the `:5173`
+  listener and restart `bun run dev`; hard-reload the tab (Ctrl+Shift+R).
+  Production `bun run build` passing is the reliable check.
+- **Dev servers expire after ~1 hour** in the agent harness (SIGTERM).
+  Restart with `bun run dev` (main :5173, budget portal :8080).
+- **Lovable divergence:** Lovable may commit on `main` (`lovable-sync`) or the
+  maintainer may edit in Lovable directly. Always `git fetch user` and
+  reconcile before pushing; resolve conflicts by merging intent, not by
+  discarding either side.
+- **QC site blocks hotlinks** (`Cross-Origin-Resource-Policy: same-site`) and
+  WP REST is Kadence-401 — images must be localized at sync time; never
+  hotlink quezoncity.gov.ph media.
+- **Council site TLS:** `qccouncil.quezoncity.gov.ph` has an incomplete cert
+  chain for Node — the sync script uses undici (pinned v7) with relaxed TLS
+  **in the sync script only**. Never ship relaxed TLS to the browser app.
+- **PhilGEPS details:** `organization_name` is filterable on `philgeps` but
+  not on `philgeps_organizations`; document-fetch by id returns
+  `invalid_api_key` — search POST is the working path. Reference ID equals
+  Contract No. on ~92% of QC rows (merged display is intentional).
+
+## 4. Changelog — append-only maintainer rows
+
+**Rules:**
+
+- Append **one row per change** (per commit or PR). Newest rows go at the
+  **bottom** of the table.
+- **Never edit or delete another maintainer's row.** Corrections are a new
+  row that references the old one (e.g. `Corrects row 2026-…: …`).
+- Fill every column. If something does not apply, write `—`.
+- `Added / Changed / Removed` must name files or routes. `Bug/Issue/PR`
+  links the GitHub issue/PR/commit that motivated the change.
+- Data changes must name the source (agency/API/table) in `Notes`.
+
+Template row (copy, then fill):
+
+```markdown
+| YYYY-MM-DD | @your-handle | `path/or/route` | Added: … | Changed: … | Removed: … | #PR / BUG-ID / — | Source: … |
+```
+
+| Date | Maintainer | Area / Files | Added | Changed | Removed | Bug / Issue / PR | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 | @torralbaronnel-source | (seeded history) | Pre-changelog work reconstructed from git log: initial portal + services/news/government/budget/statistics pages; PhilGEPS procurement (`/procurement`); 2025 elections complete record (`/government/elections`); 142-barangay directory + health centers; SALN sections; prescribed salaries (DBM) | — | — | commits ≤ `f18f054` | Seeded when this file was created; dates before today are grouped here rather than invented |
+| 2026-12-09 | @torralbaronnel-source | `betterquezoncity` + `betterquezoncity-budget` (GitHub settings/templates) | `.github/PULL_REQUEST_TEMPLATE.md`, issue templates (bug/feature/data-correction), `CODEOWNERS`, `CONTRIBUTING.md`, `.gitmessage` in both repos; repo descriptions/homepages/topics aligned via API | Discussions/Wiki disabled on both repos | — | `c5559e9`, budget `3384239` | Templates adapted per repo (sync scripts vs build/test/lint) |
+| 2026-12-09 | @torralbaronnel-source | `index.html`, budget `Chrome.tsx`, directory PR #567 | Custom domain `betterquezoncity.org` in canonical/OG URLs and budget backlink; PR #567 row + body updated to live domain and own repo, Status Active (body edited in maintainer's logged-in browser, first-person) | — | Stale Lovable-subdomain domain field in PR #567 | PR #567, `35d4490`, budget `1ad7e25` | Directory PRs live in `jmacj/better-lgu-directory` (fork branches only; never push upstream) |
+| 2026-12-09 | @torralbaronnel-source | `/bir` (`src/pages/Bir.tsx`, `src/lib/birTax.ts`, `src/data/bir-*.ts`, `public/qc-data/qc-zonal.json`) | BIR hub: RDO finder (142 barangays → RDO 28/38/39/40), deadline calendar, TRAIN calculators, forms/eServices guides, QC collections chart (live + snapshot), zonal lookup (8,346 rows, DO 007/033/035/037-2024) + estimator | Nav: Services → BIR taxes & RDO finder; Statistics → BIR collections | — | `124d8ae` | Sources: RAO 4-2019, Citizen's Charter 2024, RR 8-2018, RR 11-2018 Annex E, BetterGov Open Data datasets 20/17 (BIR). BIR API Marketplace not integrated (authorized-only) |
+| 2026-12-09 | @torralbaronnel-source | `ArticleDetail`/`MirrorPage`/`News`/`Services`/`HealthCenters`/`Budget`/`Elections`/`Info` | "LGU-published" labels with unverified-claims notices; Budget accountability section (COA opinion + ₱31.434B revenue, DILG FDPP, FOI); COMELEC official dashboard link; DOH NHFR cross-check link | FAQ/Terms sourcing policy rewritten | Presentational parity with LGU site | `afa9384` | Principle: mirror ≠ endorse; accountability records are national-source |
+| 2026-12-09 | @torralbaronnel-source | `src/components/TermRecord.tsx`, `CouncilorDetail`, `Government` OfficialDetail, `CouncilProfiles` | Term-record sections (term, 2025 votes/rank matched 36/36 elected councilors, role/committee, measure counts, COA context, scoped issues bullet); LGU bios moved behind collapsed "LGU-published" disclosures | Councilor measure headings → "Authored … (council listing)"; directory cards show measure counts | Promotional bio presentation | `47f4769`, `656952f` | No grades/editorials; issues only with citations |
+| 2026-12-09 | @torralbaronnel-source | `src/data/publicRecord.ts`, `SalnSection`, `Barangays` detail, `Budget` | Expanded city audit (COA opinions CY2020–2024 + CY2025 announced, revenue/RPT figures), personal-audit bullet (salary vs SALN vs disallowance, plain-language), SALN explainer + Ombudsman request steps; first documented issue: Brgy. Quirino 3-B (Claro) PB Tagle preventive suspension (₱22.28M, Oct 2026) | — | — | `656952f` | Sources: COA AAR/FAQ, Philstar (COA AFR 2024), Inquirer/Tribune (Ombudsman order reports) |
+| 2026-12-09 | @torralbaronnel-source | `/government/former-officials` (`src/pages/FormerOfficials.tsx`, `src/data/formerOfficials.ts`) | Single former-officials page: Bautista (convicted OOPTS 2025; acquitted solar), Cuña (convicted both), De Guzman (SC-affirmed graft ₱6.41M + ghost-employee conviction), Paulate (ghost contractors ₱1.109M), Macapugay (Manor Hotel fire 2019), 2020 SAP preventive suspensions (labeled not convictions) | — | — | `e0b46e7` | Court/Ombudsman records only; acquittals shown; appeal-status caveats stated |
+| 2026-12-09 | @torralbaronnel-source | `src/lib/csv.ts`, `Bir`/`Elections`/`FormerOfficials` downloads, `Info` Terms/FAQ, footer | CSV downloads for BIR collections, zonal rows, 2025 results, former-official cases; "Free public use & reuse" policy in Terms/FAQ/footer | — | — | `acaf964` | Principle: transparency site in all its existence — no account/paywall/tracking; reuse with attribution |
+| 2026-12-09 | @torralbaronnel-source | `Sitemap` official resources, footer links | Grouped directory: BetterGov tools (Transparency/Budget/Open Data/SALN Tracker/Guides/Juris/Dynasties/LGU/About), QC LGU, national government (Gov.PH, Gazette, COA, COMELEC, DBM, DILG FDPP, PSA, BIR, PhilGEPS, Ombudsman, E-Library, Sandiganbayan, Open Data PH, FOI, BLGF) | — | — | `c829b34` | All URLs verified live at addition time |
+| 2026-12-09 | @torralbaronnel-source | `Barangays.tsx` (detail + index), `scripts/sync-qc-content.mjs`, `src/data/sk-officials.ts` | Structured Barangay Officials section (Sangguniang Barangay kagawads cleaned/numbered; SK chairperson + SK kagawads/secretary/treasurer when published); SK Chairperson line on index cards; sync extractor parses SK lists when LGU publishes them | Merged with maintainer's own Lovable edit (`2dea244`/`c38ecc4`) keeping top-of-page placement | Duplicate bottom officials block | `42b1169` | SK kagawad names are absent from LGU profiles (verified Dec 2026) — Commonwealth seeded from QC Council Resolution SP-9655 S-2024 only; other barangays show honest not-published note → COMELEC canvass |
+| 2026-12-09 | @torralbaronnel-source | `Statistics`, `Barangays`, `Bir` (PSA/BetterGov reuse) | PSA OpenSTAT: city census series 2010/2015/2020/2024 + growth rates (table `0211A6DAPG0`) with CSV; barangay 2024 POPCEN counts on profiles (`0171A6DTHP6`, 142/142 matched, sums to 3,084,270) distinct from RBI; directory-wide CSV. BetterGov dataset 8: BIR PSGC annual QC series 2005–2024 long-view + CSV | `src/data/psa-population.ts`, `public/qc-data/qc-psa2024.json`, `src/data/bir-psgc.ts` added | — | `08ca852` | PSGC annual 2020–2024 matches dataset-20 monthly sums to ±0.01M rounding |
+| 2026-12-09 | @torralbaronnel-source | Bug hunt (full scan) → `qcContent.ts`, `csv.ts`, `Procurement.tsx`, `App.tsx`, `Government.tsx`, sync scripts | Fixes: BUG-1 HTML sanitizer (script schemes) at render + both sync scripts; BUG-2 CSV formula-injection guard (shared helper reused by Procurement); BUG-4 hash-selector crash guard; BUG-5 empty-districts fallback; BUG-3 category update moved to `useEffect` with per-name max-count merge; BUG-6 aggregate no longer falls back to `hits[0]` | `.gitignore`: `.bug-hunter/` | Local accidental escaper in Procurement (replaced by shared helper) | BUG-1…BUG-6, commits `9e1b917` `ac19df9` `8eb4189` `bf73feb` `7961788` | Pipeline artifacts in `.bug-hunter/` (gitignored, local): triage/recon/findings/skeptic/referee/fix-report/report.md. BUG-3 was referee NOT_A_BUG and BUG-6 MANUAL_REVIEW — hardened anyway per maintainer instruction "fix all" |
+| 2026-12-09 | @torralbaronnel-source | `DOCUMENTATION.md` (this file) | This changelog system + project map + gotchas | `CONTRIBUTING.md` workflow step added; `README.md` pointer added | — | this commit | Row template in §4; append-only rule |
+
+## 5. Bug log (recurring / notable)
+
+| Date | Bug | Root cause | Fix / prevention |
+| --- | --- | --- | --- |
+| 2026-12-09 | BUG-1: `javascript:` hrefs in synced HTML could execute in portal origin | Sync stripped tags/`on*` but never URL schemes; renderer had no sanitizer; council profiles bypassed link rewriter | Render-time DOMParser sanitizer + sync scheme stripping (`9e1b917`). Any new `dangerouslySetInnerHTML` site must go through `rewriteQcHtmlLinks`. |
+| 2026-12-09 | BUG-2: CSV cells starting `=`/`+`/`-`/`@` execute as spreadsheet formulas | Escapers only handled quoting | Shared `csv.ts` guard + single helper for all downloads (`ac19df9`). |
+| 2026-12-09 | BUG-4: crafted URL fragment crashed app into ErrorBoundary | `querySelector(hash)` throws on invalid selectors | try/catch + `getElementById` fallback (`8eb4189`). |
+| 2026-12-09 | BUG-5: empty districts API result → blank Congress section, no fallback | `[]` is truthy; fallback branch unreachable | Require `length > 0` for live branch (`bf73feb`). |
+| 2026-12-09 | BUG-3/BUG-6: stale category counts; wrong-org aggregate fallback | Render-time setState; `hits[0]` fallback | `useEffect` merge; zero-totals on no exact match (`7961788`). Fixed on maintainer instruction after referee NOT_A_BUG/MANUAL_REVIEW. |
+| (recurring) | Stale Vite HMR: new code/routes missing in browser | Dev HMR transform staleness | Restart `:5173` listener + hard reload; trust `bun run build` + browser re-check (see §3). |
+| (recurring) | Push rejected (non-fast-forward) | Lovable committed `lovable-sync` to `main` | `git fetch user`, rebase/merge fast-forward, resolve keeping both intents (see SK rosters row). |

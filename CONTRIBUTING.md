@@ -40,9 +40,13 @@ Budget figures come live from the BetterGov.ph Budget API
    Branch prefixes: `feat/`, `fix/`, `sync/`, `docs/`, `chore/`.
 4. Make your change, then run `bun run build` and verify the affected
    pages in a browser.
-5. Commit using the message template below (a copy is in `.gitmessage`;
+5. **Append your row to the changelog in `DOCUMENTATION.md`** (mandatory —
+   one row per change: date, your GitHub handle, files/routes, added /
+   changed / removed, bug/issue/PR link, data source). Never edit another
+   maintainer's row; corrections go in a new row.
+6. Commit using the message template below (a copy is in `.gitmessage`;
    enable it with `git config commit.template .gitmessage`).
-6. Push your branch to your fork and open a **pull request** against
+7. Push your branch to your fork and open a **pull request** against
    `main`. Fill in the PR template completely — especially data sources
    and testing.
 

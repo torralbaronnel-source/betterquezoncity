@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { GUIDE_EDITORIAL } from '../data/guideEditorial';
 import { ServiceCard } from '../components/ServiceCard';
 import { IconArrowRight, IconExternal } from '../components/icons';
 import {
@@ -91,6 +93,168 @@ function MeasureList({ title, items }: { title: string; items: { number: string;
   );
 }
 
+type GuideBucket = 'about' | 'requirements' | 'steps' | 'fees' | 'where' | 'notes';
+
+function ownText(el: Element): string {
+  const clone = el.cloneNode(true) as Element;
+  clone.querySelectorAll('ul, ol').forEach((n) => n.remove());
+  return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
+function headingBucket(text: string): GuideBucket | 'generic' | null {
+  const t = text.replace(/:\s*$/, '').trim();
+  if (/^(requirements?|eligibility|qualifications?|what to bring|documents?)\b/i.test(t)) return 'requirements';
+  if (/^(steps?|procedure|process|how to|mechanics)\b/i.test(t)) return 'steps';
+  if (/^(fees?|charges?|costs?)\b/i.test(t)) return 'fees';
+  if (/^(where|offices?|branches?|venues?|contact|schedule|operating hours)\b/i.test(t)) return 'where';
+  if (/^(reminders?|notes?|tips?)\b/i.test(t)) return 'notes';
+  if (t.length <= 80 && t === t.toUpperCase() && /[A-Z]/.test(t)) return 'generic';
+  return null;
+}
+
+interface ParsedGuide {
+  summary: string | null;
+  requirements: string[];
+  steps: string[];
+  fees: string[];
+  where: string[];
+  notes: string[];
+  extras: Array<{ title: string; items: string[] }>;
+}
+
+function parseGuideSections(html: string): ParsedGuide {
+  const out: ParsedGuide = { summary: null, requirements: [], steps: [], fees: [], where: [], notes: [], extras: [] };
+  if (typeof document === 'undefined' || !html) return out;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  let bucket: GuideBucket = 'about';
+  let extra: { title: string; items: string[] } | null = null;
+  const push = (text: string) => {
+    const t = text.trim();
+    if (t.length < 2) return;
+    if (extra) {
+      if (extra.items.length < 40) extra.items.push(t);
+    } else if (bucket === 'about') {
+      if (!out.summary) out.summary = t;
+    } else if (out[bucket].length < 40) {
+      out[bucket].push(t);
+    }
+  };
+  doc.querySelectorAll('h1, h2, h3, h4, p, li').forEach((el) => {
+    const text = ownText(el);
+    if (!text) return;
+    const isLi = el.tagName === 'LI';
+    if (!isLi) {
+      const b = headingBucket(text);
+      if (b === 'generic') {
+        extra = { title: text.replace(/:\s*$/, '').trim(), items: [] };
+        out.extras.push(extra);
+        return;
+      }
+      if (b) {
+        bucket = b;
+        extra = null;
+        const rest = text.replace(/^[^:]{1,60}:\s*/, '').trim();
+        if (rest.length > 12 && rest !== text) push(rest);
+        return;
+      }
+    }
+    push(text);
+  });
+  return out;
+}
+
+/**
+ * Guide body: this portal's structured rendering first (at-a-glance summary,
+ * what to prepare, process, fees/where, notes), full LGU text collapsed below
+ * as the source. Editorial overrides (guideEditorial.ts) take precedence over
+ * auto-extracted lists.
+ */
+function GuideBody({ guide }: { guide: QcGuide }) {
+  const override = GUIDE_EDITORIAL[guide.slug];
+  const parsed = useMemo(() => (override ? null : parseGuideSections(guide.html || '')), [guide.html, override]);
+  const what = override?.what ?? parsed?.summary ?? guide.excerpt;
+  const bring = override?.bring ?? parsed?.requirements ?? [];
+  const steps = override?.steps ?? parsed?.steps ?? [];
+  const tips = override?.tips ?? parsed?.notes ?? [];
+  const fees = override?.feesNote ?? (parsed && parsed.fees.length ? parsed.fees.join(' ') : null);
+  const where = override?.whereNote ?? (parsed && parsed.where.length ? parsed.where.join('; ') : null);
+  return (
+    <>
+      <section aria-labelledby="guide-at-a-glance">
+        <h2 id="guide-at-a-glance" className="page-h2">At a glance</h2>
+        <p>{what}</p>
+        {!override && (
+          <p className="stat-note">
+            Summary and lists below are structured from the LGU guide text; the full original
+            guide is in the source section at the bottom of this page.
+          </p>
+        )}
+        {bring.length > 0 && (
+          <>
+            <h3>What to prepare</h3>
+            <ul className="rules-list">
+              {bring.map((b) => (
+                <li key={b.slice(0, 60)}>{b}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        {steps.length > 0 && (
+          <>
+            <h3>Process</h3>
+            <ol className="measure-list">
+              {steps.map((s) => (
+                <li key={s.slice(0, 60)}>{s}</li>
+              ))}
+            </ol>
+          </>
+        )}
+        {fees && (
+          <p>
+            <strong>Fees / amounts:</strong> {fees}
+          </p>
+        )}
+        {where && (
+          <p>
+            <strong>Where / schedule:</strong> {where}
+          </p>
+        )}
+        {tips.length > 0 && (
+          <>
+            <h3>Notes</h3>
+            <ul className="rules-list">
+              {tips.map((t) => (
+                <li key={t.slice(0, 60)}>{t}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        {parsed?.extras.map(
+          (ex) =>
+            ex.items.length > 0 && (
+              <div key={ex.title}>
+                <h3>{ex.title}</h3>
+                <ul className="rules-list">
+                  {ex.items.map((i) => (
+                    <li key={i.slice(0, 60)}>{i}</li>
+                  ))}
+                </ul>
+              </div>
+            ),
+        )}
+      </section>
+      <details style={{ marginTop: '1.5rem' }}>
+        <summary>Full LGU guide text (source)</summary>
+        {guide.html ? (
+          <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(guide.html) }} />
+        ) : (
+          <p>{guide.text}</p>
+        )}
+      </details>
+    </>
+  );
+}
+
 export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
   const { slug = '' } = useParams();
   const state = useAsync(() => loadArticle(kind, slug), [kind, slug]);
@@ -166,7 +330,7 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
         <p className="stat-note">
           <strong>LGU-published content.</strong>{' '}
           {kind === 'guide'
-            ? 'Requirements, fees, schedules, and steps are as published by the Quezon City Government and mirrored here for readability. This independent portal has not verified them — confirm details on the source page or official transaction channel before relying on them.'
+            ? 'Structured summary prepared from the LGU guide. Full original text is in the collapsed source section below; confirm requirements and fees with the issuing office before transacting.'
             : 'This is the city government\'s own announcement, mirrored here for readability — not independent reporting. For audited, electoral, and statistical records, cross-check the Budget, Elections, and Statistics pages (COA, COMELEC, PSA, and other national sources).'}
         </p>
 
@@ -182,12 +346,14 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
           </figure>
         )}
 
-        {item.html ? (
+        {kind === 'guide' ? (
+          <GuideBody guide={item as QcGuide} />
+        ) : item.html ? (
           <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(item.html) }} />
         ) : (
           <p>
-            The full text of this {kind === 'guide' ? 'guide' : 'article'} is not available in the
-            current snapshot. Read it on the official site:{' '}
+            The full text of this article is not available in the current snapshot. Read it on
+            the official site:{' '}
             <a href={item.url} target="_blank" rel="noreferrer">
               quezoncity.gov.ph <IconExternal size={14} />
             </a>

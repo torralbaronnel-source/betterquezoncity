@@ -23,5 +23,6 @@
 ## Checklist
 
 - [ ] Changes are within this portal's scope (no backend, database, accounts, or trackers)
+- [ ] If routes changed: sitemap path list (`scripts/generate-sitemap.mjs`) and SEO/prerender metadata (`src/lib/seo.ts`, `scripts/prerender.mjs`) updated
 - [ ] LGU-sourced claims are labeled as such; figures are from the official sources named above
 - [ ] No credentials, tokens, or private data are committed

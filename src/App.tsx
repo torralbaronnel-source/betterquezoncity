@@ -68,8 +68,11 @@ function NotFound() {
 }
 
 export function App() {
+  const { pathname } = useLocation();
   return (
-    <ErrorBoundary>
+    // Keyed by route: navigating (incl. browser Back) remounts the boundary,
+    // so one page's render error never strands every later page.
+    <ErrorBoundary key={pathname}>
       <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>

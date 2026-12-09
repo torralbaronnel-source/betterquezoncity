@@ -25,7 +25,10 @@ export class ErrorBoundary extends Component<Props, State> {
             <p>{this.state.error.message}</p>
             <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
               Reload the page
-            </button>
+            </button>{' '}
+            <a className="btn btn-outline" href="/">
+              Back to homepage
+            </a>
           </div>
         </section>
       );

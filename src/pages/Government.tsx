@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { SalnSection } from '../components/SalnSection';
 import { SalaryInfo } from '../components/SalaryInfo';
+import { TermRecord } from '../components/TermRecord';
 import {
   COUNCILOR_SALARY,
   MAYOR_SALARY,
@@ -174,6 +175,17 @@ export function OfficialDetailPage() {
           and achievements claims have not been independently verified by this portal.
         </p>
 
+        <TermRecord
+          name={person.name}
+          kind={
+            slug === 'mayor-joy-belmonte'
+              ? 'mayor'
+              : slug === 'vice-mayor-gian-carlo-sotto'
+                ? 'vice-mayor'
+                : 'official'
+          }
+        />
+
         {slug === 'mayor-joy-belmonte' ? (
           <SalaryInfo
             label="City Mayor"
@@ -206,11 +218,16 @@ export function OfficialDetailPage() {
           </figure>
         )}
 
-        {person.html ? (
-          <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(person.html) }} />
-        ) : (
-          <p>{person.text}</p>
-        )}
+        <details>
+          <summary>
+            LGU-published profile text (city government&apos;s own description — unverified)
+          </summary>
+          {person.html ? (
+            <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(person.html) }} />
+          ) : (
+            <p>{person.text}</p>
+          )}
+        </details>
 
         <SalnSection name={person.name} />
       </article>
@@ -345,6 +362,12 @@ export function Government() {
                     <Link to={`/government/councilor/${c.slug}`}>{c.name}</Link>
                   </h3>
                   {c.committee && <p className="card-desc">{truncate(c.committee, 170)}</p>}
+                  {(c.ordinances.length > 0 || c.resolutions.length > 0) && (
+                    <p className="stat-note">
+                      Listed measures: {c.ordinances.length} ordinances · {c.resolutions.length}{' '}
+                      resolutions
+                    </p>
+                  )}
                   <div className="btn-row" style={{ marginTop: 'auto' }}>
                     <Link className="card-link" to={`/government/councilor/${c.slug}`}>
                       Profile &amp; measures <IconArrowRight size={16} />

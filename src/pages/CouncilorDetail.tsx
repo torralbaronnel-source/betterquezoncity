@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { SalnSection } from '../components/SalnSection';
 import { SalaryInfo } from '../components/SalaryInfo';
+import { TermRecord } from '../components/TermRecord';
 import { COUNCILOR_SALARY } from '../data/salaries';
 import { IconExternal, IconMail } from '../components/icons';
 import {
@@ -49,8 +50,9 @@ function BackgroundSections({ text }: { text: string }) {
 
 function MeasureList({ title, items }: { title: string; items: Councilor['ordinances'] }) {
   if (items.length === 0) return null;
+  const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return (
-    <section aria-labelledby={`measures-${title}`}>
+    <section aria-labelledby={`measures-${id}`}>
       <h2 id={`measures-${title}`} className="page-h2">{title}</h2>
       <ul className="measure-list">
         {items.map((m) => (
@@ -150,6 +152,15 @@ export function CouncilorDetail() {
           </div>
         </div>
 
+        <TermRecord
+          name={councilor.name}
+          kind="councilor"
+          districtLabel={councilor.district}
+          committee={councilor.committee}
+          ordinanceCount={councilor.ordinances.length}
+          resolutionCount={councilor.resolutions.length}
+        />
+
         <div className="cards two-cards">
           <article className="card">
             <span className="card-office">Contact</span>
@@ -177,20 +188,24 @@ export function CouncilorDetail() {
 
         {councilor.backgroundText && (
           <section aria-labelledby="background-heading">
-            <h2 id="background-heading" className="page-h2">Background</h2>
-            <p className="stat-note">
-              The biographical text below is reproduced from the official council profile as
-              published by the LGU (qccouncil.quezoncity.gov.ph). This portal has not independently
-              verified education, achievements, or affiliation claims.
-            </p>
-            <div className="prose">
-              <BackgroundSections text={councilor.backgroundText} />
-            </div>
+            <h2 id="background-heading" className="page-h2">Background (LGU-published — unverified)</h2>
+            <details>
+              <summary>Show the council-published biography (education, achievements, affiliations as claimed by the LGU)</summary>
+              <p className="stat-note">
+                The biographical text below is reproduced from the official council profile as
+                published by the LGU (qccouncil.quezoncity.gov.ph). This portal has not independently
+                verified education, achievements, or affiliation claims — treat them as the
+                council&apos;s own description, not as this portal&apos;s findings.
+              </p>
+              <div className="prose">
+                <BackgroundSections text={councilor.backgroundText} />
+              </div>
+            </details>
           </section>
         )}
 
-        <MeasureList title="Ordinances" items={councilor.ordinances} />
-        <MeasureList title="Resolutions" items={councilor.resolutions} />
+        <MeasureList title="Authored ordinances (council listing)" items={councilor.ordinances} />
+        <MeasureList title="Authored resolutions (council listing)" items={councilor.resolutions} />
 
         <SalnSection name={councilor.name} />
 

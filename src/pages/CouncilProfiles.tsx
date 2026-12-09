@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SalnSection } from '../components/SalnSection';
 import { SalaryInfo } from '../components/SalaryInfo';
+import { TermRecord, type OfficialKind } from '../components/TermRecord';
 import { VICE_MAYOR_SALARY, type SalaryEntry } from '../data/salaries';
 import { IconArrowRight, IconExternal } from '../components/icons';
 import {
@@ -22,6 +23,7 @@ interface ProfileViewProps {
   error: string | null;
   retry: () => void;
   salary?: { label: string; entry: SalaryEntry; legalBasis: string } | null;
+  termKind?: OfficialKind;
 }
 
 function ProfileView({
@@ -34,6 +36,7 @@ function ProfileView({
   error,
   retry,
   salary,
+  termKind,
 }: ProfileViewProps) {
   if (loading) {
     return (
@@ -96,6 +99,11 @@ function ProfileView({
           independently verified against national records.
         </p>
 
+        <TermRecord
+          name={profile.name && profile.name !== title ? profile.name : title}
+          kind={termKind ?? 'official'}
+        />
+
         {salary && (
           <SalaryInfo label={salary.label} entry={salary.entry} legalBasis={salary.legalBasis} />
         )}
@@ -112,19 +120,22 @@ function ProfileView({
           </figure>
         )}
 
-        {profile.html ? (
-          <div className="qc-content" dangerouslySetInnerHTML={{ __html: profile.html }} />
-        ) : profile.bioText ? (
-          <p>{profile.bioText}</p>
-        ) : (
-          <p>
-            Read the full profile on the{' '}
-            <a href={profile.sourceUrl} target="_blank" rel="noreferrer">
-              official council page <IconExternal size={14} />
-            </a>
-            .
-          </p>
-        )}
+        <details>
+          <summary>Council-published profile content (LGU source — unverified)</summary>
+          {profile.html ? (
+            <div className="qc-content" dangerouslySetInnerHTML={{ __html: profile.html }} />
+          ) : profile.bioText ? (
+            <p>{profile.bioText}</p>
+          ) : (
+            <p>
+              Read the full profile on the{' '}
+              <a href={profile.sourceUrl} target="_blank" rel="noreferrer">
+                official council page <IconExternal size={14} />
+              </a>
+              .
+            </p>
+          )}
+        </details>
 
         <SalnSection name={profile.name} />
       </article>
@@ -155,6 +166,7 @@ export function ViceMayorPage() {
       loading={council.loading}
       error={council.error}
       retry={council.retry}
+      termKind="vice-mayor"
     />
   );
 }
@@ -171,6 +183,7 @@ export function CitySecretaryPage() {
       loading={council.loading}
       error={council.error}
       retry={council.retry}
+      termKind="secretary"
     />
   );
 }

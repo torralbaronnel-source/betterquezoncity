@@ -177,6 +177,8 @@ traced to its author in one click.
 
 | 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Budget portal senate snapshot path (`betterquezoncity-budget` PR #2) | Moved qc-senate-2027.json from public/qc-data/ to src/qc-data/ (script output + import updated) | — | Vite warning on every Home/SenateSection edit: public/ assets cannot be imported | `284c60f` | Build + dev verified warning-free; Senate section unchanged |
 
+| 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | QC portal listed on main BetterGov budget site (`bettergovph/ai-budget` PR #132, awaiting maintainer merge) | Opened upstream PR from torralbaronnel-source fork: community-portals registry (src/lib/community-portals.ts) + link on QC district pages (leg:quezon-city:*) to the QC budget portal, labeled community-run/not-a-BetterGov page; AGENTS.md note. Fork created under maintainer account; tsc + eslint pass locally | — | Main budget.bettergov.ph had no link/discovery path to the QC portal | `d02f60e` on fork branch (PR #132 open) | Maintainer instruction: integrate onto main BetterGov budget. Main site repo identified as bettergovph/ai-budget (Worker `budget`); merging is upstream maintainers' call. Short-style PR per maintainer identity rule |
+
 ## 5. Bug log (recurring / notable)
 
 | Date | Bug | Root cause | Fix / prevention |

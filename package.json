@@ -4,14 +4,16 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Better Quezon City — community LGU transparency portal for Quezon City, Metro Manila. Budget figures from the BetterGov.ph Budget API; no backend of its own.",
+  "description": "Better Quezon City \u2014 community LGU transparency portal for Quezon City, Metro Manila. Budget figures from the BetterGov.ph Budget API; no backend of its own.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "sync:qc": "node scripts/sync-qc-content.mjs",
-    "sync:council": "node scripts/sync-qc-council.mjs"
+    "sync:council": "node scripts/sync-qc-council.mjs",
+    "predev": "node scripts/generate-sitemap.mjs",
+    "prebuild": "node scripts/generate-sitemap.mjs"
   },
   "dependencies": {
     "react": "^19.2.5",

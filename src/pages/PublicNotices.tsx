@@ -68,6 +68,12 @@ function startOfDay(d: Date): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 }
 
+/** Local yyyy-mm-dd (toISOString would shift UTC+8 midnights back a day). */
+function isoLocal(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 function normForMatch(s: string): string {
   return s
     .toUpperCase()
@@ -699,7 +705,7 @@ export function PublicNoticesPage() {
                       n.url,
                       n.category,
                       n.posted ?? '',
-                      n.deadlineDate ? n.deadlineDate.toISOString().slice(0, 10) : '',
+                      n.deadlineDate ? isoLocal(n.deadlineDate) : '',
                       n.status,
                       [
                         ...n.flags,

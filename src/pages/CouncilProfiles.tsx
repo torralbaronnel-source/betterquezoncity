@@ -10,7 +10,7 @@ import {
   type CouncilPayload,
   type ViceMayor,
 } from '../lib/qcCouncil';
-import { loadServantsPayload } from '../lib/qcContent';
+import { loadServantsPayload, rewriteQcHtmlLinks } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
 interface ProfileViewProps {
@@ -126,7 +126,7 @@ function ProfileView({
         <details>
           <summary>Council-published profile content (LGU source — unverified)</summary>
           {profile.html ? (
-            <div className="qc-content" dangerouslySetInnerHTML={{ __html: profile.html }} />
+            <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(profile.html) }} />
           ) : profile.bioText ? (
             <p>{profile.bioText}</p>
           ) : (

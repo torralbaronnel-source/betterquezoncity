@@ -151,6 +151,11 @@ function extractArticle(html, pageUrl) {
   // Rewrite internal guide links to this portal's own service pages; absolutize the rest.
   $root.find('a[href]').each((_, el) => {
     const href = $(el).attr('href') ?? '';
+    // Defense in depth: never carry script URL schemes into the snapshot.
+    if (/^\s*(javascript|vbscript|livescript|data\s*:\s*text\/html)/i.test(href)) {
+      $(el).removeAttr('href');
+      return;
+    }
     if (href.startsWith(`${ORIGIN}/qcitizen-guides/`)) {
       const slug = new URL(href).pathname.split('/').filter(Boolean).pop();
       if (slug) $(el).attr('href', `/services/${slug}`);

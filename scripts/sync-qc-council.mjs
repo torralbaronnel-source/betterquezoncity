@@ -294,6 +294,11 @@ function extractProfileHtml($) {
   $root.removeAttr('id').removeAttr('class').removeAttr('style');
   $root.find('a[href]').each((_, el) => {
     const href = $(el).attr('href') ?? '';
+    // Defense in depth: never carry script URL schemes into the snapshot.
+    if (/^\s*(javascript|vbscript|livescript|data\s*:\s*text\/html)/i.test(href)) {
+      $(el).removeAttr('href');
+      return;
+    }
     if (href.startsWith('/')) $(el).attr('href', absolutize(href));
   });
   $root.find('img[src]').each((_, el) => {

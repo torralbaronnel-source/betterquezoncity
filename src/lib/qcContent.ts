@@ -174,24 +174,60 @@ export interface QcServant {
  * snapshots were synced before those mappings existed. Uploads/PDFs and
  * mailto links are left untouched.
  */
+/**
+ * Defense-in-depth sanitizer for synced LGU HTML before it reaches
+ * dangerouslySetInnerHTML. The sync scripts already strip dangerous tags
+ * and on* attributes; this additionally drops dangerous URL schemes
+ * (javascript:, vbscript:, data:text/html) at render time so a poisoned
+ * snapshot cannot execute script in this portal's origin.
+ */
+export function sanitizeQcHtml(html: string): string {
+  if (typeof document === 'undefined') return html;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc
+    .querySelectorAll(
+      'script, style, iframe, object, embed, form, button, input, select, textarea, svg, video, audio, noscript, base, link, meta, title',
+    )
+    .forEach((el) => el.remove());
+  doc.querySelectorAll('*').forEach((el) => {
+    for (const attr of [...el.attributes]) {
+      const name = attr.name.toLowerCase();
+      if (name.startsWith('on') || name === 'style') {
+        el.removeAttribute(attr.name);
+        continue;
+      }
+      if (['href', 'src', 'action', 'formaction', 'xlink:href', 'poster', 'cite'].includes(name)) {
+        const cleaned = attr.value.replace(/[\u0000-\u0020\u007f]+/g, '').toLowerCase();
+        const isDataImage = name === 'src' && cleaned.startsWith('data:image/');
+        if (!isDataImage && /^(javascript|vbscript|livescript|data):/.test(cleaned)) {
+          el.removeAttribute(attr.name);
+        }
+      }
+    }
+  });
+  return doc.body.innerHTML;
+}
+
 export function rewriteQcHtmlLinks(html: string): string {
-  return html
-    .replace(
-      /href="https:\/\/quezoncity\.gov\.ph\/brgy-directory\/([^"/]+)\/?"/g,
-      'href="/government/barangay/$1"',
-    )
-    .replace(
-      /href="https:\/\/quezoncity\.gov\.ph\/health_centers\/([^"/]+)\/?"/g,
-      'href="/health-centers"',
-    )
-    .replace(
-      /href="https:\/\/quezoncity\.gov\.ph\/public-servants\/([^"/]+)\/?"/g,
-      'href="/government/official/$1"',
-    )
-    .replace(
-      /href="https:\/\/quezoncity\.gov\.ph\/qcitizen-guides\/([^"/]+)\/?"/g,
-      'href="/services/$1"',
-    );
+  return sanitizeQcHtml(
+    html
+      .replace(
+        /href="https:\/\/quezoncity\.gov\.ph\/brgy-directory\/([^"/]+)\/?"/g,
+        'href="/government/barangay/$1"',
+      )
+      .replace(
+        /href="https:\/\/quezoncity\.gov\.ph\/health_centers\/([^"/]+)\/?"/g,
+        'href="/health-centers"',
+      )
+      .replace(
+        /href="https:\/\/quezoncity\.gov\.ph\/public-servants\/([^"/]+)\/?"/g,
+        'href="/government/official/$1"',
+      )
+      .replace(
+        /href="https:\/\/quezoncity\.gov\.ph\/qcitizen-guides\/([^"/]+)\/?"/g,
+        'href="/services/$1"',
+      ),
+  );
 }
 
 let barangaysPromise: Promise<QcPayload<QcBarangay>> | null = null;

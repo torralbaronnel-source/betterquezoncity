@@ -10,7 +10,9 @@ export function downloadCsv(
   rows: Array<Array<string | number>>,
 ): void {
   const esc = (v: string | number): string => {
-    const s = String(v ?? '');
+    let s = String(v ?? '');
+    // CSV injection guard: spreadsheet apps execute leading =, +, -, @, |, %.
+    if (/^\s*[=+\-@|%]/.test(s)) s = `'${s}`;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [

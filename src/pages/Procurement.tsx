@@ -10,6 +10,7 @@ import {
   type ProcurementContract,
   type ProcurementSort,
 } from '../lib/api';
+import { downloadCsv } from '../lib/csv';
 import { formatDate } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
@@ -22,35 +23,32 @@ const SORT_LABELS: Record<ProcurementSort, string> = {
   'amount-asc': 'Lowest amount first',
 };
 
-function downloadCsv(rows: ProcurementContract[]) {
-  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-  const lines = [
-    'Reference ID,Contract no.,Award title,Notice title,Awardee,Category,Contract amount (PHP),Award date,Status',
-    ...rows.map((r) =>
-      [
-        r.referenceId,
-        r.contractNo,
-        r.awardTitle || r.noticeTitle,
-        r.noticeTitle,
-        r.awardee,
-        r.category,
-        r.amount ?? '',
-        r.date ?? '',
-        r.status,
-      ]
-        .map((v) => esc(String(v)))
-        .join(','),
-    ),
-  ];
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `quezon-city-procurement-page.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+function downloadContractsCsv(rows: ProcurementContract[]) {
+  downloadCsv(
+    'quezon-city-procurement-page.csv',
+    [
+      'Reference ID',
+      'Contract no.',
+      'Award title',
+      'Notice title',
+      'Awardee',
+      'Category',
+      'Contract amount (PHP)',
+      'Award date',
+      'Status',
+    ],
+    rows.map((r) => [
+      r.referenceId,
+      r.contractNo,
+      r.awardTitle || r.noticeTitle,
+      r.noticeTitle,
+      r.awardee,
+      r.category,
+      r.amount ?? '',
+      r.date ?? '',
+      r.status,
+    ]),
+  );
 }
 
 function ContractDialog({
@@ -490,7 +488,7 @@ export function Procurement() {
                 type="button"
                 className="btn btn-outline"
                 disabled={hits.length === 0}
-                onClick={() => downloadCsv(hits)}
+                onClick={() => downloadContractsCsv(hits)}
               >
                 Download page as CSV
               </button>

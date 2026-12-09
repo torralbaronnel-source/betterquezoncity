@@ -46,6 +46,18 @@ function FaqContent() {
         Each guide shows its source link and last-updated date from the city site. Budget figures
         are fetched live from the BetterGov.ph Budget API.
       </p>
+      <h2>How do you avoid simply repeating the city government?</h2>
+      <p>
+        Mirrored city content is labeled <strong>“LGU-published”</strong> on the page itself:
+        requirements, program descriptions, and achievement claims are the city government&apos;s
+        own statements, presented here for readability without endorsement and without independent
+        verification. Accountability records come from national sources instead — Commission on
+        Audit opinions and reports, the DILG Full Disclosure Policy Portal, COMELEC election
+        results (including defeated candidates), PSA census/PSGC figures, DBM salary schedules,
+        BIR data, PhilGEPS awards, and the BetterGov.ph Budget API. Where only the LGU publishes a
+        figure (for example, barangay registry counts), the page says so. Corrections with an
+        authoritative source link are welcome via GitHub.
+      </p>
       <h2>How much does this portal cost?</h2>
       <p>
         Nothing to the public: it is volunteer-run and free to access — cost to the people of Quezon
@@ -73,10 +85,12 @@ function TermsContent() {
       </p>
       <h2>Information accuracy</h2>
       <p>
-        Public information is sourced from official government portals and the BetterGov.ph Budget
-        API. Budget amounts are as published in the cited documents — they are appropriations and
-        proposals, not spending. Always verify figures against the source documents linked on each
-        page before quoting them.
+        Public information is sourced from official government portals (city and national) and the
+        BetterGov.ph Budget API. Content synced from quezoncity.gov.ph is the Quezon City
+        Government&apos;s own publication, labeled as such on each page; claims in it are not
+        endorsed or independently verified by this portal. Budget amounts are as published in the
+        cited documents — they are appropriations and proposals, not spending. Always verify
+        figures against the source documents linked on each page before quoting them.
       </p>
       <h2>External links</h2>
       <p>

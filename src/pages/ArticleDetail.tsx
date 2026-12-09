@@ -163,6 +163,12 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
             quezoncity.gov.ph <IconExternal size={14} />
           </a>
         </p>
+        <p className="stat-note">
+          <strong>LGU-published content.</strong>{' '}
+          {kind === 'guide'
+            ? 'Requirements, fees, schedules, and steps are as published by the Quezon City Government and mirrored here for readability. This independent portal has not verified them — confirm details on the source page or official transaction channel before relying on them.'
+            : 'This is the city government\'s own announcement, mirrored here for readability — not independent reporting. For audited, electoral, and statistical records, cross-check the Budget, Elections, and Statistics pages (COA, COMELEC, PSA, and other national sources).'}
+        </p>
 
         {item.image && (
           <figure className="article-hero">

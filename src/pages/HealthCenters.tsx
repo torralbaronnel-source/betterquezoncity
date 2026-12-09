@@ -35,8 +35,12 @@ export function HealthCentersPage() {
         <h1>Health Centers Directory</h1>
         <p className="page-lede">
           {items.length > 0 ? `${items.length} city` : 'City'} health centers synced from
-          quezoncity.gov.ph (snapshot synced {data.data ? formatDate(data.data.fetchedAt) : '…'}).
-          See also the{' '}
+          quezoncity.gov.ph (snapshot synced {data.data ? formatDate(data.data.fetchedAt) : '…'}) —
+          an LGU-published directory; cross-check facility licensing in the DOH{' '}
+          <a href="https://nhfr.doh.gov.ph/" target="_blank" rel="noreferrer">
+            National Health Facility Registry <IconExternal size={14} />
+          </a>
+          . See also the{' '}
           <Link to="/services/government-owned-hospitals-in-quezon-city">
             government-owned hospitals guide
           </Link>{' '}

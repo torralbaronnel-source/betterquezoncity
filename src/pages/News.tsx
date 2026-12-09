@@ -14,7 +14,9 @@ export function NewsPage() {
         <h1>Latest from Quezon City</h1>
         <p className="page-lede">
           Announcements and stories synced from the official Quezon City Government website — read
-          them here, with the source linked on every article.
+          them here, with the source linked on every article. These are the city government&apos;s
+          own announcements (LGU source), not independent reporting; for audited, electoral, and
+          statistical records, see the Budget, Elections, and Statistics pages.
           {state.data ? ` Snapshot synced ${formatDate(state.data.fetchedAt)}.` : ''}
         </p>
 

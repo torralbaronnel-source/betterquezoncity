@@ -27,6 +27,10 @@ export function ElectionsPage() {
           <a href={ELECTION_2025_SOURCE_URL} target="_blank" rel="noreferrer">
             Rappler 2025 Quezon City results <IconExternal size={14} />
           </a>
+          . COMELEC&apos;s own official transmission dashboard is at{' '}
+          <a href="https://2025electionresults.comelec.gov.ph/" target="_blank" rel="noreferrer">
+            2025electionresults.comelec.gov.ph <IconExternal size={14} />
+          </a>
           .
         </p>
 

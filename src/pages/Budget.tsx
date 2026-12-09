@@ -308,6 +308,61 @@ export function Budget() {
             )}
           </>
         )}
+
+        <section aria-labelledby="accountability-heading">
+          <h2 id="accountability-heading" className="page-h2">
+            Independent accountability sources (not the LGU)
+          </h2>
+          <p className="page-lede">
+            City pages elsewhere on this portal are published by the Quezon City Government itself.
+            Use these national records to check the LGU&apos;s own claims — without taking either
+            side&apos;s word for it.
+          </p>
+          <ul className="rules-list">
+            <li>
+              <strong>Commission on Audit (COA) — Annual Audit Reports.</strong> For CY2024, COA
+              issued Quezon City an <strong>unmodified opinion</strong> (its fifth straight year):
+              the financial statements present fairly, in all material respects, the city&apos;s
+              financial position. An audit opinion is not a ranking or grade, and it does not by
+              itself prove program outcomes. COA&apos;s 2024 Annual Financial Report on LGUs puts
+              QC&apos;s 2024 revenue at <strong>₱31.434 billion</strong> (up from ₱29.143 billion in
+              2023), the highest among the 1,694 LGUs covered (
+              <a href="https://www.philstar.com/nation/2025/12/18/2495005/quezon-city-posts-highest-revenue-2024" target="_blank" rel="noreferrer">
+                Philstar report <IconExternal size={14} />
+              </a>
+              ). Read the audit itself:{' '}
+              <a href="https://www.coa.gov.ph/reports/annual-audit-reports/" target="_blank" rel="noreferrer">
+                coa.gov.ph Annual Audit Reports <IconExternal size={14} />
+              </a>
+              .
+            </li>
+            <li>
+              <strong>DILG Full Disclosure Policy Portal.</strong> Quezon City&apos;s legally
+              required postings — annual budget report, procurement plan, bid results, statements of
+              receipts and expenditures, fund utilizations, and more — validated by the Department
+              of the Interior and Local Government:{' '}
+              <a href="https://fdpp.dilg.gov.ph/" target="_blank" rel="noreferrer">
+                fdpp.dilg.gov.ph <IconExternal size={14} />
+              </a>
+              .
+            </li>
+            <li>
+              <strong>Freedom of Information (FOI) Portal.</strong> Request records that are not
+              published (including SALN copies via the Ombudsman route described on official
+              profiles):{' '}
+              <a href="https://www.foi.gov.ph/" target="_blank" rel="noreferrer">
+                foi.gov.ph <IconExternal size={14} />
+              </a>
+              .
+            </li>
+            <li>
+              National-government records used elsewhere on this portal: COMELEC (elections),
+              PSA (census/PSGC), DBM salary schedules, BIR (taxes/RDOs), and PhilGEPS procurement
+              awards — each page names its source. City-published figures (e.g., barangay registry
+              counts marked “RBI”) are labeled as such and are not presented as PSA census data.
+            </li>
+          </ul>
+        </section>
       </div>
     </div>
   );

@@ -84,6 +84,12 @@ export function MirrorPage() {
           </a>{' '}
           (snapshot synced {formatDate(state.data?.fetchedAt)})
         </p>
+        <p className="stat-note">
+          <strong>LGU-published page.</strong> Department and program descriptions — including any
+          achievements or outcome claims — are the Quezon City Government&apos;s own statements,
+          mirrored here for readability and not independently verified by this portal. For audited
+          records, see the Budget page (Commission on Audit, DILG Full Disclosure Portal).
+        </p>
 
         {page.image && (
           <figure className="article-hero">

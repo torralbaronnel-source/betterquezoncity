@@ -64,8 +64,9 @@ export function Services() {
         <p className="page-lede">
           {guidesData.data ? `${guides.length} official` : 'Official'} Quezon City guides live right
           here — requirements, steps, and offices synced from quezoncity.gov.ph (snapshot synced{' '}
-          {syncedDate}). Read the full guide without leaving the portal; the official source is
-          linked on every guide.
+          {syncedDate}). These are LGU-published instructions mirrored for readability (not
+          independently verified — confirm on the source page before transacting). Read the full
+          guide without leaving the portal; the official source is linked on every guide.
         </p>
 
         <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>

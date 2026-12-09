@@ -468,7 +468,13 @@ function cellText(html, labelRe) {
   if (!m) return null;
   return m[1]
     .split(/<br\s*\/?>/i)
-    .map((s) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+    .map((s) =>
+      s
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;?/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
     .filter(Boolean);
 }
 
@@ -491,6 +497,16 @@ function parseBarangay(item) {
     email: labeled(t, /Email address\s*:\s*(\S+@\S+)/i)?.replace(/Official$/i, '') ?? null,
     punongBarangay: labeled(t, /Punong Barangay\s*:\s*(.+?)(?=\s*Need to Know|\s*Barangay Councilors|$)/i),
     skChairperson: labeled(t, /SK Chairperson\s*:?\s*(.+?)(?=\s*Barangay Population|$)/i),
+    // SK kagawad rosters are absent from current LGU profile pages; parsed when published.
+    skCouncilors: [
+      ...new Set(
+        (cellText(item.html, 'SK Kagawads?|SK Councilors?|Members? of the Sangguniang Kabataan') ?? [])
+          .map((n) => n.replace(/&nbsp;?/gi, ' ').trim())
+          .filter(Boolean),
+      ),
+    ],
+    skSecretary: labeled(t, /SK Secretary\s*:?\s*(.+?)(?=\s*SK Treasurer|\s*Barangay Population|$)/i),
+    skTreasurer: labeled(t, /SK Treasurer\s*:?\s*(.+?)(?=\s*Barangay Population|$)/i),
     population: labeled(t, /Barangay Population\s*:?\s*([\d,]+)/i),
     households: labeled(t, /Number of Households\s*:?\s*([\d,]+)/i),
     councilors,

@@ -134,6 +134,10 @@ export interface QcBarangay {
   email: string | null;
   punongBarangay: string | null;
   skChairperson: string | null;
+  /** SK kagawads when published by the LGU profile (often absent — see sk-officials.ts seeds/note). */
+  skCouncilors?: string[];
+  skSecretary?: string | null;
+  skTreasurer?: string | null;
   population: string | null;
   households: string | null;
   councilors: string[];

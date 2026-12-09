@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IconArrowRight, IconExternal, IconMail, IconPhone, IconSearch } from '../components/icons';
 import { getPersonalIssues } from '../data/publicRecord';
+import { SK_OFFICIALS_SEED } from '../data/sk-officials';
 import { BARANGAY_HONORARIA_MAX } from '../data/salaries';
 import { formatPhp } from '../lib/api';
 import { formatDate, loadBarangaysPayload, type QcBarangay } from '../lib/qcContent';
@@ -9,6 +10,10 @@ import { useAsync } from '../lib/useAsync';
 
 function telHref(phone: string): string {
   return `tel:${phone.replace(/[^+\d]/g, '')}`;
+}
+
+function cleanName(s: string): string {
+  return s.replace(/&nbsp;?/gi, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 export function BarangaysPage() {
@@ -99,6 +104,12 @@ export function BarangaysPage() {
                           <br />
                         </>
                       )}
+                      {b.skChairperson && (
+                        <>
+                          SK Chairperson: <strong>{cleanName(b.skChairperson)}</strong>
+                          <br />
+                        </>
+                      )}
                       {b.phone ?? b.address ?? b.intro ?? ''}
                       <span className="stat-note">
                         <br />
@@ -178,6 +189,11 @@ export function BarangayDetailPage() {
 
   const b = barangay;
   const issues = getPersonalIssues(b.slug);
+  const skSeed = SK_OFFICIALS_SEED[b.slug];
+  const skKagawads = (b.skCouncilors?.length ? b.skCouncilors : skSeed?.kagawads ?? []).map(cleanName);
+  const skSecretary = b.skSecretary ?? skSeed?.secretary ?? null;
+  const skTreasurer = b.skTreasurer ?? skSeed?.treasurer ?? null;
+  const cleanedCouncilors = [...new Set((b.councilors ?? []).map(cleanName).filter(Boolean))];
   return (
     <div className="page">
       <div className="container narrow">
@@ -218,17 +234,60 @@ export function BarangayDetailPage() {
             <FactCard label="Punong Barangay" value={b.punongBarangay} />
             <FactCard label="SK Chairperson" value={b.skChairperson} />
           </div>
-          {b.councilors?.length > 0 ? (
+          <p className="stat-note">
+            Incumbents below are the 2023 BSKE winners as published on the LGU barangay profile
+            (the 2026 BSKE was postponed to 2028 under RA 12326, so 2023 winners remain in office).
+            <br />
+            <em>Sa simpleng salita: ito ang mga nakaupong opisyal ng barangay ngayon.</em>
+          </p>
+          <h3>Sangguniang Barangay — Kagawad</h3>
+          {cleanedCouncilors.length > 0 ? (
+            <ol className="measure-list">
+              {cleanedCouncilors.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ol>
+          ) : (
+            b.officials && <p>{b.officials}</p>
+          )}
+          <h3 style={{ marginTop: '1.25rem' }}>Sangguniang Kabataan (SK) — Kagawad</h3>
+          {skKagawads.length > 0 ? (
             <>
-              <h3>Barangay Councilors (Kagawad)</h3>
               <ol className="measure-list">
-                {b.councilors.map((name) => (
+                {skKagawads.map((name) => (
                   <li key={name}>{name}</li>
                 ))}
               </ol>
+              {skSecretary && (
+                <p>
+                  SK Secretary: <strong>{skSecretary}</strong>
+                </p>
+              )}
+              {skTreasurer && (
+                <p>
+                  SK Treasurer: <strong>{skTreasurer}</strong>
+                </p>
+              )}
+              {skSeed && !b.skCouncilors?.length && (
+                <p className="stat-note">
+                  Source:{' '}
+                  <a href={skSeed.sourceUrl} target="_blank" rel="noreferrer">
+                    {skSeed.sourceLabel} <IconExternal size={14} />
+                  </a>
+                  . (The LGU barangay profile itself lists only the SK Chairperson.)
+                </p>
+              )}
             </>
           ) : (
-            b.officials && <p>{b.officials}</p>
+            <p className="stat-note">
+              SK Kagawad names for this barangay are <strong>not published</strong> on the LGU
+              barangay profile page checked (Dec 2026) — only the SK Chairperson (card above) is
+              listed there. The full SK winners&apos; list is in COMELEC canvass records for the
+              2023 BSKE; confirm at the barangay hall or COMELEC-QC. See also the{' '}
+              <Link to="/government/elections">Elections page</Link> barangay-level record.{' '}
+              <em>Sa simpleng salita: hindi namin ilalagay ang pangalan kung wala sa public record
+              na na-check namin.</em>
+            </p>
           )}
         </section>
 

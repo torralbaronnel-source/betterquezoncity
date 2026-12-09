@@ -225,8 +225,8 @@ function GuideBody({ guide }: { guide: QcGuide }) {
           <>
             <h3>What to prepare</h3>
             <ul className="rules-list">
-              {bring.map((b) => (
-                <li key={b.slice(0, 60)}>{b}</li>
+              {bring.map((b, bi) => (
+                <li key={bi}>{b}</li>
               ))}
             </ul>
           </>
@@ -250,8 +250,8 @@ function GuideBody({ guide }: { guide: QcGuide }) {
                       <span>{group[0]}</span>
                     ) : (
                       <ul className="rules-list">
-                        {group.map((t) => (
-                          <li key={t.slice(0, 60)}>{t}</li>
+                        {group.map((t, ti) => (
+                          <li key={`${gi}-${ti}`}>{t}</li>
                         ))}
                       </ul>
                     )}
@@ -285,8 +285,8 @@ function GuideBody({ guide }: { guide: QcGuide }) {
           <>
             <h3>Notes</h3>
             <ul className="rules-list">
-              {tips.map((t) => (
-                <li key={t.slice(0, 60)}>{t}</li>
+              {tips.map((t, ti) => (
+                <li key={ti}>{t}</li>
               ))}
             </ul>
           </>
@@ -297,8 +297,8 @@ function GuideBody({ guide }: { guide: QcGuide }) {
               <div key={ex.title}>
                 <h3>{ex.title}</h3>
                 <ul className="rules-list">
-                  {ex.items.map((i) => (
-                    <li key={i.slice(0, 60)}>{i}</li>
+                  {ex.items.map((item, ii) => (
+                    <li key={ii}>{item}</li>
                   ))}
                 </ul>
               </div>

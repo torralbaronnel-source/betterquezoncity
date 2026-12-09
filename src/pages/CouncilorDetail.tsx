@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { SalnSection } from '../components/SalnSection';
 import { IconExternal, IconMail } from '../components/icons';
 import {
   loadCouncilPayload,
@@ -177,6 +178,8 @@ export function CouncilorDetail() {
 
         <MeasureList title="Ordinances" items={councilor.ordinances} />
         <MeasureList title="Resolutions" items={councilor.resolutions} />
+
+        <SalnSection name={councilor.name} />
 
         {related.length > 0 && (
           <section aria-labelledby="related-councilors-heading">

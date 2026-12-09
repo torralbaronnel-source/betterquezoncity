@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { SalnSection } from '../components/SalnSection';
 import {
   IconArrowRight,
   IconExternal,
@@ -179,6 +180,8 @@ export function OfficialDetailPage() {
         ) : (
           <p>{person.text}</p>
         )}
+
+        <SalnSection name={person.name} />
       </article>
     </div>
   );

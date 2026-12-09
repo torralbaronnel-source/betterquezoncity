@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SalnSection } from '../components/SalnSection';
 import { IconArrowRight, IconExternal } from '../components/icons';
 import {
   formatDate,
@@ -112,6 +113,8 @@ function ProfileView({
             .
           </p>
         )}
+
+        <SalnSection name={profile.name} />
       </article>
     </div>
   );

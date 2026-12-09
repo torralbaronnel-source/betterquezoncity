@@ -34,6 +34,11 @@ export function BarangaysPage() {
           {data.data ? formatDate(data.data.fetchedAt) : '…'}): Punong Barangay, councilors, SK
           chairperson, contacts, and population — searchable inside this portal.
         </p>
+        <p className="stat-note">
+          Population and household counts are from the barangay registry (RBI) as published by the
+          city — not PSA census figures, so they may differ from Philippine Statistics Authority
+          census counts.
+        </p>
 
         <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
           <label className="visually-hidden" htmlFor="barangay-search">
@@ -253,6 +258,15 @@ export function BarangayDetailPage() {
           </>
         )}
 
+        <p className="stat-note">
+          SALN: barangay officials file their Statements of Assets, Liabilities and Net Worth with
+          the Ombudsman (Deputy Ombudsman for Luzon). Copies may be requested under Ombudsman
+          Memorandum Circular No. 3 (2025) — see{' '}
+          <a href="https://www.ombudsman.gov.ph/?page_id=128060" target="_blank" rel="noreferrer">
+            how to request a SALN copy <IconExternal size={14} />
+          </a>
+          .
+        </p>
         <p className="stat-note">
           Always confirm details on the{' '}
           <a href={b.url} target="_blank" rel="noreferrer">

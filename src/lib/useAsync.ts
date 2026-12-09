@@ -25,6 +25,9 @@ export function useAsync<T>(fn: () => Promise<T>, deps: readonly unknown[] = [])
     let cancelled = false;
     setLoading(true);
     setError(null);
+    // Drop previous data so consumers never render/download stale results
+    // under new parameters (e.g. Procurement page 2 showing page 1 rows).
+    setData(null);
     fnRef
       .current()
       .then((value) => {

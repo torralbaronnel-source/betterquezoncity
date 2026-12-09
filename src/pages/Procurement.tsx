@@ -498,7 +498,7 @@ export function Procurement() {
               <button
                 type="button"
                 className="btn btn-outline"
-                disabled={hits.length === 0}
+                disabled={hits.length === 0 || search.loading}
                 onClick={() => downloadContractsCsv(hits)}
               >
                 Download page as CSV

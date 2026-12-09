@@ -1,0 +1,27 @@
+# Labels auto-created (if missing) and applied by
+# .github/workflows/pr-triage.yml on every new PR/issue.
+# Keep in sync with the LABELS map in that workflow.
+- name: bug
+  color: "d73a4a"
+  description: "Something isn't working"
+- name: enhancement
+  color: "a2eeef"
+  description: "New feature or request"
+- name: documentation
+  color: "0075ca"
+  description: "Improvements or additions to documentation"
+- name: "area: data-sync"
+  color: "1d76db"
+  description: "Synced official data (public/qc-data, sync scripts, src/data)"
+- name: "area: seo"
+  color: "d4c5f9"
+  description: "SEO, sitemap, prerender metadata"
+- name: "area: ui"
+  color: "c5def5"
+  description: "Components, pages, styles"
+- name: "area: ci"
+  color: "c2e0c6"
+  description: "GitHub workflows and repo automation"
+# GitHub defaults already present on this repo, kept for reference:
+# duplicate, good first issue, help wanted, invalid, question, wontfix,
+# accessibility.

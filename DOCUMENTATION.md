@@ -191,6 +191,8 @@ traced to its author in one click.
 
 | 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Main portal abbreviated budget amounts (`src/lib/api.ts` T tier, `Budget.tsx`, `Statistics.tsx`, `Procurement.tsx`) | Budget-context amounts now display in K/M/B/T via formatCompactPhp (added T tier) with exact pesos kept in hover titles: Budget lede + stat cards + house-only table, Statistics budget tables, Procurement amounts/dialog/combined total. Salaries, honoraria, SALN figures, and tax computations intentionally stay exact | — | Long zero-heavy budget amounts on main portal budget/procurement/statistics pages | this commit | Maintainer instruction: instead of many 000000, just use K, M, B or T (budget portal done in PR #6; main portal now) |
 
+| 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Budget portal Juris bills per rep (`betterquezoncity-budget` PR #7) | District cards now show each QC representative's authored/co-authored bill count + latest bill (20th Congress) from the bills.juris.ph API (/api/authors?q=Quezon City filtered by representation, /api/authors/<profile-id>/bills meta.total; CORS-open, React Query cached, silent when unavailable). Verified counts: Vargas 370, Co-Pilar 122, Tulfo 117, Atayde 71, Suntay 67, Pumaren 58 | — | Rep cards linked out to bills.juris.ph with no authored-bills data on the portal | `4a965d0` | Maintainer instruction: get bills.juris.ph API into the budget portal |
+
 ## 5. Bug log (recurring / notable)
 
 | Date | Bug | Root cause | Fix / prevention |

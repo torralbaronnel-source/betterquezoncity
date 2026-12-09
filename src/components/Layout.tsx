@@ -58,7 +58,7 @@ const NAV: NavEntry[] = [
     label: 'Government',
     to: '/government',
     menu: [
-      { label: 'City Council (synced directory)', to: '/government#city-council' },
+      { label: 'City Council', to: '/government#city-council' },
       { label: 'Other city officials', to: '/government#city-officials' },
       { label: '2025 election results (all candidates)', to: '/government/elections' },
       { label: 'Former officials — documented cases', to: '/government/former-officials' },

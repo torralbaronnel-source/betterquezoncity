@@ -1584,6 +1584,39 @@ a.card:hover {
   color: var(--primary);
 }
 
+/* Numbered guide process steps (grouped items share one step number). */
+.guide-steps {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.guide-step {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: var(--card);
+}
+
+.step-num {
+  flex: 0 0 auto;
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  background: var(--primary);
+  padding: 0 0.4rem;
+}
+
 /* ---------- Procurement ---------- */
 
 .proc-controls {

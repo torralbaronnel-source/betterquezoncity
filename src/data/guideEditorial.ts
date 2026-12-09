@@ -5,11 +5,19 @@
  * The full LGU text remains available in a collapsed source section on each
  * guide page. Facts only — nothing here adds requirements the source guide
  * does not state. Keep entries complete: a short guide reads as no guide.
+ *
+ * Steps are numbered in order on the page. An item marked
+ * `{ withPrevious: true }` belongs to the previous step's group — grouped
+ * items can be done together / in any order within that step. Only mark
+ * grouping where the source process itself allows it (e.g. several fields
+ * or uploads on one form); never guess parallelism.
  */
+export type GuideStep = string | { text: string; withPrevious?: boolean };
+
 export interface GuideEditorial {
   what: string;
   bring?: string[];
-  steps?: string[];
+  steps?: GuideStep[];
   tips?: string[];
   feesNote?: string;
   whereNote?: string;
@@ -26,10 +34,12 @@ export const GUIDE_EDITORIAL: Record<string, GuideEditorial> = {
     ],
     steps: [
       'Register or log in to QC E-Services.',
-      'Choose and click “QC ID eApplication” and follow the step-by-step instructions shown.',
-      'Wait for a notification: approval, or the reason for rejection.',
+      'Open “QC ID eApplication”.',
+      { text: 'Complete the form following the on-screen instructions.', withPrevious: true },
+      { text: 'Upload the required documents (uploads can be done in any order).', withPrevious: true },
+      'Wait for the notification: approval, or the reason for rejection.',
       'If rejected, correct the data/document and reapply.',
-      'On-site option: process at the ground floor of Civic Center Building A, QC Hall compound.',
+      'On-site alternative (instead of the online steps): process at the ground floor of Civic Center Building A, QC Hall compound.',
     ],
     tips: [
       'Strictly one QC E-Services account per email address. For family members, use a different email address and a different account.',
@@ -47,13 +57,13 @@ export const GUIDE_EDITORIAL: Record<string, GuideEditorial> = {
       'For an authorized representative: representative’s QCID or valid ID, plus an authorization letter stating the relationship with the patient.',
     ],
     steps: [
-      'On-site: visit the Information Desk at the nearest District Action Center.',
+      'On-site channel: visit the Information Desk at the nearest District Action Center.',
       'Present the requirements documents.',
-      'Undergo the intake interview; the application is assessed on-site.',
-      'Online: log in to (or create an account on) the QC E-Services portal using the patient’s or representative’s registered email.',
-      'Click the SSDD (Social Services Development Department) icon, then “Financial Assistance – Medical Assistance Program”, then “Apply for a Service” and choose “Medical Assistance Program”.',
-      'Set an appointment schedule and submit; wait for confirmation of the assessment/interview appointment.',
-      'On the appointment day, bring a screenshot/copy of the appointment and the complete requirements.',
+      { text: 'Undergo the intake interview on the same visit; the application is assessed on-site.', withPrevious: true },
+      'Online channel: log in to (or create an account on) the QC E-Services portal using the patient’s or representative’s registered email.',
+      'Open SSDD → “Financial Assistance – Medical Assistance Program” → “Apply for a Service” → choose “Medical Assistance Program”.',
+      'Set an appointment schedule and submit; then wait for confirmation of the assessment/interview appointment.',
+      'On the appointment day, bring a screenshot/copy of the appointment together with the complete requirements.',
     ],
     tips: [
       'Validity windows: medical certificate/clinical abstract and prescription must be issued within the last 3 months; indigency certificate must be within 3–6 months validity.',
@@ -68,8 +78,9 @@ export const GUIDE_EDITORIAL: Record<string, GuideEditorial> = {
       'The assessment/payment reference for the due being settled (business tax, real property tax, community tax certificate, or miscellaneous fee).',
     ],
     steps: [
-      'Choose the nearest satellite center from the district list below.',
-      'Present the payment details at the center and settle the accepted due.',
+      { text: 'Choose the nearest satellite center from the directory below.', withPrevious: false },
+      { text: 'Prepare the payment reference/assessment details for the due being settled.', withPrevious: true },
+      'Go to the center during operating hours and pay at the counter.',
       'Keep the official receipt issued for the payment.',
     ],
     tips: [
@@ -82,13 +93,13 @@ export const GUIDE_EDITORIAL: Record<string, GuideEditorial> = {
   'how-to-file-a-complaint-in-qc-ireport': {
     what: 'QC iReport is the reporting platform for non-emergency city concerns — potholes, illegal parking, uncollected garbage, and similar. The action taken on a concern can be monitored in real time. Emergencies still go to QC Helpline 122 (dial 1 for emergencies, 2 for public assistance).',
     steps: [
-      'Verified account: log in to the QC eServices account or QCitizen app and choose “File a Report” from Quick Access Services. Disable the pop-up blocker, then open the link.',
-      'On the QC iReport page, click “Submit Report”.',
-      'Provide the location details and pin the incident location on the map.',
-      'Select the incident type, describe the incident, and upload supporting photos (maximum of five).',
-      'Submit the report. Monitor updates under “My Reports”.',
-      'Guest path: log in as guest on QC iReport, choose “File a Report”, provide an email address, enter the verification code from the inbox, and click “Start reporting incidents”, then file the same way.',
-      'To check a guest report’s status, provide the same email address and enter the one-time password (OTP).',
+      'Verified account: log in to the QC eServices account or QCitizen app and choose “File a Report” from Quick Access Services (disable the pop-up blocker first), open the QC iReport link, and click “Submit Report”.',
+      'On the report form, pin the incident location on the map.',
+      { text: 'Select the incident type and describe the incident.', withPrevious: true },
+      { text: 'Upload supporting photos (maximum of five).', withPrevious: true },
+      'Submit the report. Track progress under “My Reports”.',
+      'Guest alternative (instead of the verified-account login): log in as guest on QC iReport, choose “File a Report”, provide an email address, enter the verification code from the inbox, and click “Start reporting incidents” — then fill the same report form (details, type/description, photos) and submit.',
+      'To check a guest report’s status later, provide the same email address and enter the one-time password (OTP).',
     ],
     tips: [
       'Pin the location precisely and attach clear photos — these decide how fast the concern is routed.',
@@ -110,14 +121,17 @@ export const GUIDE_EDITORIAL: Record<string, GuideEditorial> = {
       'Creative Writing & Literary Grant: Filipino language/literature/creative-writing student, educator, or practitioner; portfolio of Filipino works, writing/publication plan, publisher certification or proof of acceptance/publication (with NBDB/KWF recognition where applicable, plus title/date/publisher/ISBN details if available).',
     ],
     steps: [
-      'New applicants: secure a QCitizen ID through QC eServices.',
+      'Secure a QCitizen ID through QC eServices (prerequisite for the online application).',
       'Log in to QC eServices with the email registered for the QCitizen ID.',
-      'Fill out the online application form and upload scanned copies of the general documentary requirements.',
+      'Fill out the online application form.',
+      { text: 'Upload scanned copies of the general documentary requirements (grades/Form 137/138 and proof of enrollment/certification).', withPrevious: true },
       'Undergo an interview with the QC Youth Development Office (QCYDO); other identity-validation modes may also be used.',
       'Await notification to upload additional category documents; then await the approval notification.',
-      'Download the Certificate of Scholarship through QC eServices; follow QCYDO’s notice for signing/claiming the Sworn Attestation and Undertaking and Scholarship Contract at the QC Youth Development Office.',
+      'Download the Certificate of Scholarship through QC eServices.',
+      'Follow QCYDO’s notice to sign/claim the Sworn Attestation and Undertaking and the Scholarship Contract at the QC Youth Development Office.',
       'Upload the school’s Statement of Account (SOA); await notification on release of scholarship grants.',
-      'Renewal (existing scholars): log in to QC eServices, fill out the renewal form, upload grades/Form 137/138 and proof of enrollment (plus appeal form if qualifications were not met, or leave-of-absence/non-renewal notice if not continuing); await approval, download the certificate, upload the SOA, and await release notification.',
+      'Renewal (existing scholars): log in to QC eServices, fill out the renewal form, and upload grades/Form 137/138 plus proof of enrollment (with appeal form if qualifications were not met, or leave-of-absence/non-renewal notice if not continuing).',
+      'Await renewal approval, download the Certificate of Scholarship, upload the SOA, and await the release notification.',
     ],
     feesNote:
       'Per school year (tuition grant + stipend): SHS (all sub-categories) — ₱20,000 + ₱10,000. Tertiary — QC Excel ₱110,000 + ₱50,000; Academic ₱80,000 + ₱25,000; Athletic & Arts ₱55,000 + ₱25,000; Youth Leaders ₱55,000 + ₱25,000; Economic ₱10,000 + ₱10,000. Postgraduate — ₱55,000 + ₱50,000 (₱20,000 stipend auto-released; remaining ₱30,000 only on Thesis/Dissertation Grant application). Vocational/continuing — ₱10,000 stipend. Creative Writing/Literary Grant — ₱10,000 fixed (+₱30,000 additional if pursuing publication assistance).',
@@ -139,11 +153,14 @@ export const GUIDE_EDITORIAL: Record<string, GuideEditorial> = {
       'Category requirements — vendors: hawkers permit from the Market Development and Administration Department (MDAD). Solo parents: solo parent ID or SSDD certification. PWDs: PWD ID from the Persons with Disability Affairs Office (PDAO). Returning OFWs/OFW family members: certification/endorsement from PESO or the QC Migrant Resource Center. Training completers: certification/endorsement from the training provider confirming at least 16 hours of livelihood/training completion.',
     ],
     steps: [
-      'Go to QC E-Services and log in; click “Pangkabuhayang QC”.',
-      'Fill up the four-part application form (General Information, Summary of Business Plan, Requirements, Attestation) and upload the necessary documents; ensure all details are complete and correct, then submit.',
+      'Prepare the documents for your category and the comprehensive business plan (use the template attached to the application form).',
+      { text: 'Gather the QCitizen ID and supporting government ID/documents for your category.', withPrevious: true },
+      'Go to QC E-Services, log in, and click “Pangkabuhayang QC”.',
+      'Fill up the four-part application form (General Information, Summary of Business Plan, Requirements, Attestation).',
+      { text: 'Upload the necessary documents; ensure all details are complete and correct, then click “Submit”.', withPrevious: true },
       'Wait for screening (two weeks to one month); application status is viewable on the QC E-Services website.',
       'If screened in, an email with the interview/validation schedule follows — bring the printed application form and required documents to the interview.',
-      'After interview/validation, QC-SBCDPO announces on its official Facebook page when final status will be posted on QC E-Services.',
+      'After interview/validation, QC-SBCDPO announces on its official Facebook page when the final application status will be posted on QC E-Services.',
       'Approved applicants receive email/text notification of the training and payout schedule.',
     ],
     tips: [

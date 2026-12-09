@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { GUIDE_EDITORIAL } from '../data/guideEditorial';
+import { GUIDE_EDITORIAL, type GuideStep } from '../data/guideEditorial';
 import { ServiceCard } from '../components/ServiceCard';
 import { IconArrowRight, IconExternal } from '../components/icons';
 import {
@@ -179,7 +179,18 @@ function GuideBody({ guide }: { guide: QcGuide }) {
   const parsed = useMemo(() => (override ? null : parseGuideSections(guide.html || '')), [guide.html, override]);
   const what = override?.what ?? parsed?.summary ?? guide.excerpt;
   const bring = override?.bring ?? parsed?.requirements ?? [];
-  const steps = override?.steps ?? parsed?.steps ?? [];
+  const steps: GuideStep[] = override?.steps ?? parsed?.steps ?? [];
+  // Group steps: items marked withPrevious share the previous step number
+  // (can be done together / in any order within that step).
+  const stepGroups: string[][] = [];
+  for (const s of steps) {
+    const item = typeof s === 'string' ? { text: s } : s;
+    if (item.withPrevious && stepGroups.length > 0) {
+      stepGroups[stepGroups.length - 1].push(item.text);
+    } else {
+      stepGroups.push([item.text]);
+    }
+  }
   const tips = override?.tips ?? parsed?.notes ?? [];
   const fees = override?.feesNote ?? (parsed && parsed.fees.length ? parsed.fees.join(' ') : null);
   const where = override?.whereNote ?? (parsed && parsed.where.length ? parsed.where.join('; ') : null);
@@ -204,12 +215,32 @@ function GuideBody({ guide }: { guide: QcGuide }) {
             </ul>
           </>
         )}
-        {steps.length > 0 && (
+        {stepGroups.length > 0 && (
           <>
             <h3>Process</h3>
-            <ol className="measure-list">
-              {steps.map((s) => (
-                <li key={s.slice(0, 60)}>{s}</li>
+            <p className="stat-note">
+              Steps are numbered in order. Items grouped under one number can be done
+              together / in any order within that step.
+            </p>
+            <ol className="guide-steps">
+              {stepGroups.map((group, gi) => (
+                <li key={gi} className="guide-step">
+                  <span className="step-num" aria-hidden="true">{gi + 1}</span>
+                  <div>
+                    {group.length > 1 && (
+                      <strong>Step {gi + 1} — can be done together:</strong>
+                    )}
+                    {group.length === 1 ? (
+                      <span>{group[0]}</span>
+                    ) : (
+                      <ul className="rules-list">
+                        {group.map((t) => (
+                          <li key={t.slice(0, 60)}>{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </li>
               ))}
             </ol>
           </>

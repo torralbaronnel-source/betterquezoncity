@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { IconArrowRight, IconExternal } from '../components/icons';
 import {
@@ -13,16 +14,36 @@ import { useAsync } from '../lib/useAsync';
  * synced into this portal so readers stay inside the site.
  * Route: /inside/<original-path>/
  */
+function mirrorBack(path: string): { to: string; label: string } {
+  const seg = path.split('/').filter(Boolean)[0] ?? '';
+  if (seg === 'departments') return { to: '/departments', label: 'Department Directory' };
+  if (seg === 'program') return { to: '/inside/programs/', label: 'All programs' };
+  if (seg.startsWith('public-notice')) return { to: '/public-notices', label: 'Public Notices' };
+  return { to: '/services', label: 'All service guides' };
+}
+
 export function MirrorPage() {
   const { pathname } = useLocation();
   const key = pathname.replace(/^\/inside/, '') || '/';
   const normalized = key.endsWith('/') ? key : `${key}/`;
-  // The departments index is this portal's own searchable directory now;
-  // send old mirror links there instead of the unstyled LGU tab dump.
-  if (normalized === '/departments/') return <Navigate to="/departments" replace />;
   const loader = mirrorLoaderFor(normalized);
   const state = useAsync(loader, [loader]);
   const page = state.data?.items.find((p) => p.path === normalized);
+
+  // Duplicate-content hygiene: a mirror republishes the LGU page, so the
+  // canonical URL points at the original (quezoncity.gov.ph) and search
+  // engines consolidate ranking there instead of competing with this copy.
+  // (Prerendered shells carry the same canonical in static HTML.)
+  useEffect(() => {
+    if (!page) return;
+    const link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (link) link.href = page.url;
+  }, [page]);
+
+  // The departments index is this portal's own searchable directory now;
+  // send old mirror links there instead of the unstyled LGU tab dump.
+  // (After hooks — never return before them.)
+  if (normalized === '/departments/') return <Navigate to="/departments" replace />;
 
   if (state.loading) {
     return (
@@ -74,8 +95,8 @@ export function MirrorPage() {
     <div className="page">
       <article className="container narrow">
         <p>
-          <Link to="/services" className="back-link">
-            ← All service guides
+          <Link to={mirrorBack(page.path).to} className="back-link">
+            ← {mirrorBack(page.path).label}
           </Link>
         </p>
         <p className="eyebrow eyebrow-dark">{pageSectionLabel(page.path)}</p>

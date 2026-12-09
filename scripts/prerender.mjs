@@ -123,6 +123,21 @@ function setCanonical(html, href) {
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+
+// Mirror shells (/inside/<original-path>) republish LGU pages: their
+// canonical must point at the original quezoncity.gov.ph URL (duplicate-
+// content consolidation), not at this portal's copy. Map from snapshots.
+const originalByPath = new Map();
+for (const f of ['qc-pages', 'qc-programs', 'qc-departments']) {
+  try {
+    const payload = JSON.parse(readFileSync(join(root, 'public', 'qc-data', `${f}.json`), 'utf8'));
+    for (const item of payload.items ?? []) {
+      if (item?.path && item?.url) originalByPath.set(item.path.replace(/\/$/, ''), item.url);
+    }
+  } catch {
+    /* snapshot missing — mirrors fall back to self-canonical */
+  }
+}
 const paths = [...sitemap.matchAll(/<loc>(https:\/\/betterquezoncity\.org[^<]*)<\/loc>/g)].map((m) =>
   m[1].replace(SITE, '') || '/',
 );
@@ -151,7 +166,10 @@ for (const rawPath of paths) {
   html = setMeta(html, 'property', 'og:url', url);
   html = setMeta(html, 'name', 'twitter:title', title);
   html = setMeta(html, 'name', 'twitter:description', description);
-  html = setCanonical(html, url);
+  const canonical = path.startsWith('/inside/')
+    ? (originalByPath.get(path.slice('/inside'.length)) ?? url)
+    : url;
+  html = setCanonical(html, canonical);
   const outDir = join(dist, path.slice(1));
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'index.html'), html);

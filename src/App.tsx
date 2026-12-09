@@ -11,6 +11,7 @@ import { CouncilorDetail } from './pages/CouncilorDetail';
 import { BarangayDetailPage, BarangaysPage } from './pages/Barangays';
 import { CitySecretaryPage, ViceMayorPage } from './pages/CouncilProfiles';
 import { ElectionsPage } from './pages/Elections';
+import { FeedbackPage } from './pages/Feedback';
 import { FormerOfficialsPage } from './pages/FormerOfficials';
 import { Government, OfficialDetailPage } from './pages/Government';
 import { HealthCentersPage } from './pages/HealthCenters';
@@ -91,6 +92,7 @@ export function App() {
           <Route path="news/:slug" element={<ArticleDetail kind="news" />} />
           <Route path="inside/*" element={<MirrorPage />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="feedback" element={<FeedbackPage />} />
           <Route path="faq" element={<InfoPage kind="faq" />} />
           <Route path="terms" element={<InfoPage kind="terms" />} />
           <Route path="privacy" element={<InfoPage kind="privacy" />} />

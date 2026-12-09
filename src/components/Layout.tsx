@@ -110,6 +110,7 @@ const NAV: NavEntry[] = [
       { label: 'Contact page', to: '/contact' },
       { label: 'Emergency hotlines', to: '/contact#hotlines' },
       { label: 'Department Directory', to: '/departments' },
+      { label: 'Send a correction or dataset', to: '/feedback' },
     ],
   },
 ];
@@ -334,6 +335,7 @@ export function Layout() {
               <li><Link to="/procurement">Procurement Contracts</Link></li>
               <li><Link to="/statistics">Statistics</Link></li>
               <li><Link to="/sitemap">Sitemap</Link></li>
+              <li><Link to="/feedback">Send a Correction</Link></li>
               <li><Link to="/faq">FAQ</Link></li>
               <li><Link to="/terms">Terms of Use</Link></li>
               <li><Link to="/privacy">Privacy Policy</Link></li>

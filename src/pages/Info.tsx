@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { BUDGET_PORTAL_URL, MAINTAINER_URL, OFFICIAL_LINKS } from '../data/qc';
+import { BUDGET_PORTAL_URL, OFFICIAL_LINKS } from '../data/qc';
 
 export type InfoKind = 'faq' | 'terms' | 'privacy' | 'accessibility' | 'sitemap';
 
@@ -79,8 +79,11 @@ function FaqContent() {
       <h2>How do I report a problem or suggest a correction?</h2>
       <p>
         For city services and concerns, contact the city directly (see the Contact page, or dial QC
-        Helpline 122). For problems with this portal itself, reach the maintainer via{' '}
-        <a href={MAINTAINER_URL} target="_blank" rel="noreferrer">GitHub</a>.
+        Helpline 122). For this portal itself — wrong or outdated information, broken pages,
+        datasets to add, verified records, or change requests — use the{' '}
+        <Link to="/feedback">Send a Correction or Dataset</Link> page. Submissions go to the
+        public GitHub tracker and are checked against the cited source before anything is
+        changed.
       </p>
     </>
   );
@@ -229,6 +232,7 @@ function SitemapContent() {
     { to: '/budget', label: 'Budget & Transparency' },
     { to: '/statistics', label: 'Statistics' },
     { to: '/contact', label: 'Contact' },
+    { to: '/feedback', label: 'Send a Correction or Dataset' },
     { to: '/faq', label: 'FAQ' },
     { to: '/terms', label: 'Terms of Use' },
     { to: '/privacy', label: 'Privacy Policy' },

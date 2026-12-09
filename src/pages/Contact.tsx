@@ -106,6 +106,18 @@ export function Contact() {
             QC E-Services <IconExternal size={18} />
           </a>
         </div>
+
+        <h2 className="page-h2">Portal Feedback</h2>
+        <p className="page-lede">
+          Found wrong or outdated information on this portal, a broken page, or a public dataset
+          or record that should be added? Send it through the community forms — each submission
+          is checked against its cited public source before anything changes.
+        </p>
+        <div className="btn-row">
+          <Link className="btn btn-primary" to="/feedback">
+            Send a correction or dataset <IconArrowRight size={18} />
+          </Link>
+        </div>
       </div>
     </div>
   );

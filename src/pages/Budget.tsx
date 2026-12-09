@@ -9,11 +9,15 @@ import {
   BRIDGE_LABELS,
   formatCompactPhp,
   formatPhp,
+  getQCDistricts,
   getQCScope,
   QC_OFFICES,
   searchHearings,
   type HearingMatch,
+  type ProjectRow,
 } from '../lib/api';
+import { downloadCsv } from '../lib/csv';
+import { BARANGAY_DISTRICT, DISTRICT_LABELS } from '../data/qc-districts';
 import { formatDate } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
@@ -119,6 +123,161 @@ function HearingsSection() {
           )}
         </>
       )}
+    </section>
+  );
+}
+
+function slugifyBarangay(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[.]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function barangayFromTitle(title: string): { name: string; district: number | null } {
+  const m = title.match(/Barangay\s+([^,]+?)(?:,|$)/i);
+  if (!m) return { name: 'Not stated in title', district: null };
+  const name = m[1].trim().replace(/\s+/g, ' ');
+  const slug = slugifyBarangay(name);
+  const noParen = slugifyBarangay(name.replace(/\([^)]*\)/g, ''));
+  const district = BARANGAY_DISTRICT[slug] ?? BARANGAY_DISTRICT[noParen] ?? null;
+  return { name, district };
+}
+
+/**
+ * House-bill-only (insertion-candidate) lines with accountability routing:
+ * implementing office, legislative district (from the barangay named in the
+ * project title, via the COMELEC district map), and that district's House
+ * Member (live from the Budget API districts endpoint). HB 10858 and the API
+ * do not name a sponsor/proponent per line — the representative shown is the
+ * elected district official for follow-up, not a documented amendment sponsor.
+ */
+function HouseOnlySection({ projects }: { projects: ProjectRow[] }) {
+  const districts = useAsync(getQCDistricts);
+  const repByLabel = new Map(
+    (districts.data ?? []).map((d) => [d.districtLabel, d.repName] as const),
+  );
+  const rows = projects
+    .filter((p) => p.bridge_group === 'house_only')
+    .map((p) => {
+      const b = barangayFromTitle(p.title);
+      return {
+        ...p,
+        barangay: b.name,
+        district: b.district,
+        districtLabel: b.district != null ? DISTRICT_LABELS[b.district] : null,
+        rep: b.district != null ? (repByLabel.get(DISTRICT_LABELS[b.district]) ?? '—') : '—',
+      };
+    })
+    .sort((a, b) => {
+      const da = a.district ?? 99;
+      const db = b.district ?? 99;
+      if (da !== db) return da - db;
+      return (b.house_php ?? 0) - (a.house_php ?? 0);
+    });
+  const byOffice = new Map<string, { n: number; php: number }>();
+  for (const r of rows) {
+    const office = r.office ?? 'Not listed under a district engineering office';
+    const cur = byOffice.get(office) ?? { n: 0, php: 0 };
+    cur.n += 1;
+    cur.php += r.house_php ?? 0;
+    byOffice.set(office, cur);
+  }
+  if (rows.length === 0) return null;
+  return (
+    <section aria-labelledby="house-only-heading">
+      <h2 id="house-only-heading" className="page-h2">
+        House-bill-only items — accountable office and district representative
+      </h2>
+      <p className="page-lede">
+        {rows.length} project lines appear in HB 10858 but not in the NEP. The bill and the
+        Budget API do not name a sponsor or proponent per line. What can be shown from public
+        records: the implementing office, the barangay named in the project title, its
+        legislative district (COMELEC districting), and that district&apos;s elected House Member
+        for follow-up — not a documented amendment sponsor.
+      </p>
+      <p className="stat-note">
+        By office:{' '}
+        {[...byOffice.entries()]
+          .map(([office, v]) => `${office} — ${v.n} items, ${formatCompactPhp(v.php)}`)
+          .join(' · ')}
+        . The two QC district engineering offices serve shared district groups (see cards
+        below); amounts are shown whole per project, never split.
+      </p>
+      <div className="table-wrap">
+        <table className="data-table">
+          <caption>House-bill-only FY2027 lines in Quezon City scope, sorted by legislative district</caption>
+          <thead>
+            <tr>
+              <th scope="col">Project (HB 10858 only)</th>
+              <th scope="col">Barangay → District</th>
+              <th scope="col">District representative</th>
+              <th scope="col">Office</th>
+              <th scope="col">Amount (HB)</th>
+              <th scope="col">Source page</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const pdf = r.pdf_url?.hgab3 ?? r.pdf_url?.hgab2 ?? r.url;
+              return (
+                <tr key={`${r.dataset}:${r.id}`}>
+                  <th scope="row">{r.title}</th>
+                  <td>
+                    {r.barangay}
+                    {r.districtLabel ? (
+                      <>
+                        {' → '}
+                        <strong>{r.districtLabel}</strong>
+                      </>
+                    ) : (
+                      <span className="stat-note"> district not stated in title</span>
+                    )}
+                  </td>
+                  <td>{r.rep}</td>
+                  <td>{r.office ?? '—'}</td>
+                  <td>{r.house_php != null ? formatPhp(r.house_php) : '—'}</td>
+                  <td>
+                    {pdf ? (
+                      <a href={pdf} target="_blank" rel="noreferrer">
+                        HB 10858 <IconExternal size={14} />
+                      </a>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={() =>
+            downloadCsv(
+              'qc-fy2027-house-bill-only-items.csv',
+              ['project', 'barangay', 'legislative_district', 'district_representative', 'office', 'amount_hb10858_php', 'source_page'],
+              rows.map((r) => [
+                r.title,
+                r.barangay,
+                r.districtLabel ?? '',
+                r.rep,
+                r.office ?? '',
+                r.house_php ?? '',
+                r.pdf_url?.hgab3 ?? r.pdf_url?.hgab2 ?? r.url ?? '',
+              ]),
+            )
+          }
+        >
+          Download house-bill-only items (CSV)
+        </button>
+      </p>
     </section>
   );
 }
@@ -235,6 +394,8 @@ export function Budget() {
               A dash means that document has no such line — never zero. Unconfirmed matches are flagged
               in the full portal.
             </p>
+
+            <HouseOnlySection projects={data.projects} />
 
             <h2 className="page-h2">DPWH Offices in Scope</h2>
             <div className="cards">

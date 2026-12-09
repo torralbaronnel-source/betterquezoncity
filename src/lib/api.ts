@@ -31,6 +31,9 @@ export interface ProjectRow {
   house_php: number | null;
   bridge_group: string;
   held?: boolean;
+  /** BetterGov record page + source-document page links (present on live rows). */
+  url?: string;
+  pdf_url?: { nep?: string | null; hgab2?: string | null; hgab3?: string | null } | null;
 }
 
 interface Meta {

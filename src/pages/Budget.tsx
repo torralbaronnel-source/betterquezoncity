@@ -27,16 +27,19 @@ function HearingsSection() {
   const [extra, setExtra] = useState<HearingMatch[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [done, setDone] = useState(false);
+  const [moreError, setMoreError] = useState<string | null>(null);
   const items = [...(first.data?.items ?? []), ...extra];
 
   const loadMore = async () => {
     setLoadingMore(true);
+    setMoreError(null);
     try {
       const r = await searchHearings('Quezon City', 10 + extra.length, 10);
       setExtra((prev) => [...prev, ...r.items]);
       if (r.items.length < 10) setDone(true);
-    } catch {
-      setDone(true);
+    } catch (e) {
+      // Transient failure: keep the button and offer a retry (never silently finish).
+      setMoreError(e instanceof Error ? e.message : 'Loading more matches failed.');
     } finally {
       setLoadingMore(false);
     }
@@ -106,6 +109,12 @@ function HearingsSection() {
               <button type="button" className="btn btn-outline" onClick={loadMore} disabled={loadingMore}>
                 {loadingMore ? 'Loading…' : 'Load more matches'}
               </button>
+              {moreError && (
+                <span className="stat-note" role="alert">
+                  {' '}
+                  Couldn&apos;t load more ({moreError}). Try again.
+                </span>
+              )}
             </p>
           )}
         </>

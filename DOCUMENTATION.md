@@ -185,6 +185,8 @@ traced to its author in one click.
 
 | 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Budget portal hearing topic minutes (`betterquezoncity-budget` PR #4) | Topic detail pages at /hearings/$videoId/$topicIndex: Sa madaling salita (question/agency answer/outcome from the API record), positions, figures as spoken, actions/commitments, speaker-labelled thread grouped by speaker with YouTube timestamp links, and optional raw machine transcript (verbatim Taglish; S-codes labeled as diarization codes vs named thread). No YouTube Data API key needed - BetterGov hearings API already carries video timestamps + transcripts | — | Hearings list showed only search snippets; raw transcript speaker codes (S0/S1) left Taglish attribution unclear with no plain-language minutes | `f020fd4` | Maintainer instruction: use BetterGov hearing video/transcript, improve Taglish speaker attribution, add meeting-minutes summary readable by non-lawyers |
 
+| 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Budget portal hearing video embed (`betterquezoncity-budget` PR #5) | Hearing topic pages now embed the YouTube hearing video (nocookie iframe, starts at the topic timestamp, lazy-loaded) above the minutes, so readers can fact-check transcript/summary spelling and figures against the actual audio/video; Open-on-YouTube link included. No YouTube Data API key needed | — | Text-only minutes with external timestamp links; no in-page playback to verify against | `2aef407` | Maintainer instruction: embed the YouTube video like BetterGov so transcript/summary errors can be checked |
+
 ## 5. Bug log (recurring / notable)
 
 | Date | Bug | Root cause | Fix / prevention |

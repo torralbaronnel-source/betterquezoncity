@@ -179,6 +179,8 @@ traced to its author in one click.
 
 | 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | QC portal listed on main BetterGov budget site (`bettergovph/ai-budget` PR #132, awaiting maintainer merge) | Opened upstream PR from torralbaronnel-source fork: community-portals registry (src/lib/community-portals.ts) + link on QC district pages (leg:quezon-city:*) to the QC budget portal, labeled community-run/not-a-BetterGov page; AGENTS.md note. Fork created under maintainer account; tsc + eslint pass locally | — | Main budget.bettergov.ph had no link/discovery path to the QC portal | `d02f60e` on fork branch (PR #132 open) | Maintainer instruction: integrate onto main BetterGov budget. Main site repo identified as bettergovph/ai-budget (Worker `budget`); merging is upstream maintainers' call. Short-style PR per maintainer identity rule |
 
+| 2026-12-09 | [@torralbaronnel-source](https://github.com/torralbaronnel-source) | Upstream PR #132 closed, fork deleted (`bettergovph/ai-budget`) | — | Closed the community-portal link PR and deleted the torralbaronnel-source/ai-budget fork at maintainer request: QC budget portal stays standalone (own repo, Lovable-hosted); no upstream fork/PR remains | Open upstream PR + fork left over from integration exploration | `d02f60e` (closed unmerged) | Maintainer correction: standalone lang tayo. The PR diff is preserved in this repo history only as the closed PR record; reopening would require a fresh fork+PR | this commit |
+
 ## 5. Bug log (recurring / notable)
 
 | Date | Bug | Root cause | Fix / prevention |

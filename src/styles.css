@@ -1198,6 +1198,10 @@ a.card:hover {
   margin-bottom: 0.5rem;
 }
 
+.numbered-list {
+  list-style-type: decimal;
+}
+
 .queries-details {
   background: var(--card);
   border: 1px solid var(--border);

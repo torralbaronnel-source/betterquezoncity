@@ -252,6 +252,218 @@ function DeadlineCalendar() {
   );
 }
 
+/* --------------------- B2. Tax season readiness --------------------- */
+
+type TaxpayerKind = 'employee' | 'freelancer' | 'sole-proprietor' | 'corporation' | 'employer';
+
+interface SeasonGuide {
+  label: string;
+  category: BirCategory;
+  intro: string;
+  closeSteps: string[];
+  documents: string[];
+}
+
+const SEASON_GUIDES: Record<TaxpayerKind, SeasonGuide> = {
+  employee: {
+    label: 'Employee',
+    category: 'Employees',
+    intro: 'Most purely-compensation employees do not file their own annual return — the employer annualizes withholding and issues Form 2316. Your job is to check it.',
+    closeSteps: [
+      'By 31 January, get your Form 2316 from your employer and check it against your payslips: gross compensation, non-taxable benefits, mandatory contributions (SSS/GSIS, PhilHealth, Pag-IBIG), and tax withheld should all match the year’s records.',
+      'Substituted filing only covers you if you qualify (pure compensation income, one employer, complete 2316 signed). If you resigned mid-year, changed employers, or have other income (freelance, business, rental), substituted filing does not apply.',
+      'If you must file yourself (Form 1700 for pure compensation, 1701 for mixed income), file and pay on or before 15 April via eBIRForms/eFPS as applicable — bring your signed 2316 duplicate.',
+      'Keep your 2316 copies and payslips with your tax records (books and records are generally kept five years under Sec. 235, as amended by the EOPT Act).',
+    ],
+    documents: [
+      'Form 2316 (employer copy + your copy, signed)',
+      'Monthly payslips / payroll summary for the year',
+      'Proof of other income, if any (certificates, receipts) for mixed-income filers',
+      'Previous year’s return copy, if filing your own AITR',
+    ],
+  },
+  freelancer: {
+    label: 'Freelancer / professional',
+    category: 'Self-employed & professionals',
+    intro: 'Your clients’ withholding certificates (Form 2307) and your quarterly payments decide your April annual return — reconcile them while December is fresh.',
+    closeSteps: [
+      'List every client engagement for the year and match it to Form 2307 certificates received (creditable withholding). Missing 2307? Request duplicates from clients before year-end, not in April.',
+      'Reconcile the 2307 total withheld against what you credited in your quarterly returns (1701Q) — mismatches are a common cause of BIR discrepancy letters.',
+      'File your expense receipts by category. Whether you itemize or take the 40% Optional Standard Deduction, the choice and documents should already be settled — decide with your quarterly figures, not at filing time.',
+      'Remember the 8% option (if elected) had to be elected in the first-quarter return for the year and cannot be elected retroactively in April. If gross receipts are approaching ₱3,000,000, review VAT registration duties.',
+      'File the annual return (1701/1701A) and pay on or before 15 April, crediting quarterly payments and 2307 withholding.',
+    ],
+    documents: [
+      'Form 2307 certificates from all clients (reconciled to receipts/ledger)',
+      'Sales/receipts book or spreadsheet of professional fees',
+      'Expense invoices/receipts (for itemized deductions) or OSD computation',
+      'Quarterly return copies + payment confirmations (1701Q, 2551Q/2550Q as applicable)',
+    ],
+  },
+  'sole-proprietor': {
+    label: 'Sole proprietor / single proprietorship',
+    category: 'Self-employed & professionals',
+    intro: 'Calendar-year sole proprietors close the books at 31 December — inventory, receivables, and the sales/purchases books drive both VAT/percentage tax and the annual return.',
+    closeSteps: [
+      'Cut-off at 31 December: record all sales, purchases, and expenses of the year in the correct period; move January documents to next year’s books.',
+      'Physical inventory count (for merchandising/trading): count sheets signed, variances investigated and reconciled to the inventory book before closing.',
+      'Reconcile bank accounts, receivables (aging), payables, and loans to the ledger. Separate personal draws/expenses from business accounts.',
+      'Year-end adjustments: depreciation, prepaid rent/utilities, accrued salaries, and unrecorded liabilities.',
+      'Reconcile the sales and purchases books to the quarterly VAT (2550Q) or percentage tax (2551Q) returns already filed, and monitor the ₱3,000,000 VAT threshold.',
+      'Prepare the books for audit/filing: journals and ledgers updated to 31 December; audited financial statements and attachments if required for your taxpayer class, submitted via eAFS within the period BIR announces after the April return.',
+      'Register next year’s books early via ORUS (loose-leaf binding / computerized-books acknowledgment deadlines fall in January — confirm the current ORUS schedule for your books).',
+    ],
+    documents: [
+      'Sales book, purchases book, disbursements journal, general ledger (as registered)',
+      'Inventory count sheets and inventory book',
+      'Bank statements + reconciliations, receivables/payables listings',
+      'Form 2307s received and issued; quarterly return copies with payment proofs',
+      'Audited financial statements + schedules (when required), eAFS acknowledgment after filing',
+    ],
+  },
+  corporation: {
+    label: 'Corporation / partnership',
+    category: 'Employers & businesses',
+    intro: 'The April crunch is really a January problem: audit fieldwork, withholding alphalists, and SEC/BIR attachments all queue behind the closing entries.',
+    closeSteps: [
+      'Engage your auditor before year-end and close the books by mid-January — audit fieldwork and the audited-FS attachments are the longest lead-time items.',
+      'Complete year-end adjustments: depreciation, impairment, accruals/prepayments, inventory count if applicable, and related-party balances.',
+      'Reconcile withholding: 2307s received/issued, expanded withholding on suppliers, and compensation withholding alphalists (1604-C/F due 31 January; 1604-E on 1 March).',
+      'Compute regular corporate income tax and check Minimum Corporate Income Tax applicability; credit quarterly payments (1702Q) and creditable withholding in the annual return (1702 series, due 15 April for calendar-year corporations).',
+      'Prepare and submit audited financial statements and attachments: BIR eAFS within the period BIR announces after the annual return (recent years: about 15 days), and SEC reportorial requirements on the SEC’s staggered schedule by company classification.',
+      'Keep books and accounting records for five years from the filing deadline (Sec. 235, as amended by the EOPT Act, RA 11976), available for BIR examination.',
+    ],
+    documents: [
+      'Audited financial statements + auditor’s report and schedules',
+      'General ledger, subsidiary ledgers, bank reconciliations, aging of receivables/payables',
+      'Withholding certificates (2307 issued/received) and alphalists (1604-C/E/F)',
+      'Quarterly returns + payment confirmations (1702Q, 2550Q, 1601 series)',
+      'SEC filings (GIS, FS submissions) and eAFS acknowledgment',
+    ],
+  },
+  employer: {
+    label: 'Employer (withholding agent)',
+    category: 'Employers & businesses',
+    intro: 'Employers carry the January deadlines: annualize withholding, issue 2316s, and file the alphalists that match what employees will claim.',
+    closeSteps: [
+      'Annualize compensation withholding for the just-ended year and reconcile payroll registers to the monthly remittances (1601-C) already filed.',
+      'Issue each employee’s Form 2316 on or before 31 January; collect signed duplicates for substituted filing (submission due end of February per the BIR calendar — verify in Tax Reminder).',
+      'File the annual information returns with alphalists: 1604-C/F on 31 January and 1604-E on 1 March, so employee/payeed claims match your filings.',
+      'Issue Form 2307 to payees for creditable withholding on the preceding year by 20 January, and reconcile to your expanded-withholding remittances (0619-E/1601-EQ).',
+      'Catch up any skipped monthly/quarterly remittance before filing the annuals — penalties accrue per return, and alphalist mismatches surface as employee deficiency assessments.',
+    ],
+    documents: [
+      'Payroll registers and annualized withholding computations',
+      'Signed Form 2316 copies (employee + employer duplicate)',
+      'Alphalists for 1604-C/F and 1604-E; 2307 copies issued',
+      'Monthly/quarterly remittance proofs (1601-C, 0619-E/F, 1601-EQ/FQ)',
+    ],
+  },
+};
+
+function SeasonReadiness() {
+  const [kind, setKind] = useState<TaxpayerKind>('sole-proprietor');
+  const guide = SEASON_GUIDES[kind];
+  const nextDeadlines = useMemo(
+    () => upcomingDeadlines(new Date(), 14).filter((d) => d.category === guide.category).slice(0, 5),
+    [guide.category],
+  );
+
+  const downloadChecklist = () => {
+    const lines = [
+      `QUEZON CITY TAX SEASON CHECKLIST — ${guide.label.toUpperCase()} (closing the books, calendar year)`,
+      'Source: Better Quezon City BIR guide (bir deadlines per NIRC/BIR Tax Calendar; verify in BIR Tax Reminder before filing).',
+      '',
+      guide.intro,
+      '',
+      'CLOSING STEPS',
+      ...guide.closeSteps.map((s, i) => `${i + 1}. ${s}`),
+      '',
+      'DOCUMENTS TO GATHER',
+      ...guide.documents.map((d) => `- ${d}`),
+      '',
+      'NEXT DEADLINES FOR THIS TAXPAYER TYPE',
+      ...nextDeadlines.map((d) => `- ${formatDeadlineDate(d.date)} — ${d.form}: ${d.title}`),
+      '',
+      'Keep books/records five years (Sec. 235 NIRC, as amended by the EOPT Act). File and pay only through official BIR channels (eFPS/eBIRForms/ePay).',
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `qc-tax-season-checklist-${kind}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  return (
+    <section aria-labelledby="season-heading">
+      <h2 id="season-heading" className="page-h2">Tax season readiness — closing the books</h2>
+      <p className="page-lede">
+        December to April is one season: close the books cleanly in December–January, and the April annual return
+        becomes assembly, not archaeology. Pick your taxpayer type for a closing checklist, the documents to gather,
+        and your next deadlines from the calendar above.
+      </p>
+
+      <div className="chip-row" role="group" aria-label="Choose taxpayer type">
+        {(Object.keys(SEASON_GUIDES) as TaxpayerKind[]).map((k) => (
+          <button
+            key={k}
+            type="button"
+            className="chip-btn"
+            aria-pressed={kind === k}
+            onClick={() => setKind(k)}
+          >
+            {SEASON_GUIDES[k].label}
+          </button>
+        ))}
+      </div>
+
+      <div className="chart-card">
+        <h3>{guide.label}: closing checklist</h3>
+        <p>{guide.intro}</p>
+        <ol className="rules-list numbered-list">
+          {guide.closeSteps.map((s) => (
+            <li key={s.slice(0, 48)}>{s}</li>
+          ))}
+        </ol>
+        <h3 style={{ marginTop: '1.25rem' }}>Documents to gather</h3>
+        <ul className="rules-list">
+          {guide.documents.map((d) => (
+            <li key={d.slice(0, 48)}>{d}</li>
+          ))}
+        </ul>
+        <h3 style={{ marginTop: '1.25rem' }}>Your next deadlines</h3>
+        {nextDeadlines.length ? (
+          <ul className="rules-list">
+            {nextDeadlines.map((d, i) => (
+              <li key={`${d.standardIso}-${d.form}-${i}`}>
+                <strong>{formatDeadlineDate(d.date)}</strong> — {d.form}: {d.title}
+                {d.moved ? <span className="stat-note"> (standard date {d.standardIso} fell on a weekend)</span> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="stat-note">No deadline of this type in the next 14 months — see the full calendar above.</p>
+        )}
+        <button type="button" className="btn btn-outline" onClick={downloadChecklist}>
+          Download this checklist (.txt) — for your bookkeeper
+        </button>
+        <p className="stat-note">
+          Deadlines follow the standard NIRC dates in the BIR Interactive Tax Calendar (weekends moved to the next
+          working day; holidays/extensions can move them — BIR Tax Reminder is authoritative). Annual returns use eFPS
+          for enrolled taxpayers and the offline eBIRForms package otherwise, per RMC No. 20-2026 guidelines; audited-FS
+          attachments go through eAFS within the period BIR announces after the April filing (recent years: about 15
+          days), and SEC submissions follow the SEC’s staggered schedule. This guide is general information, not tax
+          advice — confirm your class (audit thresholds, fiscal year, eFPS mandate) with your RDO or a CPA.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /* ----------------------------- C. Calculators ----------------------------- */
 
 function AmountField({
@@ -892,6 +1104,7 @@ export function BirPage() {
         <nav className="chip-row" aria-label="Sections on this page">
           <a className="chip-btn" href="#rdo-finder-heading">RDO finder</a>
           <a className="chip-btn" href="#deadlines-heading">Deadlines</a>
+          <a className="chip-btn" href="#season-heading">Tax season prep</a>
           <a className="chip-btn" href="#calculators-heading">Calculators</a>
           <a className="chip-btn" href="#forms-heading">Forms & eServices</a>
           <a className="chip-btn" href="#collections-heading">QC collections</a>
@@ -900,6 +1113,7 @@ export function BirPage() {
 
         <RdoFinder />
         <DeadlineCalendar />
+        <SeasonReadiness />
         <Calculators />
         <FormsAndEServices />
         <BirCollections />

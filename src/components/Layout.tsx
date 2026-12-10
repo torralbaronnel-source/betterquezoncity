@@ -142,10 +142,10 @@ function UtilityBar() {
       <span className="utility-item utility-clock">
         <ManilaClock />
       </span>
-      <span className="utility-item utility-hide-sm">
+      <span className="utility-item utility-weather utility-hide-sm">
         {weather.data ? `${Math.round(weather.data.tempC)}°C ${weather.data.label}` : '--°C'}
       </span>
-      <span className="utility-item utility-hide-sm">
+      <span className="utility-item utility-rate utility-hide-sm">
         {rate.data ? `1 USD = ₱${rate.data.rate.toFixed(2)}` : '1 USD = ₱--'}
       </span>
     </div>
@@ -228,6 +228,8 @@ export function Layout() {
               className="brand-logo"
               src="/qc-media/site/betterquezoncity-logo.svg"
               alt=""
+              width={68}
+              height={68}
             />
             <span>
               <span className="brand-name">Better Quezon City</span>

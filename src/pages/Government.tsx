@@ -259,7 +259,7 @@ export function Government() {
         <h2 className="page-h2">City Leadership</h2>
         <div className="cards two-cards">
           <article className="card leader-card">
-            <img className="avatar-img" src="/qc-media/site/mayor-joy-belmonte.png" alt="Mayor Joy Belmonte" />
+            <img className="avatar-img" src="/qc-media/site/mayor-joy-belmonte.webp" alt="Mayor Joy Belmonte" width={56} height={56} loading="lazy" decoding="async" />
             <div>
               <p className="card-office">City Mayor</p>
               <h3>Hon. Ma. Josefina &ldquo;Joy&rdquo; G. Belmonte</h3>

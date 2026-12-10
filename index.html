@@ -53,7 +53,49 @@
     <title>Better Quezon City — Services, Government, Budget &amp; Transparency</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static shell: paints header/nav + hero-shaped placeholders before
+           the JS bundle executes; React replaces it on mount. Heights mirror
+           the real layout (hotline bar + header + hero) to avoid shift. -->
+      <div class="site" aria-hidden="true">
+        <div class="hotline-bar">
+          <div class="container hotline-inner">
+            <span class="hotline-title">Emergency</span>
+            <span class="stat-note">QC Helpline 122</span>
+          </div>
+        </div>
+        <header class="site-header">
+          <div class="container header-inner">
+            <span class="brand">
+              <img class="brand-logo" src="/qc-media/site/betterquezoncity-logo.svg" alt="" width="68" height="68" />
+              <span>
+                <span class="brand-name">Better Quezon City</span>
+                <span class="brand-sub">Quezon City, Metro Manila</span>
+              </span>
+            </span>
+          </div>
+        </header>
+        <main id="main">
+          <div class="page">
+            <div class="container" style="padding-top: 2rem">
+              <div class="skeleton" style="min-height: 4rem; max-width: 36rem"></div>
+              <div class="skeleton" style="min-height: 14rem"></div>
+              <span class="visually-hidden">Loading Better Quezon City…</span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <noscript>
+      <div style="max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif">
+        <h1>Better Quezon City</h1>
+        <p>
+          This portal needs JavaScript to display Quezon City services, barangay and department
+          directories, budget data, and hotlines. Enable JavaScript, or visit the official
+          <a href="https://quezoncity.gov.ph"> Quezon City Government website</a>.
+        </p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

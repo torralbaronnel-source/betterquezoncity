@@ -34,8 +34,9 @@ export function HealthCentersPage() {
         <p className="eyebrow eyebrow-dark">Services · Health</p>
         <h1>Health Centers Directory</h1>
         <p className="page-lede">
-          {items.length > 0 ? `${items.length} city` : 'City'} health centers synced from
-          quezoncity.gov.ph (snapshot synced {data.data ? formatDate(data.data.fetchedAt) : '…'}) —
+          <span className="lede-slot" style={{ minWidth: '4ch' }}>{items.length > 0 ? `${items.length} ` : ''}</span>
+          city health centers synced from quezoncity.gov.ph (snapshot synced{' '}
+          <span className="lede-slot" style={{ minWidth: '11ch' }}>{data.data ? formatDate(data.data.fetchedAt) : '…'}</span>) —
           an LGU-published directory; cross-check facility licensing in the DOH{' '}
           <a href="https://nhfr.doh.gov.ph/" target="_blank" rel="noreferrer">
             National Health Facility Registry <IconExternal size={14} />

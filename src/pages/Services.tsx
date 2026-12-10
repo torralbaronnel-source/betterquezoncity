@@ -62,9 +62,10 @@ export function Services() {
         <p className="eyebrow eyebrow-dark">Services</p>
         <h1>City Services &amp; Guides</h1>
         <p className="page-lede">
-          {guidesData.data ? `${guides.length} official` : 'Official'} Quezon City guides live right
-          here — requirements, steps, and offices synced from quezoncity.gov.ph (snapshot synced{' '}
-          {syncedDate}). These are LGU-published instructions mirrored for readability (not
+          <span className="lede-slot" style={{ minWidth: '4ch' }}>{guidesData.data ? `${guides.length} ` : ''}</span>
+          official Quezon City guides live right here — requirements, steps, and offices synced from
+          quezoncity.gov.ph (snapshot synced{' '}
+          <span className="lede-slot" style={{ minWidth: '11ch' }}>{syncedDate}</span>). These are LGU-published instructions mirrored for readability (not
           independently verified — confirm on the source page before transacting). Read the full
           guide without leaving the portal; the official source is linked on every guide.
         </p>
@@ -87,8 +88,18 @@ export function Services() {
         </form>
 
         {guidesData.loading && (
-          <div className="skeleton" aria-busy="true" aria-label="Loading service guides">
-            <span className="visually-hidden">Loading service guides…</span>
+          <div aria-busy="true" aria-label="Loading service guides">
+            {/* Reserved space for the filter chips + count so their arrival
+                does not shift the cards below (CLS). */}
+            <div className="chip-row" style={{ minHeight: '5.5rem' }} aria-hidden="true">
+              <span className="chip-btn">All</span>
+              <span className="chip-btn">Category</span>
+              <span className="chip-btn">Category</span>
+            </div>
+            <p className="result-count">&nbsp;</p>
+            <div className="skeleton" style={{ minHeight: '24rem' }}>
+              <span className="visually-hidden">Loading service guides…</span>
+            </div>
           </div>
         )}
 

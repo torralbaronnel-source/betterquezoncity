@@ -39,9 +39,9 @@ export function BarangaysPage() {
         <p className="eyebrow eyebrow-dark">Government</p>
         <h1>Barangay Directory</h1>
         <p className="page-lede">
-          {items.length > 0 ? `${items.length} official` : 'Official'} Quezon City barangay profiles
-          synced from quezoncity.gov.ph (snapshot synced{' '}
-          {data.data ? formatDate(data.data.fetchedAt) : '…'}): Punong Barangay, councilors, SK
+          <span className="lede-slot" style={{ minWidth: '4ch' }}>{items.length > 0 ? `${items.length} ` : ''}</span>
+          official Quezon City barangay profiles synced from quezoncity.gov.ph (snapshot synced{' '}
+          <span className="lede-slot" style={{ minWidth: '11ch' }}>{data.data ? formatDate(data.data.fetchedAt) : '…'}</span>): Punong Barangay, councilors, SK
           chairperson, contacts, and population — searchable inside this portal.
         </p>
         <p className="stat-note">
@@ -52,23 +52,25 @@ export function BarangaysPage() {
           barangay-level record and where complete canvass records may be requested.
         </p>
 
-        {psa.data && (
-          <p>
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() =>
-                downloadCsv(
-                  'qc-barangay-psa-2024-population.csv',
-                  ['barangay', 'total_population_2024', 'household_population_2024', 'households_2024', 'psgc'],
-                  psa.data!.items.map((r) => [r.name, r.totalPopulation, r.householdPopulation, r.households, r.psgc]),
-                )
-              }
-            >
-              Download barangay PSA 2024 population (CSV) — free for public reuse with attribution to PSA
-            </button>
-          </p>
-        )}
+        {/* Always rendered (disabled until PSA data arrives) so the search
+            form below never jumps when the census fetch completes (CLS). */}
+        <p>
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={!psa.data}
+            onClick={() => {
+              if (!psa.data) return;
+              downloadCsv(
+                'qc-barangay-psa-2024-population.csv',
+                ['barangay', 'total_population_2024', 'household_population_2024', 'households_2024', 'psgc'],
+                psa.data.items.map((r) => [r.name, r.totalPopulation, r.householdPopulation, r.households, r.psgc]),
+              );
+            }}
+          >
+            Download barangay PSA 2024 population (CSV) — free for public reuse with attribution to PSA
+          </button>
+        </p>
 
         <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
           <label className="visually-hidden" htmlFor="barangay-search">

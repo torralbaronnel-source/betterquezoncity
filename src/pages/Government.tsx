@@ -285,7 +285,7 @@ export function Government() {
           </article>
           <article className="card leader-card">
             {vmPhoto ? (
-              <img className="avatar-img" src={vmPhoto} alt={vmName} />
+              <img className="avatar-img" src={vmPhoto} alt={vmName} width={56} height={56} loading="lazy" decoding="async" />
             ) : (
               <span className="avatar" aria-hidden="true">GS</span>
             )}

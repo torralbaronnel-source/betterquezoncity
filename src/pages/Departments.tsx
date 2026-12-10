@@ -160,8 +160,9 @@ export function DepartmentsPage() {
         <p className="eyebrow eyebrow-dark">Government</p>
         <h1>Department Directory</h1>
         <p className="page-lede">
-          {entries.length > 0 ? `${entries.length} ` : ''}city departments and offices synced from
-          quezoncity.gov.ph (snapshot synced {state.data ? formatDate(state.data.fetchedAt) : '…'}).
+          <span className="lede-slot" style={{ minWidth: '4ch' }}>{entries.length > 0 ? `${entries.length} ` : ''}</span>
+          city departments and offices synced from quezoncity.gov.ph (snapshot synced{' '}
+          <span className="lede-slot" style={{ minWidth: '11ch' }}>{state.data ? formatDate(state.data.fetchedAt) : '…'}</span>).
           Open an office page for its mandate, office hours, and contacts as published by the LGU.
         </p>
         <p className="stat-note">
@@ -213,9 +214,17 @@ export function DepartmentsPage() {
         )}
 
         {state.loading && (
-          <div className="skeleton" aria-busy="true" aria-label="Loading department directory">
-            <span className="visually-hidden">Loading department directory…</span>
-          </div>
+          <>
+            {/* Reserved chip-row height so filters arriving with the data
+                do not shift the directory below (CLS). */}
+            <div className="chip-row" style={{ minHeight: '5.5rem' }} aria-hidden="true">
+              <span className="chip-btn">All offices</span>
+              <span className="chip-btn">Category</span>
+            </div>
+            <div className="skeleton" style={{ minHeight: '24rem' }} aria-busy="true" aria-label="Loading department directory">
+              <span className="visually-hidden">Loading department directory…</span>
+            </div>
+          </>
         )}
         {state.error && (
           <div className="alert-error" role="alert">

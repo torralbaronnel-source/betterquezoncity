@@ -24,6 +24,15 @@
   font-style: italic;
   font-display: swap;
 }
+/* Fallback metrics matched to Atkinson (upem 1000: ascender 950, descender
+   -290, lineGap 0) so text does not reflow when the webfont swaps in. */
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Segoe UI');
+  ascent-override: 95%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
 
 :root {
   --primary: #0f172a;
@@ -53,7 +62,7 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Atkinson Hyperlegible', 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Atkinson Hyperlegible', 'Atkinson Fallback', 'Inter', system-ui, -apple-system, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   color: var(--text);
@@ -617,6 +626,15 @@ a:hover {
   font-size: clamp(1.8rem, 4vw, 2.5rem);
   line-height: 1.15;
   margin: 0.5rem 0 0.75rem;
+}
+
+/* Fixed-width inline slot for data-dependent counts/dates inside ledes:
+   reserves the same width before and after the fetch, so line wraps (and
+   everything below) never move when the values arrive (CLS). */
+.lede-slot {
+  display: inline-block;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
 .page-lede {
@@ -1482,6 +1500,10 @@ a.card:hover {
 .article-hero img {
   width: 100%;
   height: auto;
+  /* Reserved 16/9 box: featured images vary in intrinsic ratio, so without
+     this the text below jumps when the hero photo loads (CLS). */
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   display: block;
   border-radius: 16px;
 }

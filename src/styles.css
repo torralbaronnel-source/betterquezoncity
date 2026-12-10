@@ -1,6 +1,30 @@
 /* Better Quezon City — design tokens from ui-ux-pro-max "Accessible & Ethical"
    (high-contrast navy + blue, Atkinson Hyperlegible). See design-system/. */
 
+/* Self-hosted Atkinson Hyperlegible (latin subsets, ~16KB each): removes the
+   render-blocking Google Fonts stylesheet chain from first paint. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/fonts/atkinson-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/fonts/atkinson-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/fonts/atkinson-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --primary: #0f172a;
   --secondary: #334155;
@@ -251,7 +275,14 @@ a:hover {
   font-size: 0.875rem;
   color: var(--secondary);
   white-space: nowrap;
+  /* Fixed-width slots + tabular numbers: the 1s clock and async weather/rate
+     values must never resize the header (CLS). */
+  font-variant-numeric: tabular-nums;
 }
+
+.utility-clock { min-width: 12ch; }
+.utility-weather { min-width: 9ch; }
+.utility-rate { min-width: 12.5ch; }
 
 .utility-item {
   display: inline-flex;

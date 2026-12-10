@@ -11,7 +11,7 @@ export interface AsyncState<T> {
  * Runs an async fetcher with loading/error state. Errors are surfaced to the
  * caller (never swallowed), and a late response after unmount is ignored.
  */
-export function useAsync<T>(fn: () => Promise<T>, deps: readonly unknown[] = []): AsyncState<T> {
+export function useAsync<T>(fn: () => Promise<T>, deps: readonly unknown[] = [], enabled = true): AsyncState<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -22,6 +22,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: readonly unknown[] = [])
   const retry = useCallback(() => setNonce((n) => n + 1), []);
 
   useEffect(() => {
+    if (!enabled) return; // deferred (e.g. below-fold section): stay in loading state
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -46,7 +47,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: readonly unknown[] = [])
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, nonce]);
+  }, [...deps, nonce, enabled]);
 
   return { data, loading, error, retry };
 }

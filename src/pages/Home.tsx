@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ServiceCard } from '../components/ServiceCard';
 import {
@@ -54,8 +54,8 @@ const FEATURED_SLUGS = [
   'how-to-avail-of-the-pangkabuhayang-qc-program',
 ];
 
-function BudgetSnapshot() {
-  const scope = useAsync(getQCScope);
+function BudgetSnapshot({ enabled }: { enabled: boolean }) {
+  const scope = useAsync(getQCScope, [], enabled);
   return (
     <section className="section section-alt" aria-labelledby="budget-snapshot-heading">
       <div className="container">
@@ -199,10 +199,30 @@ function WeatherAndMap() {
 export function Home() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  // Below-fold sections (guides/news + budget snapshot) fetch only when their
+  // section approaches the viewport, keeping the initial load light. The
+  // skeleton placeholders reserve height meanwhile, so no layout shift.
+  const belowFoldRef = useRef<HTMLElement | null>(null);
+  const [belowFoldNear, setBelowFoldNear] = useState(false);
+  useEffect(() => {
+    const el = belowFoldRef.current;
+    if (!el || belowFoldNear) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setBelowFoldNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '800px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [belowFoldNear]);
   const homeData = useAsync(async () => {
     const [g, n] = await Promise.all([loadGuidesPayload(), loadNewsPayload()]);
     return { guides: g.items, news: n.items };
-  });
+  }, [], belowFoldNear);
   const allGuides = homeData.data?.guides ?? [];
   const foundFeatured = FEATURED_SLUGS.map((slug) =>
     allGuides.find((g) => g.slug === slug),
@@ -284,7 +304,7 @@ export function Home() {
         </div>
       </div>
 
-      <section className="section" aria-labelledby="popular-heading">
+      <section className="section" aria-labelledby="popular-heading" ref={belowFoldRef}>
         <div className="container">
           <div className="section-head">
             <div>
@@ -318,7 +338,7 @@ export function Home() {
         </div>
       </section>
 
-      <BudgetSnapshot />
+      <BudgetSnapshot enabled={belowFoldNear} />
 
       <section className="section" aria-labelledby="history-heading">
         <div className="container">
@@ -356,7 +376,7 @@ export function Home() {
           </div>
           <div className="cards two-cards">
             <article className="card leader-card">
-              <img className="avatar-img" src="/qc-media/site/mayor-joy-belmonte.png" alt="Mayor Joy Belmonte" />
+              <img className="avatar-img" src="/qc-media/site/mayor-joy-belmonte.webp" alt="Mayor Joy Belmonte" width={56} height={56} loading="lazy" decoding="async" />
               <div>
                 <p className="card-office">City Mayor</p>
                 <h3>Hon. Ma. Josefina &ldquo;Joy&rdquo; G. Belmonte</h3>
@@ -378,7 +398,7 @@ export function Home() {
               </div>
             </article>
             <article className="card leader-card">
-              <img className="avatar-img" src="/qc-media/site/vice-mayor-sotto.png" alt="Vice Mayor Gian Carlo Sotto" />
+              <img className="avatar-img" src="/qc-media/site/vice-mayor-sotto.webp" alt="Vice Mayor Gian Carlo Sotto" width={56} height={56} loading="lazy" decoding="async" />
               <div>
                 <p className="card-office">Vice Mayor</p>
                 <h3>Hon. Gian Carlo G. Sotto</h3>

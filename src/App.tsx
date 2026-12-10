@@ -1,29 +1,36 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { applySeo } from './lib/seo';
 import { Layout } from './components/Layout';
-import { ArticleDetail } from './pages/ArticleDetail';
-import { BirPage } from './pages/Bir';
-import { Budget } from './pages/Budget';
-import { Contact } from './pages/Contact';
-import { DepartmentsPage } from './pages/Departments';
-import { CouncilorDetail } from './pages/CouncilorDetail';
-import { BarangayDetailPage, BarangaysPage } from './pages/Barangays';
-import { CitySecretaryPage, ViceMayorPage } from './pages/CouncilProfiles';
-import { ElectionsPage } from './pages/Elections';
-import { FeedbackPage } from './pages/Feedback';
-import { FormerOfficialsPage } from './pages/FormerOfficials';
-import { Government, OfficialDetailPage } from './pages/Government';
-import { HealthCentersPage } from './pages/HealthCenters';
 import { Home } from './pages/Home';
-import { InfoPage } from './pages/Info';
-import { MirrorPage } from './pages/MirrorPage';
-import { NewsPage } from './pages/News';
-import { PublicNoticesPage } from './pages/PublicNotices';
-import { Procurement } from './pages/Procurement';
-import { Services } from './pages/Services';
-import { Statistics } from './pages/Statistics';
+
+// Route-level code splitting: only Home + Layout load on the homepage (the LCP
+// route); every other page (Bir/zonal data, Elections, Barangays, ...) loads
+// on demand so the initial bundle stays small.
+const ArticleDetail = lazy(() => import('./pages/ArticleDetail').then((m) => ({ default: m.ArticleDetail })));
+const BirPage = lazy(() => import('./pages/Bir').then((m) => ({ default: m.BirPage })));
+const Budget = lazy(() => import('./pages/Budget').then((m) => ({ default: m.Budget })));
+const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
+const DepartmentsPage = lazy(() => import('./pages/Departments').then((m) => ({ default: m.DepartmentsPage })));
+const CouncilorDetail = lazy(() => import('./pages/CouncilorDetail').then((m) => ({ default: m.CouncilorDetail })));
+const BarangaysPage = lazy(() => import('./pages/Barangays').then((m) => ({ default: m.BarangaysPage })));
+const BarangayDetailPage = lazy(() => import('./pages/Barangays').then((m) => ({ default: m.BarangayDetailPage })));
+const ViceMayorPage = lazy(() => import('./pages/CouncilProfiles').then((m) => ({ default: m.ViceMayorPage })));
+const CitySecretaryPage = lazy(() => import('./pages/CouncilProfiles').then((m) => ({ default: m.CitySecretaryPage })));
+const ElectionsPage = lazy(() => import('./pages/Elections').then((m) => ({ default: m.ElectionsPage })));
+const FeedbackPage = lazy(() => import('./pages/Feedback').then((m) => ({ default: m.FeedbackPage })));
+const FormerOfficialsPage = lazy(() => import('./pages/FormerOfficials').then((m) => ({ default: m.FormerOfficialsPage })));
+const Government = lazy(() => import('./pages/Government').then((m) => ({ default: m.Government })));
+const OfficialDetailPage = lazy(() => import('./pages/Government').then((m) => ({ default: m.OfficialDetailPage })));
+const HealthCentersPage = lazy(() => import('./pages/HealthCenters').then((m) => ({ default: m.HealthCentersPage })));
+const InfoPage = lazy(() => import('./pages/Info').then((m) => ({ default: m.InfoPage })));
+const MirrorPage = lazy(() => import('./pages/MirrorPage').then((m) => ({ default: m.MirrorPage })));
+const NewsPage = lazy(() => import('./pages/News').then((m) => ({ default: m.NewsPage })));
+const PublicNoticesPage = lazy(() => import('./pages/PublicNotices').then((m) => ({ default: m.PublicNoticesPage })));
+const Procurement = lazy(() => import('./pages/Procurement').then((m) => ({ default: m.Procurement })));
+const Services = lazy(() => import('./pages/Services').then((m) => ({ default: m.Services })));
+const Statistics = lazy(() => import('./pages/Statistics').then((m) => ({ default: m.Statistics })));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -110,6 +117,17 @@ export function App() {
     // so one page's render error never strands every later page.
     <ErrorBoundary key={pathname}>
       <ScrollToTop />
+      <Suspense
+        fallback={
+          <div className="page">
+            <div className="container">
+              <div className="skeleton" style={{ minHeight: '24rem' }} aria-busy="true">
+                <span className="visually-hidden">Loading page…</span>
+              </div>
+            </div>
+          </div>
+        }
+      >
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
@@ -146,6 +164,7 @@ export function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      </Suspense>
     </ErrorBoundary>
   );
 }

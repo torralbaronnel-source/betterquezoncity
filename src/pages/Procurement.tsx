@@ -163,7 +163,7 @@ function ContractDialog({
       )}
       {!related.loading && related.data && siblings.length === 0 && (
         <p className="stat-note">
-          This is the only award row published under this notice title in the dataset.
+          Ito lang ang award row na inilathala sa ilalim ng notice title na ito sa dataset.
         </p>
       )}
       {siblings.length > 0 && (
@@ -277,18 +277,18 @@ export function Procurement() {
     <div className="page">
       <div className="container">
         <p className="eyebrow eyebrow-dark">Budget &amp; Transparency</p>
-        <h1 className="page-title">Quezon City Procurement Contracts</h1>
+        <h1 className="page-title">Mga Kontrata sa Procurement ng Quezon City</h1>
         <p className="page-lede">
-          PhilGEPS award records published by the Quezon City Government (organization:{' '}
-          <strong>CITY OF QUEZON</strong>). Search contracts, awardees, and categories — click{' '}
-          <strong>Details</strong> on a row to see the full award record and every other lot awarded
-          under the same notice. Contract amounts are as published in PhilGEPS — they are award
-          values, not disbursements.
+          PhilGEPS award records na inilathala ng Quezon City Government (organization:{' '}
+          <strong>CITY OF QUEZON</strong>). Mag-search ng contracts, awardees, at categories —
+          pindutin ang <strong>Details</strong> sa isang row para makita ang buong award record at
+          bawat lot na na-award sa ilalim ng parehong notice. Ang contract amounts ay ayon sa
+          inilathala sa PhilGEPS — award values ito, hindi disbursements (ang aktwal na nabayad).
         </p>
 
         <div className="cards" aria-label="Procurement totals">
           <article className="card">
-            <p className="card-office">Contracts in dataset</p>
+            <p className="card-office">Contracts sa dataset</p>
             <h3>{aggregate.data ? aggregate.data.count.toLocaleString('en-PH') : '—'}</h3>
             <p className="card-desc">
               {aggregate.data
@@ -297,16 +297,16 @@ export function Procurement() {
             </p>
           </article>
           <article className="card">
-            <p className="card-office">Total contract value</p>
+            <p className="card-office">Kabuuang halaga ng contracts</p>
             <h3>{aggregate.data ? formatCompactPhp(aggregate.data.total) : '—'}</h3>
-            <p className="card-desc">Sum of published contract amounts, all years in the dataset.</p>
+            <p className="card-desc">Kabuuan ng inilathalang contract amounts, lahat ng taon sa dataset.</p>
           </article>
           <article className="card">
             <p className="card-office">Scope</p>
             <h3>City Government</h3>
             <p className="card-desc">
-              Procuring entity “CITY OF QUEZON”. Barangay, school, and hospital awards are separate
-              PhilGEPS organizations.
+              Ang procuring entity ay “CITY OF QUEZON”. Ang barangay, school, at hospital awards ay
+              hiwalay na PhilGEPS organizations.
             </p>
           </article>
         </div>
@@ -415,7 +415,7 @@ export function Procurement() {
             </p>
 
             {hits.length === 0 ? (
-              <p className="page-lede">No contracts match this search. Try a different keyword or category.</p>
+              <p className="page-lede">Walang contracts na tumugma sa search. Subukan ang ibang keyword o category.</p>
             ) : (
               <div className="table-wrap">
                 <table className="data-table">

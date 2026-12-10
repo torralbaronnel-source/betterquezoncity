@@ -51,11 +51,11 @@ function HearingsSection() {
 
   return (
     <section aria-labelledby="hearings-heading">
-      <h2 id="hearings" className="page-h2">Quezon City in the FY2027 Budget Hearings</h2>
+      <h2 id="hearings" className="page-h2">Quezon City sa FY2027 Budget Hearings</h2>
       <p className="page-lede">
-        Deliberation records from House appropriations hearings that mention Quezon City — topics,
-        agency answers, and commitments, with timestamped moments you can verify in the video
-        record. Matches are leads to check in the full record, not findings.
+        Deliberation records mula sa House appropriations hearings na bumabanggit sa Quezon City —
+        topics, sagot ng agencies, at commitments, kasama ang timestamped moments na puwede mong
+        i-verify sa video record. Ang matches ay leads na i-check sa buong record, hindi findings.
       </p>
 
       {first.loading && (
@@ -190,14 +190,14 @@ function HouseOnlySection({ projects }: { projects: ProjectRow[] }) {
   return (
     <section aria-labelledby="house-only-heading">
       <h2 id="house-only-heading" className="page-h2">
-        House-bill-only items — accountable office and district representative
+        Mga House-bill-only items — opisina at district representative na dapat tanungin
       </h2>
       <p className="page-lede">
-        {rows.length} project lines appear in HB 10858 but not in the NEP. The bill and the
-        Budget API do not name a sponsor or proponent per line. What can be shown from public
-        records: the implementing office, the barangay named in the project title, its
-        legislative district (COMELEC districting), and that district&apos;s elected House Member
-        for follow-up — not a documented amendment sponsor.
+        {rows.length} project lines ang nasa HB 10858 pero wala sa NEP. Hindi nagbabanggit ang bill
+        at Budget API ng sponsor o proponent kada line. Ang makikita mula sa public records: ang
+        implementing office, ang barangay na binanggit sa project title, legislative district nito
+        (COMELEC districting), at ang nahalal na House Member ng district na iyon para sa follow-up —
+        hindi ito documented amendment sponsor.
       </p>
       <p className="stat-note">
         By office:{' '}
@@ -365,10 +365,10 @@ export function Budget() {
               </div>
             </div>
 
-            <h2 className="page-h2">What the House bill did to them</h2>
+            <h2 className="page-h2">Ano ang ginawa ng House bill sa kanila</h2>
             <div className="table-wrap">
               <table className="data-table">
-                <caption>FY2027 comparison by status — amounts per version, never added together</caption>
+                <caption>FY2027 comparison ayon sa status — amounts kada version, hindi kailanman pinagsasama</caption>
                 <thead>
                   <tr>
                     <th scope="col">Status</th>
@@ -393,20 +393,19 @@ export function Budget() {
               </table>
             </div>
             <p className="stat-note">
-              A dash means that document has no such line — never zero. Unconfirmed matches are flagged
-              in the full portal.
+              Ang dash ay nangangahulugang walang ganung line sa dokumentong iyon — hindi kailanman zero. Ang unconfirmed matches ay may flag sa full portal.
             </p>
 
             <HouseOnlySection projects={data.projects} />
 
-            <h2 className="page-h2">DPWH Offices in Scope</h2>
+            <h2 className="page-h2">Mga DPWH Office na Sakop</h2>
             <div className="cards">
               {QC_OFFICES.map((office) => (
                 <article key={office} className="card">
                   <span className="card-office">DPWH District Engineering Office · NCR</span>
                   <h3>{office}</h3>
                   <p className="card-desc">
-                    {OFFICE_DISTRICTS[office]} {data.byOffice[office] ?? 0} project lines in this portal.
+                    {OFFICE_DISTRICTS[office]} {data.byOffice[office] ?? 0} project lines sa portal na ito.
                   </p>
                   <a
                     className="card-link"
@@ -414,7 +413,7 @@ export function Budget() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    View its projects <IconExternal size={16} />
+                    Tingnan ang projects nito <IconExternal size={16} />
                   </a>
                 </article>
               ))}
@@ -422,26 +421,26 @@ export function Budget() {
                 <span className="card-office">Central Office &amp; others</span>
                 <h3>Named projects</h3>
                 <p className="card-desc">
-                  {otherLines} project lines whose titles name Quezon City but are listed under the
-                  DPWH Central Office or other offices (named-projects view; shown whole, never split
-                  by district).
+                  {otherLines} project lines na may Quezon City sa title pero nakalista sa ilalim ng
+                  DPWH Central Office o ibang offices (named-projects view; ipinapakita nang buo,
+                  hindi kailanman hinahati ayon sa district).
                 </p>
                 <a className="card-link" href={`${BUDGET_PORTAL_URL}/#projects`} target="_blank" rel="noreferrer">
-                  View all projects <IconExternal size={16} />
+                  Tingnan ang lahat ng projects <IconExternal size={16} />
                 </a>
               </article>
             </div>
 
             <HearingsSection />
 
-            <h2 className="page-h2">How to read these figures</h2>
+            <h2 className="page-h2">Paano basahin ang figures na ito</h2>
             <ul className="rules-list">
-              <li>Amounts are as published in the 2027 NEP and House Bill 10858. They are not spending.</li>
-              <li>The NEP and the House bill are two versions of one budget — compare them, never add them together.</li>
-              <li>A project found in only one version is a candidate to check, not a finding.</li>
-              <li>A dash means &ldquo;no such line in this document&rdquo;, never zero.</li>
-              <li>A shared DPWH office (Tier B) serves several districts; its money is shown once, whole — never split.</li>
-              <li>Enacted budgets 2020–2026 are appropriations (authority to spend), not spending, and are never added to the 2027 versions.</li>
+              <li>Ang amounts ay ayon sa inilathala sa 2027 NEP at House Bill 10858. Hindi ito spending.</li>
+              <li>Ang NEP at House bill ay dalawang version ng iisang budget — ikumpara, hindi kailanman pagsamahin.</li>
+              <li>Ang project na makikita lang sa isang version ay candidate na i-check, hindi finding.</li>
+              <li>Ang dash ay nangangahulugang &ldquo;walang ganung line sa dokumentong ito&rdquo;, hindi kailanman zero.</li>
+              <li>Ang shared DPWH office (Tier B) ay nagsisilbi sa ilang districts; ang pera nito ay ipinapakita nang isang beses, buo — hindi kailanman hinahati.</li>
+              <li>Ang enacted budgets 2020–2026 ay appropriations (awtoridad gumastos), hindi spending, at hindi kailanman idinaragdag sa 2027 versions.</li>
             </ul>
 
             <details className="queries-details">

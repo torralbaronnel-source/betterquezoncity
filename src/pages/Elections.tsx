@@ -15,20 +15,20 @@ export function ElectionsPage() {
         <p className="eyebrow eyebrow-dark">Government · Elections</p>
         <h1>2025 Election Results — Complete Record</h1>
         <p className="page-lede">
-          Every candidate on the 2025 ballot in Quezon City — winners and defeated candidates
-          alike ({totalCandidates} candidates across {RACES_2025.length} races). The officials
-          profiled elsewhere on this portal are the winners below; this page keeps the full
-          record so the directory is a civic reference, not a winners-only showcase.
+          Lahat ng kandidato sa 2025 ballot sa Quezon City — panalo man o talo
+          ({totalCandidates} candidates sa {RACES_2025.length} races). Ang mga opisyal na
+          naka-profile sa portal na ito ay ang mga nanalo sa ibaba; buo ang record dito para
+          civic reference ang directory, hindi winners-only showcase.
         </p>
         <p className="stat-note">
-          Vote figures are from the COMELEC media-server tally as reported by Rappler (99.76% of
-          precincts processed as of May 15, 2025, 2:41 PM; partial and unofficial). Final canvassed
-          totals may differ slightly — for example, Mayor Belmonte’s final proclaimed total was
-          1,030,730 votes. Source:{' '}
+          Ang vote figures ay mula sa COMELEC media-server tally na iniulat ng Rappler (99.76% ng
+          precincts na naproseso noong May 15, 2025, 2:41 PM; partial at unofficial). Maaaring
+          bahagyang magkaiba ang final canvassed totals — halimbawa, ang final proclaimed total ni
+          Mayor Belmonte ay 1,030,730 votes. Source:{' '}
           <a href={ELECTION_2025_SOURCE_URL} target="_blank" rel="noreferrer">
             Rappler 2025 Quezon City results <IconExternal size={14} />
           </a>
-          . COMELEC&apos;s own official transmission dashboard is at{' '}
+          . Ang sariling official transmission dashboard ng COMELEC ay nasa{' '}
           <a href="https://2025electionresults.comelec.gov.ph/" target="_blank" rel="noreferrer">
             2025electionresults.comelec.gov.ph <IconExternal size={14} />
           </a>
@@ -46,7 +46,7 @@ export function ElectionsPage() {
               )
             }
           >
-            Download full 2025 results (CSV) — free for public reuse with attribution to COMELEC/Rappler
+            I-download ang buong 2025 results (CSV) — libre para sa public reuse, may attribution sa COMELEC/Rappler
           </button>
           .
         </p>
@@ -88,15 +88,15 @@ export function ElectionsPage() {
         ))}
 
         <p className="stat-note">
-          Council ex-officio seats (Liga ng mga Barangay president and SK Federation president)
-          are elected by their peers, not in citywide ballots, and are not in these tables.
+          Ang council ex-officio seats (Liga ng mga Barangay president at SK Federation president)
+          ay pinipili ng kanilang kapwa opisyal, hindi sa citywide ballots, at wala sa tables na ito.
         </p>
 
         <BarangayElectionsSection />
 
         <p>
           <Link to="/government" className="back-link">
-            ← Government directory
+            ← Directory ng gobyerno
           </Link>
         </p>
       </div>
@@ -134,15 +134,15 @@ function BarangayElectionsSection() {
         Barangay Elections — 2023 BSKE (142 barangays)
       </h2>
       <p className="page-lede">
-        Barangay elections are nonpartisan. The next BSKE was postponed to November 2028
-        (Republic Act No. 12326), so the officials elected on October 30, 2023 remain in office.
-        Below are the incumbent Punong Barangay and SK Chairperson per barangay, from this
-        portal’s synced city directory.
+        Hindi partisan ang barangay elections. Ang susunod na BSKE ay ipinagpaliban sa November 2028
+        (Republic Act No. 12326), kaya nananatili sa puwesto ang mga nahalal noong October 30, 2023.
+        Sa ibaba ang kasalukuyang Punong Barangay at SK Chairperson bawat barangay, mula sa
+        naka-sync na city directory ng portal na ito.
       </p>
       <p className="stat-note">
-        Defeated candidates and per-barangay vote totals are recorded in COMELEC Certificates of
-        Canvass / Statements of Votes, which are not published as an open per-barangay dataset.
-        Copies may be requested from COMELEC (Election Officer, Quezon City / NCR) — see the{' '}
+        Ang natalong kandidato at per-barangay vote totals ay nakatala sa COMELEC Certificates of
+        Canvass / Statements of Votes, na hindi inilalathala bilang open per-barangay dataset.
+        Puwedeng humingi ng kopya sa COMELEC (Election Officer, Quezon City / NCR) — tingnan ang{' '}
         <a href="https://comelec.gov.ph/?r=2023BSKE" target="_blank" rel="noreferrer">
           COMELEC 2023 BSKE page <IconExternal size={14} />
         </a>

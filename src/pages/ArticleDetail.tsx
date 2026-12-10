@@ -213,17 +213,17 @@ function GuideBody({ guide }: { guide: QcGuide }) {
   return (
     <>
       <section aria-labelledby="guide-at-a-glance">
-        <h2 id="guide-at-a-glance" className="page-h2">At a glance</h2>
+        <h2 id="guide-at-a-glance" className="page-h2">Sa maikling salita</h2>
         <p>{what}</p>
         {!override && (
           <p className="stat-note">
-            Summary and lists below are structured from the LGU guide text; the full original
-            guide is in the source section at the bottom of this page.
+            Ang summary at lists sa ibaba ay nakaayos mula sa LGU guide text; ang buong orihinal na
+            guide ay nasa source section sa ibaba ng page na ito.
           </p>
         )}
         {bring.length > 0 && (
           <>
-            <h3>What to prepare</h3>
+            <h3>Ano ang kailangang ihanda</h3>
             <ul className="rules-list">
               {bring.map((b, bi) => (
                 <li key={bi}>{b}</li>
@@ -233,10 +233,10 @@ function GuideBody({ guide }: { guide: QcGuide }) {
         )}
         {stepGroups.length > 0 && (
           <>
-            <h3>Process</h3>
+            <h3>Proseso (steps)</h3>
             <p className="stat-note">
-              Steps are numbered in order. Items grouped under one number can be done
-              together / in any order within that step.
+              Naka-number ang steps ayon sa pagkakasunod-sunod. Ang mga item na pinagsama sa ilalim ng
+              isang number ay puwedeng gawin nang sabay-sabay / kahit anong order sa loob ng step na iyon.
             </p>
             <ol className="guide-steps">
               {stepGroups.map((group, gi) => (
@@ -244,7 +244,7 @@ function GuideBody({ guide }: { guide: QcGuide }) {
                   <span className="step-num" aria-hidden="true">{gi + 1}</span>
                   <div>
                     {group.length > 1 && (
-                      <strong>Step {gi + 1} — can be done together:</strong>
+                      <strong>Step {gi + 1} — puwedeng gawin nang sabay-sabay:</strong>
                     )}
                     {group.length === 1 ? (
                       <span>{group[0]}</span>
@@ -263,12 +263,12 @@ function GuideBody({ guide }: { guide: QcGuide }) {
         )}
         {fees && (
           <p>
-            <strong>Fees / amounts:</strong> {fees}
+            <strong>Bayad / halaga:</strong> {fees}
           </p>
         )}
         {whereLines.length > 0 && (
           <p>
-            <strong>Where / schedule:</strong>{' '}
+            <strong>Saan / schedule:</strong>{' '}
             {whereLines.map((line, i) => (
               <span key={i}>
                 {i > 0 && <br />}
@@ -283,7 +283,7 @@ function GuideBody({ guide }: { guide: QcGuide }) {
         )}
         {tips.length > 0 && (
           <>
-            <h3>Notes</h3>
+            <h3>Mga dapat tandaan</h3>
             <ul className="rules-list">
               {tips.map((t, ti) => (
                 <li key={ti}>{t}</li>
@@ -384,7 +384,7 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
         <p className="eyebrow eyebrow-dark">{category}</p>
         <h1>{item.title}</h1>
         <p className="article-meta">
-          Updated {formatDate(dateIso)} · Source:{' '}
+          Na-update {formatDate(dateIso)} · Source:{' '}
           <a href={item.url} target="_blank" rel="noreferrer">
             quezoncity.gov.ph <IconExternal size={14} />
           </a>
@@ -392,8 +392,8 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
         <p className="stat-note">
           <strong>LGU-published content.</strong>{' '}
           {kind === 'guide'
-            ? 'Structured summary prepared from the LGU guide. Full original text is in the collapsed source section below; confirm requirements and fees with the issuing office before transacting.'
-            : 'This is the city government\'s own announcement, mirrored here for readability — not independent reporting. For audited, electoral, and statistical records, cross-check the Budget, Elections, and Statistics pages (COA, COMELEC, PSA, and other national sources).'}
+            ? 'Nakaayos na summary mula sa LGU guide. Ang buong orihinal na text ay nasa naka-collapse na source section sa ibaba; i-confirm ang requirements at bayad sa issuing office bago makipag-transaksyon.'
+            : 'Sariling announcement ito ng city government, naka-mirror dito para madaling basahin — hindi independent reporting. Para sa audited, electoral, at statistical records, i-cross-check ang Budget, Elections, at Statistics pages (COA, COMELEC, PSA, at iba pang national sources).'}
         </p>
 
         {item.image && (
@@ -414,8 +414,8 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
           <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(item.html) }} />
         ) : (
           <p>
-            The full text of this article is not available in the current snapshot. Read it on
-            the official site:{' '}
+            Hindi available ang buong text ng article na ito sa kasalukuyang snapshot. Basahin ito sa
+            opisyal na site:{' '}
             <a href={item.url} target="_blank" rel="noreferrer">
               quezoncity.gov.ph <IconExternal size={14} />
             </a>
@@ -424,7 +424,7 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
 
         {state.data.relatedGuides.length > 0 && (
           <section aria-labelledby="related-guides-heading">
-            <h2 id="related-guides-heading" className="page-h2">Related guides</h2>
+            <h2 id="related-guides-heading" className="page-h2">Mga kaugnay na guides</h2>
             <div className="cards">
               {state.data.relatedGuides.map((g) => (
                 <ServiceCard key={g.slug} guide={g} />
@@ -435,7 +435,7 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
 
         {state.data.relatedNews.length > 0 && (
           <section aria-labelledby="related-news-heading">
-            <h2 id="related-news-heading" className="page-h2">More city news</h2>
+            <h2 id="related-news-heading" className="page-h2">Marami pang balita ng lungsod</h2>
             <div className="cards">
               {state.data.relatedNews.map((n) => (
                 <Link key={n.slug} className="card link-card" to={`/news/${n.slug}`}>

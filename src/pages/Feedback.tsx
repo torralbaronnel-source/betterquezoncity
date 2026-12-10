@@ -55,22 +55,22 @@ export function FeedbackPage() {
     <div className="page">
       <div className="container">
         <p className="eyebrow eyebrow-dark">Community</p>
-        <h1>Send a Correction or Dataset</h1>
+        <h1>Magpadala ng Correction o Dataset</h1>
         <p className="page-lede">
-          This portal is checked against public records. Wrong information, broken pages,
-          datasets to add, verified records, and change requests can be sent below. Each form
-          goes to the portal&apos;s public GitHub tracker — a free GitHub account is needed to
-          submit.
+          Chine-check ang portal na ito laban sa public records. Puwedeng ipadala sa ibaba ang
+          maling information, sirang pages, datasets na idadagdag, verified records, at change
+          requests. Bawat form ay napupunta sa public GitHub tracker ng portal — kailangan ng
+          libreng GitHub account para makapag-submit.
         </p>
         <p className="stat-note">
-          Nothing is published from a submission alone. Each item is checked against the cited
-          official or public source first, and unverified claims are not added. Do not send
-          private personal data (home addresses or phone numbers of private individuals, TINs,
-          IDs, or documents that are not public releases) — GitHub submissions are public. If
-          the matter is confidential, email the maintainer directly below instead; email
-          submissions are not posted on the public tracker. For city government services and
-          concerns, use the <Link to="/contact">Contact page</Link> or QC Helpline 122 instead;
-          these forms are for improving this portal&apos;s own pages and data.
+          Walang naipalalathala mula sa submission lang. Bawat item ay chine-check muna laban sa
+          cited na opisyal o public source, at hindi idinaragdag ang unverified claims. Huwag
+          magpadala ng pribadong personal data (home addresses o phone numbers ng pribadong
+          indibidwal, TINs, IDs, o documents na hindi public releases) — public ang GitHub
+          submissions. Kung confidential ang usapan, diretso na lang mag-e-mail sa maintainer sa
+          ibaba; hindi ipinopost sa public tracker ang e-mail submissions. Para sa city government
+          services at concerns, gamitin ang <Link to="/contact">Contact page</Link> o QC Helpline
+          122; ang forms na ito ay para sa pagpapabuti ng sariling pages at data ng portal.
         </p>
 
         <div className="cards">
@@ -91,11 +91,11 @@ export function FeedbackPage() {
           ))}
           <article className="card">
             <p className="card-office">Confidential</p>
-            <h3>Email the maintainer directly</h3>
+            <h3>Mag-e-mail nang diretso sa maintainer</h3>
             <p className="card-desc">
-              For submissions that should not be public. Email is not posted on the public
-              tracker; the same source-checking applies before anything is published, and the
-              email itself is never published.
+              Para sa submissions na hindi dapat public. Hindi ipinopost sa public tracker ang
+              e-mail; parehong source-checking ang ilalapat bago maglathala, at hindi kailanman
+              ipinapalathala ang e-mail mismo.
             </p>
             <a className="card-link" href={CONFIDENTIAL_MAILTO}>
               <IconMail size={16} /> {MAINTAINER_EMAIL}
@@ -103,9 +103,9 @@ export function FeedbackPage() {
           </article>
           <article className="card">
             <p className="card-office">Browse</p>
-            <h3>See existing submissions</h3>
+            <h3>Tingnan ang existing submissions</h3>
             <p className="card-desc">
-              Corrections and requests already sent by the community, with their status.
+              Mga correction at request na naipadala na ng community, kasama ang status nila.
             </p>
             <a className="card-link" href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer">
               View issues <IconArrowRight size={16} />
@@ -114,24 +114,25 @@ export function FeedbackPage() {
         </div>
 
         <p className="stat-note">
-          Complaints against officials belong to the Ombudsman, COMELEC, or the courts — the
-          email above is for corrections and data for this portal.
+          Ang reklamo laban sa officials ay sa Ombudsman, COMELEC, o korte — ang e-mail sa itaas
+          ay para sa corrections at data para sa portal na ito.
         </p>
 
-        <h2 className="page-h2">How checking works</h2>
+        <h2 className="page-h2">Paano gumagana ang checking</h2>
         <ol className="measure-list">
           <li>
-            <strong>Source first.</strong> Every correction, dataset, or record needs a link to
-            an official or public source (quezoncity.gov.ph, COMELEC, COA, PSA, DBM, PhilGEPS,
-            court/Ombudsman orders, or a newsroom report).
+            <strong>Source muna.</strong> Bawat correction, dataset, o record ay kailangan ng link
+            sa opisyal o public source (quezoncity.gov.ph, COMELEC, COA, PSA, DBM, PhilGEPS,
+            court/Ombudsman orders, o newsroom report).
           </li>
           <li>
-            <strong>Checked before publishing.</strong> The cited source is opened and compared
-            with the portal text. Figures are never estimated; a dash is never read as zero.
+            <strong>Chine-check bago ilathala.</strong> Binubuksan ang cited source at inihahambing
+            sa portal text. Hindi kailanman tinataya ang figures; ang dash ay hindi kailanman
+            binabasa bilang zero.
           </li>
           <li>
-            <strong>Recorded in the changelog.</strong> Accepted changes are credited in the
-            project documentation with the source cited, so the correction stays traceable.
+            <strong>Naitatala sa changelog.</strong> Ang tinanggap na pagbabago ay kini-credit sa
+            documentation ng proyekto kasama ang cited source, para manatiling traceable ang correction.
           </li>
         </ol>
       </div>

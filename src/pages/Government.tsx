@@ -132,7 +132,7 @@ export function OfficialDetailPage() {
       <div className="page">
         <div className="container narrow">
           <p className="eyebrow eyebrow-dark">City Officials</p>
-          <h1>Profile not found</h1>
+          <h1>Profile hindi nakita</h1>
           <p className="page-lede">
             {servants.error
               ? `Loading failed: ${servants.error}`

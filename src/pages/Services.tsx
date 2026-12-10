@@ -141,7 +141,7 @@ export function Services() {
               </div>
             ) : (
               <div className="empty-state">
-                <h2>No guides match that search</h2>
+                <h2>Walang guides na tumugma sa search</h2>
                 <p>Try a shorter keyword or a different category above.</p>
                 <button
                   type="button"

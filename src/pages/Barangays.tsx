@@ -145,7 +145,7 @@ export function BarangaysPage() {
               </div>
             ) : (
               <div className="empty-state">
-                <h2>No barangays match that search</h2>
+                <h2>Walang barangays na tumugma sa search</h2>
                 <p>Try a shorter keyword.</p>
                 <button type="button" className="btn btn-primary" onClick={() => setQuery('')}>
                   Clear search
@@ -192,7 +192,7 @@ export function BarangayDetailPage() {
       <div className="page">
         <div className="container narrow">
           <p className="eyebrow eyebrow-dark">Barangay Directory</p>
-          <h1>Barangay not found</h1>
+          <h1>Barangay hindi nakita</h1>
           <p className="page-lede">
             {data.error
               ? `Loading failed: ${data.error}`

@@ -268,95 +268,95 @@ const SEASON_GUIDES: Record<TaxpayerKind, SeasonGuide> = {
   employee: {
     label: 'Employee',
     category: 'Employees',
-    intro: 'Most purely-compensation employees do not file their own annual return — the employer annualizes withholding and issues Form 2316. Your job is to check it.',
+    intro: 'Kung sahod lang ang kita mo, kadalasan hindi ikaw ang magfa-file ng annual return. Ang employer ang magco-compute ng buwis na nabawas sa buong taon at magbibigay sa iyo ng Form 2316 — parang yearly na resibo ng sahod at buwis. Trabaho mo: basahin at i-check ito.',
     closeSteps: [
-      'By 31 January, get your Form 2316 from your employer and check it against your payslips: gross compensation, non-taxable benefits, mandatory contributions (SSS/GSIS, PhilHealth, Pag-IBIG), and tax withheld should all match the year’s records.',
-      'Substituted filing only covers you if you qualify (pure compensation income, one employer, complete 2316 signed). If you resigned mid-year, changed employers, or have other income (freelance, business, rental), substituted filing does not apply.',
-      'If you must file yourself (Form 1700 for pure compensation, 1701 for mixed income), file and pay on or before 15 April via eBIRForms/eFPS as applicable — bring your signed 2316 duplicate.',
-      'Keep your 2316 copies and payslips with your tax records (books and records are generally kept five years under Sec. 235, as amended by the EOPT Act).',
+      'Bago mag-January 31, kunin ang Form 2316 sa employer mo. I-match ito sa payslips mo: buong sahod (gross), tax-free na benepisyo, kaltas na SSS/GSIS, PhilHealth, Pag-IBIG, at buwis na nabawas — dapat tugma lahat sa taon.',
+      '“Substituted filing” means employer mo na ang nag-file para sa iyo. Pasok ka lang kung sahod lang ang kita mo, iisang employer, at kumpleto ang signed na 2316 mo. Hindi ito applicable kung nag-resign ka mid-year, nagpalit ng trabaho, o may iba pang kita (side job, negosyo, paupahan).',
+      'Kung ikaw ang mag-file (Form 1700 kung sahod lang; Form 1701 kung may halo pang ibang kita), mag-file at magbayad bago o sa April 15 sa eBIRForms/eFPS — dalhin ang signed na kopya ng 2316 mo.',
+      'Itago ang kopya ng 2316 at payslips kasama ang tax records mo. Ang records ay iniingatan ng limang taon (Sec. 235 ng Tax Code, binago ng EOPT Act).',
     ],
     documents: [
-      'Form 2316 (employer copy + your copy, signed)',
-      'Monthly payslips / payroll summary for the year',
-      'Proof of other income, if any (certificates, receipts) for mixed-income filers',
-      'Previous year’s return copy, if filing your own AITR',
+      'Form 2316 — isang kopya sa iyo, isang kopya sa employer (signed)',
+      'Payslips kada buwan o summary ng sahod sa buong taon',
+      'Resibo/sertipiko ng iba pang kita, kung meron (para sa may halo pang kita)',
+      'Kopya ng return noong nakaraang taon, kung ikaw ang mag-file',
     ],
   },
   freelancer: {
     label: 'Freelancer / professional',
     category: 'Self-employed & professionals',
-    intro: 'Your clients’ withholding certificates (Form 2307) and your quarterly payments decide your April annual return — reconcile them while December is fresh.',
+    intro: 'Ang babayaran mo sa April ay galing sa dalawang bagay: ang nabawas nang buwis ng clients mo (Form 2307 — parang resibo na may nabawas na buwis sa kinita mo) at ang binayad mo nang quarterly. Ayusin ito habang sariwa pa ang December.',
     closeSteps: [
-      'List every client engagement for the year and match it to Form 2307 certificates received (creditable withholding). Missing 2307? Request duplicates from clients before year-end, not in April.',
-      'Reconcile the 2307 total withheld against what you credited in your quarterly returns (1701Q) — mismatches are a common cause of BIR discrepancy letters.',
-      'File your expense receipts by category. Whether you itemize or take the 40% Optional Standard Deduction, the choice and documents should already be settled — decide with your quarterly figures, not at filing time.',
-      'Remember the 8% option (if elected) had to be elected in the first-quarter return for the year and cannot be elected retroactively in April. If gross receipts are approaching ₱3,000,000, review VAT registration duties.',
-      'File the annual return (1701/1701A) and pay on or before 15 April, crediting quarterly payments and 2307 withholding.',
+      'Ilagay sa listahan lahat ng clients mo ngayong taon at i-match sa Form 2307 na natanggap mo. May kulang na 2307? Humingi ng duplicate sa client bago matapos ang taon — hindi na sa April.',
+      'I-match ang kabuuang nabawas na nasa 2307s sa na-credit mo sa quarterly returns mo (1701Q). Ang hindi pag-match ang madalas na dahilan ng sulat mula sa BIR.',
+      'Ayusin ang resibo ng gastos mo by category. Pumili nang maaga: itemized (lahat ng totoong gastos may resibo) o OSD — 40% automatic na bawas sa kita kahit walang resibo. Huwag sa April mag-decide; alam mo na dapat mula sa quarterly figures mo.',
+      'Ang 8% option (fixed na 8% buwis sa kita lampas ₱250,000) — kung pinili mo ito, dapat sa first-quarter return pa lang ng taon nailagay. Hindi ito pwedeng piliin nang paurong sa April. Kung papalapit na sa ₱3,000,000 ang kita mo, i-check kung kailangan nang magpa-VAT.',
+      'Mag-file ng annual return (1701/1701A) at magbayad bago o sa April 15 — bawas na ang quarterly payments mo at ang 2307 withholding.',
     ],
     documents: [
-      'Form 2307 certificates from all clients (reconciled to receipts/ledger)',
-      'Sales/receipts book or spreadsheet of professional fees',
-      'Expense invoices/receipts (for itemized deductions) or OSD computation',
-      'Quarterly return copies + payment confirmations (1701Q, 2551Q/2550Q as applicable)',
+      'Form 2307 mula sa lahat ng clients (na-match na sa resibo/listahan ng kita mo)',
+      'Listahan ng professional fees o sales book mo',
+      'Mga resibo ng gastos (kung itemized ka) o computation ng OSD/8%',
+      'Kopya ng quarterly returns + payment confirmations (1701Q, 2551Q/2550Q kung applicable)',
     ],
   },
   'sole-proprietor': {
-    label: 'Sole proprietor / single proprietorship',
+    label: 'Sole proprietor / negosyo mo',
     category: 'Self-employed & professionals',
-    intro: 'Calendar-year sole proprietors close the books at 31 December — inventory, receivables, and the sales/purchases books drive both VAT/percentage tax and the annual return.',
+    intro: 'Kung calendar year ka (January–December ang taon ng negosyo mo), nagsasara ang libro ng December 31. Ang bilang ng stocks, ang utang ng customers sa iyo, at ang sales/purchases books ang magdidikta ng VAT o percentage tax at ng annual return mo.',
     closeSteps: [
-      'Cut-off at 31 December: record all sales, purchases, and expenses of the year in the correct period; move January documents to next year’s books.',
-      'Physical inventory count (for merchandising/trading): count sheets signed, variances investigated and reconciled to the inventory book before closing.',
-      'Reconcile bank accounts, receivables (aging), payables, and loans to the ledger. Separate personal draws/expenses from business accounts.',
-      'Year-end adjustments: depreciation, prepaid rent/utilities, accrued salaries, and unrecorded liabilities.',
-      'Reconcile the sales and purchases books to the quarterly VAT (2550Q) or percentage tax (2551Q) returns already filed, and monitor the ₱3,000,000 VAT threshold.',
-      'Prepare the books for audit/filing: journals and ledgers updated to 31 December; audited financial statements and attachments if required for your taxpayer class, submitted via eAFS within the period BIR announces after the April return.',
-      'Register next year’s books early via ORUS (loose-leaf binding / computerized-books acknowledgment deadlines fall in January — confirm the current ORUS schedule for your books).',
+      'Cut-off (pagsasara ng taon): i-record lahat ng benta, bili, at gastos ng taon sa tamang panahon. Ang January documents ay sa susunod na taon na.',
+      'Bilangin ang stocks (physical count): signed count sheets, imbestigahan ang kulang/sobra, at i-match sa inventory book bago magsara.',
+      'I-match sa libro: bank statements, utang ng customers sa iyo (receivables — kung sino ang may utang at gaano na katagal), utang mo sa iba (payables), at loans. Ihiwalay ang personal na kuha/gastos sa negosyo.',
+      'Year-end adjustments (mga inaayos bago isara): depreciation (unti-unting nababawasan ang value ng equipment), prepaid na renta/kuryente (bayad na pero hindi pa nagamit), accrued na sahod (trabaho na ng empleyado pero hindi pa napasahod), at anumang bayarin na hindi pa na-record.',
+      'I-match ang sales at purchases books mo sa quarterly VAT (2550Q) o percentage tax (2551Q) na na-file na, at bantayan ang ₱3,000,000 na limit ng VAT registration.',
+      'Ihanda ang libro para sa audit/filing: journals at ledgers updated hanggang Dec 31; audited financial statements (report na sine-certify ng CPA) at attachments kung required sa taxpayer class mo — ipapasa via eAFS sa loob ng panahon na iaanunsyo ng BIR pagkatapos ng April return.',
+      'I-register nang maaga ang books ng susunod na taon sa ORUS (may January deadlines ang loose-leaf binding at computerized books — i-check ang current ORUS schedule).',
     ],
     documents: [
-      'Sales book, purchases book, disbursements journal, general ledger (as registered)',
-      'Inventory count sheets and inventory book',
-      'Bank statements + reconciliations, receivables/payables listings',
-      'Form 2307s received and issued; quarterly return copies with payment proofs',
-      'Audited financial statements + schedules (when required), eAFS acknowledgment after filing',
+      'Sales book (libro ng benta), purchases book (libro ng bili), disbursements journal (libro ng gastos/binayaran), general ledger (pangkalahatang libro — ‘yung nakarehistro)',
+      'Count sheets ng stocks at inventory book',
+      'Bank statements + reconciliations, listahan ng utang ng customers at utang mo',
+      'Form 2307s na natanggap at na-issue; kopya ng quarterly returns + payment proofs',
+      'Audited financial statements + schedules (kung required), eAFS acknowledgment pagkatapos mag-file',
     ],
   },
   corporation: {
     label: 'Corporation / partnership',
     category: 'Employers & businesses',
-    intro: 'The April crunch is really a January problem: audit fieldwork, withholding alphalists, and SEC/BIR attachments all queue behind the closing entries.',
+    intro: 'Ang April crunch, January problem pala: audit, withholding lists, at attachments sa BIR/SEC — lahat nakapila sa closing entries ng libro.',
     closeSteps: [
-      'Engage your auditor before year-end and close the books by mid-January — audit fieldwork and the audited-FS attachments are the longest lead-time items.',
-      'Complete year-end adjustments: depreciation, impairment, accruals/prepayments, inventory count if applicable, and related-party balances.',
-      'Reconcile withholding: 2307s received/issued, expanded withholding on suppliers, and compensation withholding alphalists (1604-C/F due 31 January; 1604-E on 1 March).',
-      'Compute regular corporate income tax and check Minimum Corporate Income Tax applicability; credit quarterly payments (1702Q) and creditable withholding in the annual return (1702 series, due 15 April for calendar-year corporations).',
-      'Prepare and submit audited financial statements and attachments: BIR eAFS within the period BIR announces after the annual return (recent years: about 15 days), and SEC reportorial requirements on the SEC’s staggered schedule by company classification.',
-      'Keep books and accounting records for five years from the filing deadline (Sec. 235, as amended by the EOPT Act, RA 11976), available for BIR examination.',
+      'Kumuha ng auditor bago matapos ang taon at isara ang libro by kalagitnaan ng January — ang audit at audited-FS attachments ang pinakamahabang oras sa proseso.',
+      'Tapusin ang year-end adjustments: depreciation, accruals/prepayments, inventory count kung meron, at balanse sa may-ari o kaanaks na company kung meron.',
+      'Ayusin ang withholding: 2307s na natanggap at na-issue, expanded withholding sa suppliers (buwis na binawas mo sa bayad mo sa kanila), at ang alphalists (listahan ng mga taong binawasan ng buwis) — 1604-C/F due January 31; 1604-E sa March 1.',
+      'Compute ang regular corporate income tax at i-check kung pasok sa Minimum Corporate Income Tax (MCIT — minimum na buwis ng corporation kahit lugi; i-confirm sa CPA/BIR kung paano ito applicable sa inyo). I-credit ang quarterly payments (1702Q) at withholding sa annual return (1702 series, due April 15 kung calendar year).',
+      'Ihanda at ipasa ang audited financial statements: sa BIR eAFS sa loob ng panahon na iaanunsyo pagkatapos ng annual return (mga nakaraang taon: mga 15 araw), at sa SEC ayon sa staggered schedule nila per classification ng company.',
+      'Itago ang books at records ng limang taon mula sa filing deadline (Sec. 235, binago ng EOPT Act RA 11976) — dapat available kung i-examine ng BIR.',
     ],
     documents: [
-      'Audited financial statements + auditor’s report and schedules',
-      'General ledger, subsidiary ledgers, bank reconciliations, aging of receivables/payables',
-      'Withholding certificates (2307 issued/received) and alphalists (1604-C/E/F)',
+      'Audited financial statements + auditor’s report at schedules',
+      'General ledger (pangkalahatang libro), subsidiary ledgers (libro bawat account, hal. bawat customer/supplier), bank reconciliations (pag-match ng bank statement sa libro), aging ng utang (listahan kung gaano na katagal ang utang ng customer o utang mo)',
+      'Withholding certificates (2307 issued/received) at alphalists (1604-C/E/F)',
       'Quarterly returns + payment confirmations (1702Q, 2550Q, 1601 series)',
-      'SEC filings (GIS, FS submissions) and eAFS acknowledgment',
+      'SEC filings (GIS — General Information Sheet, at financial statement submissions) at eAFS acknowledgment',
     ],
   },
   employer: {
-    label: 'Employer (withholding agent)',
+    label: 'Employer (nagwa-withhold ng buwis)',
     category: 'Employers & businesses',
-    intro: 'Employers carry the January deadlines: annualize withholding, issue 2316s, and file the alphalists that match what employees will claim.',
+    intro: 'Ang employers ang may hawak ng January deadlines: compute ang buwis ng empleyado sa buong taon, ibigay ang 2316s, at i-file ang lists na tutugma sa i-claim ng empleyado.',
     closeSteps: [
-      'Annualize compensation withholding for the just-ended year and reconcile payroll registers to the monthly remittances (1601-C) already filed.',
-      'Issue each employee’s Form 2316 on or before 31 January; collect signed duplicates for substituted filing (submission due end of February per the BIR calendar — verify in Tax Reminder).',
-      'File the annual information returns with alphalists: 1604-C/F on 31 January and 1604-E on 1 March, so employee/payeed claims match your filings.',
-      'Issue Form 2307 to payees for creditable withholding on the preceding year by 20 January, and reconcile to your expanded-withholding remittances (0619-E/1601-EQ).',
-      'Catch up any skipped monthly/quarterly remittance before filing the annuals — penalties accrue per return, and alphalist mismatches surface as employee deficiency assessments.',
+      'I-annualize ang withholding ng empleyado sa katatapos lang na taon (compute ng buwis sa buong taon, hindi kada buwang hiwalay) at i-match ang listahan ng sahod (payroll records) sa monthly remittances (buwanang bayad sa BIR, Form 1601-C) na na-file na.',
+      'Ibigay ang Form 2316 ng bawat empleyado bago o sa January 31; kolektahin ang signed duplicates para sa substituted filing (ang employer na ang nag-file para sa empleyado; due dulo ng February per BIR calendar — i-verify sa Tax Reminder).',
+      'I-file ang annual information returns kasama ng alphalists (listahan ng mga binawasan ng buwis): 1604-C/F sa January 31 at 1604-E sa March 1 — para tumugma ang claim ng empleyado/payee sa file mo.',
+      'Ibigay ang Form 2307 sa mga binayaran mo (suppliers, professionals) sa January 20 para sa nakaraang taon, at i-match sa expanded withholding remittances mo (0619-E/1601-EQ).',
+      'Hulihin ang anumang nakaligtaang monthly/quarterly remittance (bayad sa BIR) bago mag-file ng annuals — may penalty ang bawat late return, at ang hindi pag-match ng alphalist ay lumalabas bilang deficiency (kulang na buwis) ng empleyado.',
     ],
     documents: [
-      'Payroll registers and annualized withholding computations',
-      'Signed Form 2316 copies (employee + employer duplicate)',
-      'Alphalists for 1604-C/F and 1604-E; 2307 copies issued',
-      'Monthly/quarterly remittance proofs (1601-C, 0619-E/F, 1601-EQ/FQ)',
+      'Payroll registers at annualized withholding computations',
+      'Signed Form 2316 copies (empleyado + employer duplicate)',
+      'Alphalists para sa 1604-C/F at 1604-E; kopya ng 2307s na na-issue',
+      'Payment proofs ng monthly/quarterly remittances (1601-C, 0619-E/F, 1601-EQ/FQ)',
     ],
   },
 };
@@ -371,21 +371,21 @@ function SeasonReadiness() {
 
   const downloadChecklist = () => {
     const lines = [
-      `QUEZON CITY TAX SEASON CHECKLIST — ${guide.label.toUpperCase()} (closing the books, calendar year)`,
-      'Source: Better Quezon City BIR guide (bir deadlines per NIRC/BIR Tax Calendar; verify in BIR Tax Reminder before filing).',
+      `QC TAX SEASON CHECKLIST — ${guide.label.toUpperCase()} (pagsasara ng libro, calendar year)`,
+      'Source: Better Quezon City BIR guide (deadlines ayon sa NIRC/BIR Tax Calendar; i-verify sa BIR Tax Reminder bago mag-file).',
       '',
       guide.intro,
       '',
-      'CLOSING STEPS',
+      'MGA HAKBANG SA PAGSASARA NG LIBRO',
       ...guide.closeSteps.map((s, i) => `${i + 1}. ${s}`),
       '',
-      'DOCUMENTS TO GATHER',
+      'MGA DOKUMENTONG KAKAILANGANIN',
       ...guide.documents.map((d) => `- ${d}`),
       '',
-      'NEXT DEADLINES FOR THIS TAXPAYER TYPE',
+      'MGA SUSUNOD MONG DEADLINE',
       ...nextDeadlines.map((d) => `- ${formatDeadlineDate(d.date)} — ${d.form}: ${d.title}`),
       '',
-      'Keep books/records five years (Sec. 235 NIRC, as amended by the EOPT Act). File and pay only through official BIR channels (eFPS/eBIRForms/ePay).',
+      'Ingatan ang libro at records ng limang taon (Sec. 235 ng Tax Code, binago ng EOPT Act). Mag-file at magbayad lang sa opisyal na BIR channels (eFPS/eBIRForms/ePay).',
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -400,14 +400,14 @@ function SeasonReadiness() {
 
   return (
     <section aria-labelledby="season-heading">
-      <h2 id="season-heading" className="page-h2">Tax season readiness — closing the books</h2>
+      <h2 id="season-heading" className="page-h2">Tax season na — ayusin at isara ang libro</h2>
       <p className="page-lede">
-        December to April is one season: close the books cleanly in December–January, and the April annual return
-        becomes assembly, not archaeology. Pick your taxpayer type for a closing checklist, the documents to gather,
-        and your next deadlines from the calendar above.
+        Iisang season lang ang December hanggang April: kung malinis mong isasara ang libro sa December–January,
+        ang April annual return ay pag-aayos na lang ng papel — hindi paghuhukay. Pumili ng uri mo bilang taxpayer
+        para makita ang checklist, mga dokumentong kakailanganin, at mga susunod mong deadline mula sa calendar sa itaas.
       </p>
 
-      <div className="chip-row" role="group" aria-label="Choose taxpayer type">
+      <div className="chip-row" role="group" aria-label="Pumili ng taxpayer type">
         {(Object.keys(SEASON_GUIDES) as TaxpayerKind[]).map((k) => (
           <button
             key={k}
@@ -422,42 +422,43 @@ function SeasonReadiness() {
       </div>
 
       <div className="chart-card">
-        <h3>{guide.label}: closing checklist</h3>
+        <h3>{guide.label}: checklist sa pagsasara ng libro</h3>
         <p>{guide.intro}</p>
         <ol className="rules-list numbered-list">
           {guide.closeSteps.map((s) => (
             <li key={s.slice(0, 48)}>{s}</li>
           ))}
         </ol>
-        <h3 style={{ marginTop: '1.25rem' }}>Documents to gather</h3>
+        <h3 style={{ marginTop: '1.25rem' }}>Mga dokumentong kakailanganin</h3>
         <ul className="rules-list">
           {guide.documents.map((d) => (
             <li key={d.slice(0, 48)}>{d}</li>
           ))}
         </ul>
-        <h3 style={{ marginTop: '1.25rem' }}>Your next deadlines</h3>
+        <h3 style={{ marginTop: '1.25rem' }}>Mga susunod mong deadline</h3>
         {nextDeadlines.length ? (
           <ul className="rules-list">
             {nextDeadlines.map((d, i) => (
               <li key={`${d.standardIso}-${d.form}-${i}`}>
                 <strong>{formatDeadlineDate(d.date)}</strong> — {d.form}: {d.title}
-                {d.moved ? <span className="stat-note"> (standard date {d.standardIso} fell on a weekend)</span> : null}
+                {d.moved ? <span className="stat-note"> (natapat sa weekend ang regular na petsa)</span> : null}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="stat-note">No deadline of this type in the next 14 months — see the full calendar above.</p>
+          <p className="stat-note">Wala pang deadline ng ganitong uri sa susunod na 14 na buwan — tingnan ang buong calendar sa itaas.</p>
         )}
         <button type="button" className="btn btn-outline" onClick={downloadChecklist}>
-          Download this checklist (.txt) — for your bookkeeper
+          I-download ang checklist (.txt) — para sa bookkeeper o CPA mo
         </button>
         <p className="stat-note">
-          Deadlines follow the standard NIRC dates in the BIR Interactive Tax Calendar (weekends moved to the next
-          working day; holidays/extensions can move them — BIR Tax Reminder is authoritative). Annual returns use eFPS
-          for enrolled taxpayers and the offline eBIRForms package otherwise, per RMC No. 20-2026 guidelines; audited-FS
-          attachments go through eAFS within the period BIR announces after the April filing (recent years: about 15
-          days), and SEC submissions follow the SEC’s staggered schedule. This guide is general information, not tax
-          advice — confirm your class (audit thresholds, fiscal year, eFPS mandate) with your RDO or a CPA.
+          Ang deadlines dito ay sumusunod sa regular na petsa ng Tax Code (NIRC) sa BIR Interactive Tax Calendar.
+          Kung weekend ang petsa, lilipat sa susunod na working day; puwede pang gumalaw dahil sa holidays o extension —
+          ang BIR Tax Reminder ang masusunod. Ang annual returns ay sa eFPS kung enrolled ka, o sa offline eBIRForms
+          kung hindi, ayon sa RMC No. 20-2026; ang audited financial statements ay ipinapasa sa eAFS sa loob ng panahong
+          iaanunsyo ng BIR pagkatapos ng April filing (mga nakaraang taon: mga 15 araw), at ang SEC submissions ay
+          ayon sa staggered schedule ng SEC. Gabay lang ito at hindi tax advice — i-confirm ang classification mo
+          (audit threshold, fiscal year, eFPS mandate) sa RDO mo o sa CPA.
         </p>
       </div>
     </section>
@@ -1104,7 +1105,7 @@ export function BirPage() {
         <nav className="chip-row" aria-label="Sections on this page">
           <a className="chip-btn" href="#rdo-finder-heading">RDO finder</a>
           <a className="chip-btn" href="#deadlines-heading">Deadlines</a>
-          <a className="chip-btn" href="#season-heading">Tax season prep</a>
+          <a className="chip-btn" href="#season-heading">Maghanda sa tax season</a>
           <a className="chip-btn" href="#calculators-heading">Calculators</a>
           <a className="chip-btn" href="#forms-heading">Forms & eServices</a>
           <a className="chip-btn" href="#collections-heading">QC collections</a>

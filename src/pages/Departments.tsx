@@ -278,7 +278,7 @@ export function DepartmentsPage() {
             ) : (
               <div className="empty-state">
                 <p>
-                  <strong>No offices match.</strong> Try a different name or category.
+                  <strong>Walang offices na tumugma.</strong> Subukan ang ibang pangalan o category.
                 </p>
                 <button
                   type="button"

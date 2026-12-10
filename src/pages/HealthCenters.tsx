@@ -121,7 +121,7 @@ export function HealthCentersPage() {
               </div>
             ) : (
               <div className="empty-state">
-                <h2>No health centers match that search</h2>
+                <h2>Walang health centers na tumugma sa search</h2>
                 <p>Try a barangay name or a shorter keyword.</p>
                 <button type="button" className="btn btn-primary" onClick={() => setQuery('')}>
                   Clear search

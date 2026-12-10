@@ -371,7 +371,7 @@ function IssuancesSection() {
             </div>
           ) : (
             <div className="empty-state">
-              <h2>No issuances match</h2>
+              <h2>Walang issuances na tumugma</h2>
               <p>Try a different search, type, or term.</p>
               <button
                 type="button"
@@ -676,7 +676,7 @@ export function PublicNoticesPage() {
               </div>
             ) : (
               <div className="empty-state">
-                <h2>No notices match</h2>
+                <h2>Walang notices na tumugma</h2>
                 <p>Try a different search, category, or status.</p>
                 <button
                   type="button"

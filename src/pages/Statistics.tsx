@@ -32,10 +32,10 @@ export function Statistics() {
     <div className="page">
       <div className="container">
         <p className="eyebrow eyebrow-dark">Statistics</p>
-        <h1>Quezon City at a Glance</h1>
+        <h1>Quezon City sa Maikling Tingin (at a Glance)</h1>
         <p className="page-lede">
-          Key figures for the city from the Philippine Statistics Authority, plus the FY2027 national
-          budget in scope figures from the BetterGov.ph Budget API.
+          Mga pangunahing numero ng lungsod mula sa Philippine Statistics Authority, plus ang
+          FY2027 national budget in-scope figures mula sa BetterGov.ph Budget API.
         </p>
 
         <div className="stat-grid">
@@ -48,7 +48,7 @@ export function Statistics() {
           ))}
         </div>
 
-        <h2 id="population" className="page-h2">Population growth</h2>
+        <h2 id="population" className="page-h2">Paglago ng populasyon</h2>
         <div className="chart-card">
           {POPULATION_SERIES.map((p) => (
             <div key={p.year} className="bar-row">
@@ -63,9 +63,9 @@ export function Statistics() {
             </div>
           ))}
           <p className="stat-note">
-            The most populous city in NCR in both the 2020 Census (2,960,048) and the 2024 POPCEN
-            estimate (3,084,270 via PSA PSGC). Commonwealth and Batasan Hills are among the most
-            populous barangays in NCR.
+            Ang pinakamalaking populasyon sa NCR sa 2020 Census (2,960,048) at 2024 POPCEN
+            estimate (3,084,270 via PSA PSGC) pareho. Kabilang ang Commonwealth at Batasan Hills
+            sa mga barangay na may pinakamalaking populasyon sa NCR.
           </p>
         </div>
 
@@ -185,17 +185,18 @@ export function Statistics() {
                 </table>
               </div>
               <p className="stat-note">
-                Scope: DPWH lines under Quezon City&apos;s two district engineering offices plus lines
-                whose titles name Quezon City (NCR). Amounts are as published, not spending.
+                Scope: DPWH lines na nasa ilalim ng dalawang district engineering offices ng
+                Quezon City plus lines na may Quezon City sa title (NCR). Ang amounts ay ayon sa
+                inilathala, hindi spending.
               </p>
             </>
           )}
         </div>
 
-        <h2 id="nep-ncr" className="page-h2">NEP 2027 by Department — National Capital Region</h2>
+        <h2 id="nep-ncr" className="page-h2">NEP 2027 ayon sa Department — National Capital Region</h2>
         <p className="page-lede" style={{ marginBottom: '1rem' }}>
-          The 2027 National Expenditure Program amounts listed under NCR (region 13), by department.
-          Region figures are not Quezon City-only allocations.
+          Ang 2027 National Expenditure Program amounts na nakalista sa ilalim ng NCR (region 13),
+          ayon sa department. Ang region figures ay hindi Quezon City-only allocations.
         </p>
         {nep.loading && (
           <div className="skeleton" aria-busy="true" aria-label="Loading NEP regional figures">
@@ -205,10 +206,10 @@ export function Statistics() {
         {nep.error && (
           <div className="alert-error" role="alert">
             <p>
-              <strong>NEP regional figures unavailable right now.</strong> {nep.error}
+              <strong>Hindi available ngayon ang NEP regional figures.</strong> {nep.error}
             </p>
             <button type="button" className="btn btn-primary" onClick={nep.retry}>
-              Try again
+              Subukan ulit
             </button>
           </div>
         )}
@@ -230,7 +231,7 @@ export function Statistics() {
             </div>
             <div className="table-wrap">
               <table className="data-table">
-                <caption>Top departments by NEP 2027 amount listed under NCR (region 13)</caption>
+                <caption>Mga nangungunang departments ayon sa NEP 2027 amount na nakalista sa NCR (region 13)</caption>
                 <thead>
                   <tr>
                     <th scope="col">Department</th>
@@ -252,17 +253,17 @@ export function Statistics() {
               </table>
             </div>
             <p className="stat-note">
-              NEP is the President&apos;s 2027 proposal, compared with the 2026 GAA baseline as
-              published — not spending.
+              Ang NEP ay 2027 proposal ng Presidente, inihambing sa 2026 GAA baseline ayon sa
+              inilathala — hindi spending.
             </p>
           </>
         )}
 
-        <h2 className="page-h2">Sources</h2>
+        <h2 className="page-h2">Mga source</h2>
         <ul className="rules-list">
-          <li>Population, barangays, density: PSA 2020 Census of Population and Housing; 2024 estimate from PSA PSGC (2024 POPCEN).</li>
-          <li>Land area 171.71 km² and income class: PSA PSGC / PhilAtlas (derived from PSA).</li>
-          <li>Budget figures: BetterGov.ph Budget API (live), same data as the budget portal.</li>
+          <li>Populasyon, barangays, density: PSA 2020 Census of Population and Housing; 2024 estimate mula sa PSA PSGC (2024 POPCEN).</li>
+          <li>Land area 171.71 km² at income class: PSA PSGC / PhilAtlas (derived mula sa PSA).</li>
+          <li>Budget figures: BetterGov.ph Budget API (live), parehong data ng budget portal.</li>
         </ul>
       </div>
     </div>

@@ -101,7 +101,7 @@ export function CouncilorDetail() {
       <div className="page">
         <div className="container narrow">
           <p className="eyebrow eyebrow-dark">City Council</p>
-          <h1>Councilor not found</h1>
+          <h1>Councilor hindi nakita</h1>
           <p className="page-lede">
             {state.error
               ? `Loading failed: ${state.error}`

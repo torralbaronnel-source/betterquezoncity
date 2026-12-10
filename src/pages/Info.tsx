@@ -15,77 +15,79 @@ const TITLES: Record<InfoKind, string> = {
 function FaqContent() {
   return (
     <>
-      <h2>Is this an official Quezon City Government website?</h2>
+      <h2>Opisyal ba itong website ng Quezon City Government?</h2>
       <p>
-        No. Better Quezon City is an independent, community-run transparency portal. It is not
-        affiliated with or endorsed by the Quezon City Government. For official transactions, use{' '}
-        <a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">quezoncity.gov.ph</a> or{' '}
+        Hindi. Ang Better Quezon City ay isang independent, community-run na transparency portal.
+        Hindi ito affiliated o endorsed ng Quezon City Government. Para sa opisyal na transactions,
+        gamitin ang{' '}
+        <a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">quezoncity.gov.ph</a> o{' '}
         <a href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">QC E-Services</a>.
       </p>
-      <h2>Where do the budget figures come from?</h2>
+      <h2>Saan galing ang budget figures?</h2>
       <p>
-        All budget amounts come live from the{' '}
+        Lahat ng budget amounts ay live na kinukuha mula sa{' '}
         <a href="https://budget.bettergov.ph/docs" target="_blank" rel="noreferrer">BetterGov.ph Budget API</a> —
-        the same data behind budget.bettergov.ph and the{' '}
-        <a href={BUDGET_PORTAL_URL} target="_blank" rel="noreferrer">Quezon City budget portal</a>. This
-        site has no database of its own; figures are fetched as published in the 2027 NEP and House
-        Bill 10858, and enacted budgets 2020–2026.
+        ang parehong data sa likod ng budget.bettergov.ph at ng{' '}
+        <a href={BUDGET_PORTAL_URL} target="_blank" rel="noreferrer">Quezon City budget portal</a>. Walang
+        sariling database ang site na ito; ang figures ay kinukuha ayon sa inilathala sa 2027 NEP at
+        House Bill 10858, at enacted budgets 2020–2026.
       </p>
-      <h2>Why do the NEP and the House bill totals differ?</h2>
+      <h2>Bakit magkaiba ang totals ng NEP at ng House bill?</h2>
       <p>
-        They are two versions of one budget: the NEP is the President&apos;s proposal, the House bill is
-        Congress&apos;s version. We compare them line by line and never add them together. A project found
-        in only one version is a candidate to check — not a confirmed insertion or deletion.
+        Dalawang version ito ng iisang budget: ang NEP ay proposal ng Presidente, ang House bill ay
+        version ng Congress. Iniikompara namin ito line by line at hindi kailanman pinagsasama-sama.
+        Ang project na makikita lang sa isang version ay candidate na i-check — hindi ito kumpirmadong
+        insertion o deletion.
       </p>
-      <h2>What does a dash (—) mean?</h2>
-      <p>It means that document has no such line. It never means zero pesos.</p>
-      <h2>Where do the service guides and news come from?</h2>
+      <h2>Ano ang ibig sabihin ng dash (—)?</h2>
+      <p>Ibig sabihin, walang ganung line sa dokumentong iyon. Hindi ito kailanman nangangahulugang zero pesos.</p>
+      <h2>Saan galing ang service guides at news?</h2>
       <p>
-        Guides and news articles are synced from the official Quezon City Government website
-        (quezoncity.gov.ph) into this portal, so you can read them here without leaving the site.
-        Each guide shows its source link and last-updated date from the city site. Budget figures
-        are fetched live from the BetterGov.ph Budget API.
+        Ang guides at news articles ay naka-sync mula sa opisyal na website ng Quezon City Government
+        (quezoncity.gov.ph) papunta sa portal na ito, para mabasa mo rito nang hindi umaalis sa site.
+        Bawat guide ay may source link at last-updated date mula sa city site. Ang budget figures ay
+        live na kinukuha mula sa BetterGov.ph Budget API.
       </p>
-      <h2>How do you avoid simply repeating the city government?</h2>
+      <h2>Paano ninyo iniiwasang ulitin lang ang sinasabi ng city government?</h2>
       <p>
-        Mirrored city content is labeled <strong>“LGU-published”</strong> on the page itself:
-        requirements, program descriptions, and achievement claims are the city government&apos;s
-        own statements, presented here for readability without endorsement and without independent
-        verification. Accountability records come from national sources instead — Commission on
-        Audit opinions and reports, the DILG Full Disclosure Policy Portal, COMELEC election
-        results (including defeated candidates), PSA census/PSGC figures, DBM salary schedules,
-        BIR data, PhilGEPS awards, and the BetterGov.ph Budget API. Where only the LGU publishes a
-        figure (for example, barangay registry counts), the page says so. Corrections with an
-        authoritative source link are welcome via GitHub.
+        Ang naka-mirror na city content ay may label na <strong>“LGU-published”</strong> sa page mismo:
+        ang requirements, program descriptions, at achievement claims ay sariling pahayag ng city
+        government, ipinakita rito para madaling basahin nang walang endorsement at walang independent
+        verification. Ang accountability records ay mula sa national sources — Commission on Audit
+        opinions at reports, DILG Full Disclosure Policy Portal, COMELEC election results (kasama ang
+        mga natalong kandidato), PSA census/PSGC figures, DBM salary schedules, BIR data, PhilGEPS
+        awards, at BetterGov.ph Budget API. Kung LGU lang ang naglalathala ng figure (halimbawa,
+        barangay registry counts), sinasabi ito sa page. Tumatanggap kami ng corrections na may
+        authoritative source link sa pamamagitan ng GitHub.
       </p>
-      <h2>Is everything free for public use?</h2>
+      <h2>Libre ba ang lahat para sa public use?</h2>
       <p>
-        Yes — this is a transparency portal in all of its existence: no account, no paywall, no ads,
-        no tracking (see the Privacy Policy). Reading, searching, and downloading the data tables
-        (CSV buttons on the Procurement, BIR Taxes, Elections, and Former Officials pages) are free
-        for public reuse. Please attribute the original source named on each page (e.g., COMELEC,
-        COA, BIR, BetterGov.ph APIs, quezoncity.gov.ph for LGU-published text). The portal&apos;s own
-        code is MIT-licensed (see the repository LICENSE); government records themselves belong to
-        the publishing agency. Personal data is minimized: only public office contacts and
-        publicly released records (e.g., SALN figures or redacted Ombudsman copies) are shown —
-        never private home addresses or documents obtained outside public release.
+        Oo — transparency portal ito sa buong pagkatao nito: walang account, walang paywall, walang
+        ads, walang tracking (tingnan ang Privacy Policy). Libre ang pagbabasa, pag-search, at
+        pag-download ng data tables (CSV buttons sa Procurement, BIR Taxes, Elections, at Former
+        Officials pages) para sa public reuse. Pakilagyan ng attribution ang orihinal na source na
+        nakasaad sa bawat page (hal. COMELEC, COA, BIR, BetterGov.ph APIs, quezoncity.gov.ph para sa
+        LGU-published text). Ang sariling code ng portal ay MIT-licensed (tingnan ang repository
+        LICENSE); ang government records mismo ay pag-aari ng publishing agency. Minimized ang
+        personal data: public office contacts at publicly released records lang ang ipinapakita
+        (hal. SALN figures o redacted Ombudsman copies) — hindi kailanman private home addresses o
+        documents na nakuha sa labas ng public release.
       </p>
-      <h2>How much does this portal cost?</h2>
+      <h2>Magkano ang gastos sa portal na ito?</h2>
       <p>
-        Nothing to the public: it is volunteer-run and free to access — cost to the people of Quezon
-        City is ₱0. If you support the work, you can support the maintainer through the link in the
-        footer.
+        Walang gastos ang publiko: volunteer-run ito at libre ang access — ₱0 ang gastos ng mga taga-
+        Quezon City. Kung gusto mong suportahan ang trabaho, puwede mong suportahan ang maintainer sa
+        pamamagitan ng link sa footer.
       </p>
-      <h2>How do I report a problem or suggest a correction?</h2>
+      <h2>Paano ako magre-report ng problema o magsu-suggest ng correction?</h2>
       <p>
-        For city services and concerns, contact the city directly (see the Contact page, or dial QC
-        Helpline 122). For this portal itself — wrong or outdated information, broken pages,
-        datasets to add, verified records, or change requests — use the{' '}
-        <Link to="/feedback">Send a Correction or Dataset</Link> page — public GitHub forms for
-        ordinary submissions, or a direct email to the maintainer (
-        <a href={`mailto:${MAINTAINER_EMAIL}`}>{MAINTAINER_EMAIL}</a>) when the matter is
-        confidential. Submissions are checked against the cited source before anything is
-        changed.
+        Para sa city services at concerns, kontakin ang city nang diretso (tingnan ang Contact page,
+        o i-dial ang QC Helpline 122). Para sa portal mismo — maling o lumang information, sirang
+        pages, datasets na idadagdag, verified records, o change requests — gamitin ang{' '}
+        <Link to="/feedback">Send a Correction or Dataset</Link> page — public GitHub forms para sa
+        ordinary submissions, o direktang e-mail sa maintainer (
+        <a href={`mailto:${MAINTAINER_EMAIL}`}>{MAINTAINER_EMAIL}</a>) kung confidential ang usapan.
+        Chine-check ang submissions laban sa cited source bago baguhin ang anuman.
       </p>
     </>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   IconExternal,
@@ -18,7 +18,7 @@ import {
 } from '../lib/api';
 import { downloadCsv } from '../lib/csv';
 import { BARANGAY_DISTRICT, DISTRICT_LABELS } from '../data/qc-districts';
-import { formatDate } from '../lib/qcContent';
+import { formatDate, loadIssuancesPayload } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 import { safeHref } from '../lib/url';
 
@@ -26,6 +26,58 @@ const OFFICE_DISTRICTS: Record<string, string> = {
   [QC_OFFICES[0]]: 'Serves Districts 1, 2, 5, and 6 — shared total, never split.',
   [QC_OFFICES[1]]: 'Serves Districts 3 and 4 — shared total, never split.',
 };
+
+/** QC LGU's own annual budget ordinances, from the synced legislative
+ *  issuances snapshot. Documents only — amounts live in the official
+ *  ordinance PDFs at the source links; nothing is parsed or estimated here. */
+function LguBudgetDocs() {
+  const issuances = useAsync(loadIssuancesPayload);
+  const docs = useMemo(() => {
+    const items = issuances.data?.items ?? [];
+    return items
+      .filter((r) => /APPROVING THE ANNUAL BUDGET OF THE QUEZON CITY GOVERNMENT|Annual Budget\s*[-–—]\s*FY/i.test(r.title))
+      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+  }, [issuances.data]);
+  const cleanTitle = (t: string) =>
+    t
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&ldquo;/g, '“')
+      .replace(/&rdquo;/g, '”')
+      .replace(/&rsquo;/g, '’')
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .trim();
+  return (
+    <section aria-labelledby="lgu-budget-docs-h">
+      <h2 id="lgu-budget-docs-h" className="page-h2">Sariling budget ng QC LGU — mga dokumento</h2>
+      <p className="stat-note">
+        Ang mga ito ay ang annual budget ordinances ng Quezon City Government mismo (local budget),
+        mula sa legislative issuances snapshot. Ang amounts ay nasa mismong ordinance documents ng
+        lungsod — naka-link sa bawat item — at hindi naka-parse dito. Para sa buong listahan, tingnan ang{' '}
+        <Link to="/public-notices">Public Notices</Link>.
+      </p>
+      {issuances.loading && <p aria-busy="true">Kinukuha ang issuances…</p>}
+      {issuances.error && <p className="stat-note">Hindi ma-load ang issuances ngayon: {issuances.error}</p>}
+      {docs.length > 0 && (
+        <ul className="rules-list">
+          {docs.map((d) => (
+            <li key={`${d.title}-${d.date ?? ''}`}>
+              {formatDate(d.date)} —{' '}
+              {safeHref(d.url) ? (
+                <a href={safeHref(d.url)} target="_blank" rel="noreferrer">
+                  {cleanTitle(d.title)} <IconExternal size={14} />
+                </a>
+              ) : (
+                cleanTitle(d.title)
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 function HearingsSection() {
   const first = useAsync(() => searchHearings('Quezon City', 0, 10));
@@ -443,6 +495,8 @@ export function Budget() {
               <li>Ang shared DPWH office (Tier B) ay nagsisilbi sa ilang districts; ang pera nito ay ipinapakita nang isang beses, buo — hindi kailanman hinahati.</li>
               <li>Ang enacted budgets 2020–2026 ay appropriations (awtoridad gumastos), hindi spending, at hindi kailanman idinaragdag sa 2027 versions.</li>
             </ul>
+
+            <LguBudgetDocs />
 
             <details className="queries-details">
               <summary>Queries behind these figures</summary>

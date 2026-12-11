@@ -79,7 +79,7 @@ const BUDGET_PORTAL = 'https://quezon-city-budget.lovable.app';
  * (the printed letter URL uses betterquezoncity.org). */
 function LetterRedirect() {
   const { slug } = useParams();
-  const to = slug ? `${BUDGET_PORTAL}/letter/${slug}` : `${BUDGET_PORTAL}/letter`;
+  const to = slug ? `${BUDGET_PORTAL}/letter/${encodeURIComponent(slug)}` : `${BUDGET_PORTAL}/letter`;
   useEffect(() => {
     window.location.replace(to);
   }, [to]);

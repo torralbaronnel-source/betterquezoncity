@@ -186,7 +186,7 @@ export function sanitizeQcHtml(html: string): string {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc
     .querySelectorAll(
-      'script, style, iframe, object, embed, form, button, input, select, textarea, svg, video, audio, noscript, base, link, meta, title',
+      'script, style, iframe, object, embed, form, button, input, select, textarea, svg, math, video, audio, noscript, base, link, meta, title',
     )
     .forEach((el) => el.remove());
   doc.querySelectorAll('*').forEach((el) => {
@@ -196,13 +196,17 @@ export function sanitizeQcHtml(html: string): string {
         el.removeAttribute(attr.name);
         continue;
       }
-      if (['href', 'src', 'action', 'formaction', 'xlink:href', 'poster', 'cite'].includes(name)) {
+      if (['href', 'src', 'srcset', 'action', 'formaction', 'xlink:href', 'poster', 'cite'].includes(name)) {
         const cleaned = attr.value.replace(/[\u0000-\u0020\u007f]+/g, '').toLowerCase();
         const isDataImage = name === 'src' && cleaned.startsWith('data:image/');
         if (!isDataImage && /^(javascript|vbscript|livescript|data):/.test(cleaned)) {
           el.removeAttribute(attr.name);
         }
       }
+    }
+    // Synced links that open a new tab must not get window.opener access.
+    if (el.tagName === 'A' && el.getAttribute('target') === '_blank') {
+      el.setAttribute('rel', 'noopener noreferrer');
     }
   });
   return doc.body.innerHTML;

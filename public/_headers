@@ -1,0 +1,15 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://budget.bettergov.ph https://data.bettergov.ph https://search2.bettergov.ph https://api.open-meteo.com https://open.er-api.com https://huggingface.co; frame-src https://www.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/qc-data/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/qc-media/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

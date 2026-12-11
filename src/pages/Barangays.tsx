@@ -8,6 +8,7 @@ import { formatPhp } from '../lib/api';
 import { downloadCsv } from '../lib/csv';
 import { formatDate, loadBarangaysPayload, loadPsa2024Payload, type QcBarangay } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
+import { safeHref } from '../lib/url';
 
 function telHref(phone: string): string {
   return `tel:${phone.replace(/[^+\d]/g, '')}`;
@@ -229,7 +230,7 @@ export function BarangayDetailPage() {
         <h1>{b.name}</h1>
         <p className="article-meta">
           Synced from{' '}
-          <a href={b.url} target="_blank" rel="noreferrer">
+          <a href={safeHref(b.url)} target="_blank" rel="noreferrer">
             quezoncity.gov.ph <IconExternal size={14} />
           </a>{' '}
           · snapshot synced {formatDate(data.data?.fetchedAt)}
@@ -442,7 +443,7 @@ export function BarangayDetailPage() {
         </p>
         <p className="stat-note">
           Always confirm details on the{' '}
-          <a href={b.url} target="_blank" rel="noreferrer">
+          <a href={safeHref(b.url)} target="_blank" rel="noreferrer">
             official barangay page <IconExternal size={14} />
           </a>
           .

@@ -20,6 +20,7 @@ import { downloadCsv } from '../lib/csv';
 import { BARANGAY_DISTRICT, DISTRICT_LABELS } from '../data/qc-districts';
 import { formatDate } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
+import { safeHref } from '../lib/url';
 
 const OFFICE_DISTRICTS: Record<string, string> = {
   [QC_OFFICES[0]]: 'Serves Districts 1, 2, 5, and 6 — shared total, never split.',
@@ -96,13 +97,13 @@ function HearingsSection() {
                     </p>
                     <cite>
                       — {h.moments[0].speaker} ·{' '}
-                      <a href={h.moments[0].url} target="_blank" rel="noreferrer">
+                      <a href={safeHref(h.moments[0].url)} target="_blank" rel="noreferrer">
                         {h.moments[0].timestamp} ↗
                       </a>
                     </cite>
                   </blockquote>
                 )}
-                <a className="card-link" href={h.pageUrl} target="_blank" rel="noreferrer">
+                <a className="card-link" href={safeHref(h.pageUrl)} target="_blank" rel="noreferrer">
                   Full deliberation record <IconExternal size={16} />
                 </a>
               </article>
@@ -244,7 +245,7 @@ function HouseOnlySection({ projects }: { projects: ProjectRow[] }) {
                   </td>
                   <td>
                     {pdf ? (
-                      <a href={pdf} target="_blank" rel="noreferrer">
+                      <a href={safeHref(pdf)} target="_blank" rel="noreferrer">
                         HB 10858 <IconExternal size={14} />
                       </a>
                     ) : (
@@ -467,7 +468,7 @@ export function Budget() {
                     <p>{d.body}</p>
                     {d.url && (
                       <p>
-                        <a href={d.url} target="_blank" rel="noreferrer">
+                        <a href={safeHref(d.url)} target="_blank" rel="noreferrer">
                           Read more <IconExternal size={14} />
                         </a>
                       </p>

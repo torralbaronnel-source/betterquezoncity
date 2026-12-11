@@ -13,6 +13,7 @@ import {
   type QcNewsItem,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
+import { safeHref } from '../lib/url';
 
 type ArticleItem = QcGuide | QcNewsItem;
 
@@ -385,7 +386,7 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
         <h1>{item.title}</h1>
         <p className="article-meta">
           Na-update {formatDate(dateIso)} · Source:{' '}
-          <a href={item.url} target="_blank" rel="noreferrer">
+          <a href={safeHref(item.url)} target="_blank" rel="noreferrer">
             quezoncity.gov.ph <IconExternal size={14} />
           </a>
         </p>
@@ -416,7 +417,7 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
           <p>
             Hindi available ang buong text ng article na ito sa kasalukuyang snapshot. Basahin ito sa
             opisyal na site:{' '}
-            <a href={item.url} target="_blank" rel="noreferrer">
+            <a href={safeHref(item.url)} target="_blank" rel="noreferrer">
               quezoncity.gov.ph <IconExternal size={14} />
             </a>
           </p>

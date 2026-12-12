@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { IconExternal } from '../components/icons';
+import { safeHref } from '../lib/url';
 
 /**
  * /pwd-verification — helper page for business owners/cashiers verifying
@@ -64,6 +65,11 @@ export function PwdVerificationPage() {
               <label htmlFor="pwd-id-input">
                 <strong>ID Number sa PWD card</strong>
               </label>
+              <p id="pwd-id-hint" className="stat-note" style={{ marginTop: '0.25rem' }}>
+                I-type nang eksakto ayon sa card (kasama ang dashes). Format ng DOH: RR-PPMM-BBB-NNNNNNN
+                — kung 5 digits lang ang sequential number sa card, subukan munang lagyan ng “00” sa unahan
+                ng sequential part (hal. 05-001-0000001).
+              </p>
               <div className="toolbar" style={{ marginTop: '0.5rem' }}>
                 <input
                   id="pwd-id-input"
@@ -73,15 +79,19 @@ export function PwdVerificationPage() {
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
+                  aria-describedby="pwd-id-hint"
+                  aria-invalid={error ? true : undefined}
+                  style={{ minHeight: '3.5rem', fontSize: '1.125rem' }}
                   placeholder="Hal. 05-001-0000001"
                   value={pwdId}
                   onChange={(e) => setPwdId(e.target.value)}
                 />
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="btn btn-primary" style={{ minHeight: '3.5rem', fontSize: '1.05rem' }}>
                   I-verify sa DOH ↗
                 </button>
                 <a
                   className="btn btn-outline"
+                  style={{ minHeight: '3.5rem', display: 'inline-flex', alignItems: 'center' }}
                   href={DOH_VERIFY_BASE}
                   target="_blank"
                   rel="noreferrer"
@@ -124,10 +134,12 @@ export function PwdVerificationPage() {
                 nakalagay na “Died” na petsa, hindi na ito magagamit ng ibang tao.
               </li>
               <li>
-                <strong>“No records found”?</strong> I-double-check ang digits na tinipa. Kung wala
-                pa rin, sabihin nang magalang at i-suggest na ipaayos muna ng cardholder sa issuing
-                LGU (MSWDO) ang record — ayon mismo sa mensahe ng DOH: “Please proceed to your issuing
-                LGU for assistance.” Huwag i-assume na peke agad ang card.
+                <strong>“No records found”?</strong> Hindi ito ibig sabihin na peke ang card. Ayon sa
+                DOH: maaaring hindi pa na-upload ng issuing LGU ang record, o mali ang format ng ID
+                number na na-type. I-check muna ang digits at format (kasama ang “00” trick para sa
+                5-digit sequential numbers), tapos makipag-ugnayan sa <strong>PDAO ng LGU na
+                nag-issue</strong> — sila ang makakapag-confirm kung naka-register na ang ID sa DOH
+                registry o kung paano ito ilalagay nang tama.
               </li>
             </ol>
           </div>
@@ -141,6 +153,36 @@ export function PwdVerificationPage() {
               <li>Huwag i-record, i-photocopy, o i-screenshot ang ID number at resulta maliban kung talagang kailangan ng inyong records para sa discount reporting — at itago ito nang secure.</li>
               <li>Huwag ipadala ang ID number sa chat, email, o social media. Ang verification tool na ito ay hindi nagse-save ng anumang inilalagay mo.</li>
               <li>Ang tool na ito ay gabay lang at hindi ito ang DOH, BIR, o DTI — ang official verification ay nasa DOH page, at ang discount rules ay ayon sa batas at sa inyong manager/accountant.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="pwd-fallback-h">
+          <h2 id="pwd-fallback-h" className="page-h2">Kung hindi ma-access ang DOH site</h2>
+          <div className="chart-card">
+            <p>
+              Ang DOH verification page ay maaaring mabagal o maharangan sa ilang network. Hindi mo
+              kailangang pumunta sa DOH para lang mag-verify — puwede ring tumawag o bumisita sa
+              issuing office:
+            </p>
+            <ul className="rules-list">
+              <li>
+                <strong>QC PDAO (Persons with Disability Affairs Office):</strong> (02) 8988-4242
+                locals 8123 / 7809, PDAO@quezoncity.gov.ph — Ground Floor, Community Center, QC Hall
+                Compound, Diliman; may PDAO desks din sa District Action Offices (walk-in PWD ID
+                registration/verification services).
+              </li>
+              <li>
+                <strong>Hindi QC ang nag-issue ng card?</strong> Ang PDAO/MSWDO ng LGU na nag-issue —
+                sila ang nagre-register ng PWDs sa DOH registry at makakapag-confirm ng format at
+                registration status (ayon sa DOH).
+              </li>
+              <li>
+                <strong>Mahalagang malaman:</strong> Ayon sa DOH, wala itong inilabas na memorandum na
+                nag-uutos sa establishments na i-validate muna sa registry bago bigyan ng PWD
+                discount. Ang registry check ay tool laban sa pekeng IDs — ang kawalan ng record ay
+                hindi nangangahulugang invalid ang card (tulad ng nakalagay sa itaas).
+              </li>
             </ul>
           </div>
         </section>
@@ -163,6 +205,19 @@ export function PwdVerificationPage() {
             fetch at iframe embedding (X-Frame-Options/CORS), at frontend-only ang portal na ito
             kaya walang server proxy. Ang pre-filled new-tab link ang pinakamalapit na magagawa
             nang hindi dumadaan sa amin ang ID number.
+          </li>
+          <li>
+            DOH guidance sa “no records found” at ID format: DOH advisory via{' '}
+            <a href={safeHref('https://caro.doh.gov.ph/mahalagang-paalala-para-sa-mga-pwd-id-holders/')} target="_blank" rel="noreferrer">
+              DOH CAR — Paalala para sa PWD ID holders <IconExternal size={14} />
+            </a>{' '}
+            (i-verify ang format, makipag-ugnayan sa PDAO ng issuing LGU).
+          </li>
+          <li>
+            QC PDAO: <a href="https://quezoncity.gov.ph/departments/persons-with-disability-affairs-office/" target="_blank" rel="noreferrer">
+              quezoncity.gov.ph — Persons with Disability Affairs Office <IconExternal size={14} />
+            </a>{' '}
+            ((02) 8988-4242 locals 8123/7809, PDAO@quezoncity.gov.ph).
           </li>
           <li>
             Na-verify ang DOH page behavior noong December 2026 (masked results, “No records found —

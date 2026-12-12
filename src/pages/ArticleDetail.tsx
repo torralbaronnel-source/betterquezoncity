@@ -14,6 +14,7 @@ import {
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 import { safeHref } from '../lib/url';
+import { MedicalAssistancePage } from './MedicalAssistance';
 
 type ArticleItem = QcGuide | QcNewsItem;
 
@@ -323,6 +324,12 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
   const state = useAsync(() => loadArticle(kind, slug), [kind, slug]);
   const backTo = kind === 'guide' ? '/services' : '/news';
   const backLabel = kind === 'guide' ? 'All service guides' : 'All city news';
+
+  // Portal-owned guide (scripts/portal-guides.json): rendered by its own
+  // page component instead of the LGU guide body.
+  if (kind === 'guide' && slug === 'medical-assistance') {
+    return <MedicalAssistancePage />;
+  }
 
   if (state.loading) {
     return (

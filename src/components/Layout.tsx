@@ -55,6 +55,7 @@ const NAV: NavEntry[] = [
       { label: 'Health centers directory', to: '/health-centers' },
       { label: 'Medical assistance guide', to: '/services/medical-assistance' },
       { label: 'BIR taxes & RDO finder', to: '/bir' },
+      { label: 'PWD ID verification (businesses)', to: '/pwd-verification' },
     ],
   },
   {
@@ -372,6 +373,7 @@ export function Layout() {
               <li><Link to="/government/barangays">Barangay Directory</Link></li>
               <li><Link to="/health-centers">Health Centers</Link></li>
               <li><Link to="/services/medical-assistance">Medical Assistance</Link></li>
+              <li><Link to="/pwd-verification">PWD ID Verification</Link></li>
               <li><Link to="/budget">Budget &amp; Transparency</Link></li>
               <li><Link to="/procurement">Procurement Contracts</Link></li>
               <li><Link to="/statistics">Statistics</Link></li>

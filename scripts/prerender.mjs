@@ -110,7 +110,7 @@ const PREFIX = [
   { re: /^\/government\/(vice-mayor|city-secretary|official)\//, title: 'City Official Profile', description: 'Quezon City official profile: term record, salary schedule, SALN status, and cited public records.' },
   { re: /^\/news\//, title: 'City News', description: 'Quezon City government news article synced from quezoncity.gov.ph, labeled LGU-published.' },
   { re: /^\/letter\//, title: 'Letter to Your Representative', description: 'Letter to your Quezon City representative on FY2027 DPWH projects, with annexes of inserted, adjusted, and dropped lines — on the budget portal.' },
-  { re: /^\/inside\//, title: 'Quezon City Government Page', description: 'Official Quezon City Government page mirrored for readability and labeled LGU-published; verify against the source page.' },
+  { re: /^\/inside\//, title: 'Mirrored QC Government Page', description: 'Mirrored copy on BetterQuezonCity.org (independent portal — not the official quezoncity.gov.ph site) of an official Quezon City Government page, labeled LGU-published; verify against the source page.' },
 ];
 
 const DEFAULT_DESC =
@@ -147,15 +147,30 @@ const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
 // canonical must point at the original quezoncity.gov.ph URL (duplicate-
 // content consolidation), not at this portal's copy. Map from snapshots.
 const originalByPath = new Map();
+const titleByPath = new Map();
 for (const f of ['qc-pages', 'qc-programs', 'qc-departments']) {
   try {
     const payload = JSON.parse(readFileSync(join(root, 'public', 'qc-data', `${f}.json`), 'utf8'));
     for (const item of payload.items ?? []) {
       if (item?.path && item?.url) originalByPath.set(item.path.replace(/\/$/, ''), item.url);
+      if (item?.path && item?.title) titleByPath.set(item.path.replace(/\/$/, ''), item.title);
     }
   } catch {
     /* snapshot missing — mirrors fall back to self-canonical */
   }
+}
+
+// Mirror shells must not read as official pages in search results: title is
+// the source page's own title + "(Mirror)", description leads with the
+// mirror/not-official framing (mirrors src/lib/seo.ts setMirrorSeo).
+function mirrorMeta(path) {
+  const title = titleByPath.get(path.slice('/inside'.length));
+  if (!title) return null;
+  const shortTitle = title.length > 70 ? `${title.slice(0, 67)}…` : title;
+  return {
+    title: `${title} (Mirror) | Better Quezon City`,
+    description: `Mirror on BetterQuezonCity.org (independent portal — not the official site) of QC Government page “${shortTitle}” — LGU-published; verify at quezoncity.gov.ph.`,
+  };
 }
 const paths = [...sitemap.matchAll(/<loc>(https:\/\/betterquezoncity\.org[^<]*)<\/loc>/g)].map((m) =>
   m[1].replace(SITE, '') || '/',
@@ -175,7 +190,8 @@ for (const rawPath of paths) {
     console.warn(`prerender: skipping unsafe path ${path}`);
     continue;
   }
-  const { title, description } = metaFor(path);
+  const meta = path.startsWith('/inside/') ? (mirrorMeta(path) ?? metaFor(path)) : metaFor(path);
+  const { title, description } = meta;
   const url = `${SITE}${path}`;
   let html = template;
   html = setTitle(html, title);

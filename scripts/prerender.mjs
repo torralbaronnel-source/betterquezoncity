@@ -28,7 +28,7 @@ const LABELS = {
   '/government/barangays': 'Barangay Directory (142)',
   '/departments': 'Department Directory',
   '/health-centers': 'Health Centers Directory',
-  '/medical-assistance': 'Medical Assistance Guide',
+  '/services/medical-assistance': 'Medical Assistance Guide',
   '/bir': 'BIR Taxes & RDO Finder',
   '/budget': 'Budget & Transparency',
   '/letter': 'Write a Letter',
@@ -64,7 +64,7 @@ const EXACT = {
     'Quezon City department directory: 67 offices with official logos where published, categories, mandates, office hours, and contacts from quezoncity.gov.ph.',
   '/health-centers':
     'Quezon City health centers directory: addresses, contact numbers, and locations by district.',
-  '/medical-assistance':
+  '/services/medical-assistance':
     'Medical assistance sa Quezon City: step-by-step para sa QC SSDD, DOH MAIFIP, DSWD AICS, at PCSO MAP — requirements, proseso, at saan unang pupunta, mula sa official program pages.',
   '/bir':
     'BIR in Quezon City: RDO finder for all 142 barangays (RDO 28/38/39/40), tax deadlines, TRAIN calculators, forms, zonal values, and collections data.',

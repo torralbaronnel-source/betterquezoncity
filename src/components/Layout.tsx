@@ -53,7 +53,7 @@ const NAV: NavEntry[] = [
       { label: 'Employment', to: '/services?category=Employment' },
       { label: 'Clearances', to: '/services?category=Clearances' },
       { label: 'Health centers directory', to: '/health-centers' },
-      { label: 'Medical assistance guide', to: '/medical-assistance' },
+      { label: 'Medical assistance guide', to: '/services/medical-assistance' },
       { label: 'BIR taxes & RDO finder', to: '/bir' },
     ],
   },
@@ -371,7 +371,7 @@ export function Layout() {
               <li><Link to="/government">Government</Link></li>
               <li><Link to="/government/barangays">Barangay Directory</Link></li>
               <li><Link to="/health-centers">Health Centers</Link></li>
-              <li><Link to="/medical-assistance">Medical Assistance</Link></li>
+              <li><Link to="/services/medical-assistance">Medical Assistance</Link></li>
               <li><Link to="/budget">Budget &amp; Transparency</Link></li>
               <li><Link to="/procurement">Procurement Contracts</Link></li>
               <li><Link to="/statistics">Statistics</Link></li>

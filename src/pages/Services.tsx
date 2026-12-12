@@ -4,9 +4,9 @@ import { ServiceCard } from '../components/ServiceCard';
 import { IconExternal, IconSearch } from '../components/icons';
 import { OFFICIAL_LINKS } from '../data/qc';
 import {
+  categoryLabel,
   formatDate,
   loadGuidesPayload,
-  primaryCategory,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
@@ -28,8 +28,11 @@ export function Services() {
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
     for (const g of guides) {
-      const label = primaryCategory(g);
-      counts.set(label, (counts.get(label) ?? 0) + 1);
+      // Count a guide under every category it carries (not just its primary),
+      // so multi-category guides (e.g. Health + Assistance) appear under both.
+      for (const label of new Set(g.categories.map(categoryLabel))) {
+        counts.set(label, (counts.get(label) ?? 0) + 1);
+      }
     }
     return [...counts.entries()]
       .map(([label, count]) => ({ label, count }))
@@ -39,7 +42,8 @@ export function Services() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const matches = guides.filter((g) => {
-      const inCategory = category === 'All' || primaryCategory(g) === category;
+      const inCategory =
+        category === 'All' || g.categories.some((c) => categoryLabel(c) === category);
       const inQuery =
         q.length === 0 ||
         g.title.toLowerCase().includes(q) ||

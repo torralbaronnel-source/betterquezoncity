@@ -290,7 +290,26 @@ async function syncGuides() {
       return null;
     }
   });
-  return results.filter(Boolean);
+  return mergePortalGuides(results.filter(Boolean));
+}
+
+// Portal-owned guides (not published by the LGU) live in
+// scripts/portal-guides.json and are merged into every sync so daily syncs
+// never drop them. Their slugs are rendered by dedicated portal pages
+// (see ArticleDetail) rather than the LGU guide body.
+async function mergePortalGuides(items) {
+  try {
+    const raw = await readFile(new URL('./portal-guides.json', import.meta.url), 'utf8');
+    const portal = JSON.parse(raw);
+    const bySlug = new Map(items.map((i) => [i.slug, i]));
+    for (const entry of portal) bySlug.set(entry.slug, entry);
+    const merged = [...bySlug.values()];
+    console.log(`Portal guides: merged ${portal.length} portal-owned entr${portal.length === 1 ? 'y' : 'ies'} (${merged.length} total)`);
+    return merged;
+  } catch (err) {
+    console.warn(`portal-guides merge skipped: ${err.message}`);
+    return items;
+  }
 }
 
 async function syncNews() {

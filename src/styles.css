@@ -32,6 +32,9 @@
   ascent-override: 95%;
   descent-override: 29%;
   line-gap-override: 0%;
+  /* Measured in-browser: Atkinson advances average ~97% of Arial's at the
+     same size, so scale the fallback to match line wraps. */
+  size-adjust: 97%;
 }
 
 :root {
@@ -635,6 +638,18 @@ a:hover {
   display: inline-block;
   text-align: left;
   font-variant-numeric: tabular-nums;
+}
+
+/* Reserved height for filter chip rows while data loads. On narrow screens
+   the real chips wrap to ~4 rows, so the reserve must grow too. */
+.chip-row-reserve {
+  min-height: 5.5rem;
+}
+
+@media (max-width: 640px) {
+  .chip-row-reserve {
+    min-height: 12rem;
+  }
 }
 
 .page-lede {

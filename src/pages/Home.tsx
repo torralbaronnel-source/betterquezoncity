@@ -1,27 +1,17 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ServiceCard } from '../components/ServiceCard';
 import {
   IconArrowRight,
   IconExternal,
-  IconMail,
   IconPhone,
   IconPin,
   IconSearch,
 } from '../components/icons';
 import {
-  BUDGET_PORTAL_URL,
-  HISTORY,
   HOTLINES,
   OFFICIAL_LINKS,
 } from '../data/qc';
-import { MAYOR_SALARY, VICE_MAYOR_SALARY } from '../data/salaries';
-import {
-  formatCompactPhp,
-  formatPhp,
-  getQCScope,
-  getWeather,
-} from '../lib/api';
 import {
   formatDate,
   loadGuidesPayload,
@@ -54,145 +44,37 @@ const FEATURED_SLUGS = [
   'how-to-avail-of-the-pangkabuhayang-qc-program',
 ];
 
-function BudgetSnapshot({ enabled }: { enabled: boolean }) {
-  const scope = useAsync(getQCScope, [], enabled);
+// Below-fold Home sections load as separate chunks only when they approach
+// the viewport; the placeholder reserves height so nothing jumps (CLS) and
+// mobile CPUs skip parsing/executing their code during first paint (LCP/TBT).
+const BudgetSnapshot = lazy(() => import('../components/home/BudgetSnapshot'));
+const HistorySection = lazy(() => import('../components/home/HistorySection'));
+const WeatherMap = lazy(() => import('../components/home/WeatherMap'));
+const LeadershipSection = lazy(() => import('../components/home/LeadershipSection'));
+
+function BelowFold({ minHeight, children }: { minHeight: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '800px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+  if (!near) return <div ref={ref} style={{ minHeight }} aria-hidden="true" />;
   return (
-    <section className="section section-alt" aria-labelledby="budget-snapshot-heading">
-      <div className="container">
-        <div className="section-head">
-          <div>
-            <h2 id="budget-snapshot-heading">FY 2027 budget for Quezon City</h2>
-            <p className="section-sub">
-              Every national-budget project in scope for the city — from the official DPWH offices and
-              project titles, via the BetterGov.ph Budget API.
-            </p>
-          </div>
-          <Link to="/budget" className="btn btn-outline">
-            Budget details <IconArrowRight size={18} />
-          </Link>
-        </div>
-
-        {scope.loading && (
-          <div className="skeleton" aria-busy="true" aria-label="Loading budget figures">
-            <span className="visually-hidden">Loading budget figures from the Budget API…</span>
-          </div>
-        )}
-
-        {scope.error && (
-          <div className="alert-error" role="alert">
-            <p>
-              <strong>Budget figures unavailable right now.</strong> {scope.error}
-            </p>
-            <button type="button" className="btn btn-primary" onClick={scope.retry}>
-              Try again
-            </button>
-          </div>
-        )}
-
-        {scope.data && (
-          <>
-            <p className="budget-lede">
-              The NEP lists {scope.data.nep.rows} of them for {formatCompactPhp(scope.data.nep.php)};
-              the House bill lists {scope.data.house.rows} for {formatCompactPhp(scope.data.house.php)}.
-              The two versions are compared, never added — projects found in only one version are
-              candidates to check, not confirmed changes.
-            </p>
-            <div className="stat-grid">
-              <div className="stat-card">
-                <span className="stat-value">{scope.data.total}</span>
-                <span className="stat-label">Projects in portal</span>
-                <span className="stat-note">DPWH district offices + title-named lines</span>
-              </div>
-              <div className="stat-card">
-                <span className="stat-value">{formatCompactPhp(scope.data.nep.php)}</span>
-                <span className="stat-label">NEP</span>
-                <span className="stat-note">{scope.data.nep.rows} projects · the budget the President submits</span>
-              </div>
-              <div className="stat-card">
-                <span className="stat-value">{formatCompactPhp(scope.data.house.php)}</span>
-                <span className="stat-label">House bill</span>
-                <span className="stat-note">{scope.data.house.rows} projects · compared with the NEP</span>
-              </div>
-              <div className="stat-card">
-                <span className="stat-value">{scope.data.groups.house_only.rows}</span>
-                <span className="stat-label">In House bill only</span>
-                <span className="stat-note">
-                  {formatCompactPhp(scope.data.groups.house_only.house_php)} · insertion candidates
-                </span>
-              </div>
-            </div>
-          </>
-        )}
-
-        <p className="section-foot">
-          <a href={BUDGET_PORTAL_URL} target="_blank" rel="noreferrer">
-            Open the full Quezon City budget portal <IconExternal size={16} />
-          </a>{' '}
-          — every project with amounts per version, source PDF page, search, filters, and CSV download.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-function WeatherAndMap() {
-  const weather = useAsync(getWeather);
-  return (
-    <section className="section" aria-labelledby="weather-heading">
-      <div className="container">
-        <div className="section-head">
-          <h2 id="weather-heading">Weather in Quezon City</h2>
-          <span className="section-sub">Live from Open-Meteo · City Hall area, Diliman</span>
-        </div>
-        <div className="two-col">
-          <div className="card weather-card">
-            {weather.loading && <p aria-busy="true">Loading weather…</p>}
-            {weather.error && (
-              <p role="alert">
-                Weather is unavailable right now. For official advisories, check{' '}
-                <a href={OFFICIAL_LINKS.disasterOffice} target="_blank" rel="noreferrer">
-                  QCDRRMO
-                </a>
-                .
-              </p>
-            )}
-            {weather.data && (
-              <>
-                <p className="weather-now">
-                  <span className="weather-temp">{Math.round(weather.data.tempC)}°C</span>
-                  <span>
-                    {weather.data.label} · Humidity {weather.data.humidity}% · Wind{' '}
-                    {Math.round(weather.data.windKmh)} km/h
-                  </span>
-                </p>
-                <ul className="weather-days">
-                  {weather.data.daily.slice(0, 4).map((d) => (
-                    <li key={d.date}>
-                      <strong>
-                        {new Intl.DateTimeFormat('en-PH', { weekday: 'short' }).format(
-                          new Date(`${d.date}T00:00:00`),
-                        )}
-                      </strong>
-                      <span>{d.label}</span>
-                      <span>
-                        {Math.round(d.maxC)}° / {Math.round(d.minC)}°
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="stat-note">Updates from Open-Meteo (Asia/Manila). For flood and storm advisories, rely on QCDRRMO and Helpline 122.</p>
-              </>
-            )}
-          </div>
-          <iframe
-            className="map-frame"
-            title="Map of Quezon City Hall, Diliman"
-            loading="lazy"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=121.0100%2C14.6300%2C121.0800%2C14.6800&layer=mapnik&marker=14.6509%2C121.0486"
-          />
-        </div>
-      </div>
-    </section>
+    <div ref={ref}>
+      <Suspense fallback={<div style={{ minHeight }} aria-hidden="true" />}>{children}</Suspense>
+    </div>
   );
 }
 
@@ -338,87 +220,13 @@ export function Home() {
         </div>
       </section>
 
-      <BudgetSnapshot enabled={belowFoldNear} />
+      <BelowFold minHeight={460}><BudgetSnapshot /></BelowFold>
 
-      <section className="section" aria-labelledby="history-heading">
-        <div className="container">
-          <p className="eyebrow eyebrow-dark">Brief history</p>
-          <h2 id="history-heading">From dream capital to the country&apos;s largest city</h2>
-          <ol className="timeline">
-            {HISTORY.map((h) => (
-              <li key={`${h.year}-${h.title}`}>
-                <span className="timeline-year">{h.year}</span>
-                <div>
-                  <h3>{h.title}</h3>
-                  <p>{h.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="section-foot">
-            Source:{' '}
-            <Link to="/inside/about-the-city-government/history/">
-              Quezon City Government — History
-            </Link>
-          </p>
-        </div>
-      </section>
+      <BelowFold minHeight={720}><HistorySection /></BelowFold>
 
-      <WeatherAndMap />
+      <BelowFold minHeight={380}><WeatherMap /></BelowFold>
 
-      <section className="section section-alt" aria-labelledby="leadership-heading">
-        <div className="container">
-          <div className="section-head">
-            <h2 id="leadership-heading">City Leadership</h2>
-            <Link to="/government" className="btn btn-outline">
-              Government directory <IconArrowRight size={18} />
-            </Link>
-          </div>
-          <div className="cards two-cards">
-            <article className="card leader-card">
-              <img className="avatar-img" src="/qc-media/site/mayor-joy-belmonte.webp" alt="Mayor Joy Belmonte" width={56} height={56} loading="lazy" decoding="async" />
-              <div>
-                <p className="card-office">City Mayor</p>
-                <h3>Hon. Ma. Josefina &ldquo;Joy&rdquo; G. Belmonte</h3>
-                <p className="stat-note">
-                  Monthly salary: SG {MAYOR_SALARY.grade} · {formatPhp(MAYOR_SALARY.step1)}–
-                  {formatPhp(MAYOR_SALARY.step8)}
-                </p>
-                <p className="leader-links">
-                  <Link to="/government/official/mayor-joy-belmonte">
-                    View profile <IconArrowRight size={16} />
-                  </Link>
-                  <a href="tel:+63289884242">
-                    <IconPhone size={16} /> (02) 8988-4242 loc. 8300
-                  </a>
-                  <a href="mailto:mayor@quezoncity.gov.ph">
-                    <IconMail size={16} /> mayor@quezoncity.gov.ph
-                  </a>
-                </p>
-              </div>
-            </article>
-            <article className="card leader-card">
-              <img className="avatar-img" src="/qc-media/site/vice-mayor-sotto.webp" alt="Vice Mayor Gian Carlo Sotto" width={56} height={56} loading="lazy" decoding="async" />
-              <div>
-                <p className="card-office">Vice Mayor</p>
-                <h3>Hon. Gian Carlo G. Sotto</h3>
-                <p className="stat-note">
-                  Monthly salary: SG {VICE_MAYOR_SALARY.grade} · {formatPhp(VICE_MAYOR_SALARY.step1)}–
-                  {formatPhp(VICE_MAYOR_SALARY.step8)}
-                </p>
-                <p className="leader-links">
-                  <Link to="/government/vice-mayor">
-                    View profile <IconArrowRight size={16} />
-                  </Link>
-                  <a href={OFFICIAL_LINKS.cityCouncil} target="_blank" rel="noreferrer">
-                    City Council <IconExternal size={16} />
-                  </a>
-                </p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
+      <BelowFold minHeight={420}><LeadershipSection /></BelowFold>
 
       <section className="section" aria-labelledby="updates-heading">
         <div className="container">

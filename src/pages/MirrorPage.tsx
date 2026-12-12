@@ -8,6 +8,7 @@ import {
   rewriteQcHtmlLinks,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
+import { applySeo, setMirrorSeo } from '../lib/seo';
 
 /**
  * Mirrored quezoncity.gov.ph page (programs, departments, notices, …),
@@ -34,11 +35,22 @@ export function MirrorPage() {
   // canonical URL points at the original (quezoncity.gov.ph) and search
   // engines consolidate ranking there instead of competing with this copy.
   // (Prerendered shells carry the same canonical in static HTML.)
+  // The search/social title must also read as a mirror of that page (not as
+  // an official page of this portal), with the source page's own title.
   useEffect(() => {
     if (!page) return;
+    const shortTitle = page.title.length > 70 ? `${page.title.slice(0, 67)}…` : page.title;
+    setMirrorSeo(
+      pathname,
+      `${page.title} (Mirror) | Better Quezon City`,
+      `Mirror on BetterQuezonCity.org (independent portal — not the official site) of QC Government page “${shortTitle}” — LGU-published; verify at quezoncity.gov.ph.`,
+    );
+    applySeo(pathname);
+    // Canonical last: applySeo resets it to this portal's URL, so point it
+    // back at the original quezoncity.gov.ph page afterwards.
     const link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (link) link.href = page.url;
-  }, [page]);
+  }, [page, pathname]);
 
   // The departments index is this portal's own searchable directory now;
   // send old mirror links there instead of the unstyled LGU tab dump.
@@ -109,7 +121,7 @@ export function MirrorPage() {
           (snapshot synced {formatDate(state.data?.fetchedAt)})
         </p>
         <p className="stat-note">
-          <strong>LGU-published page.</strong> Department and program descriptions — including any
+          <strong>Mirrored copy (LGU-published page).</strong> Department and program descriptions — including any
           achievements or outcome claims — are the Quezon City Government&apos;s own statements,
           mirrored here for readability and not independently verified by this portal. For audited
           records, see the Budget page (Commission on Audit, DILG Full Disclosure Portal).

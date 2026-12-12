@@ -111,9 +111,9 @@ const PREFIX: Array<{ re: RegExp; description: string; title: string }> = [
   },
   {
     re: /^\/inside\//,
-    title: 'Quezon City Government Page',
+    title: 'Mirrored QC Government Page',
     description:
-      'Official Quezon City Government page mirrored for readability and labeled LGU-published; verify against the source page.',
+      'Mirrored copy on BetterQuezonCity.org (independent portal — not the official quezoncity.gov.ph site) of an official Quezon City Government page, labeled LGU-published; verify against the source page.',
   },
 ];
 
@@ -127,10 +127,24 @@ function upsertMeta(attr: string, key: string, content: string): void {
   el.setAttribute('content', content);
 }
 
+let mirrorSeo: { path: string; title: string; description: string } | null = null;
+
+/** Register the current mirror page's title/description (called by MirrorPage). */
+export function setMirrorSeo(path: string, title: string, description: string): void {
+  const normalized = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
+  mirrorSeo = { path: normalized, title, description };
+}
+
 export function applySeo(pathname: string): void {
   const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   let meta: RouteMeta;
-  if (path in EXACT) {
+  // Mirror pages republish LGU content: their search/social title must say
+  // "mirror" (per-page titles are registered by MirrorPage via setMirrorSeo)
+  // so results never read as if this independent portal were the official
+  // quezoncity.gov.ph site. Prerendered shells carry the same titling.
+  if (path.startsWith('/inside/') && mirrorSeo && mirrorSeo.path === path) {
+    meta = { title: mirrorSeo.title, description: mirrorSeo.description };
+  } else if (path in EXACT) {
     meta = {
       title:
         path === '/'

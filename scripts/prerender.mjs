@@ -29,6 +29,9 @@ const LABELS = {
   '/departments': 'Department Directory',
   '/health-centers': 'Health Centers Directory',
   '/services/medical-assistance': 'Medical Assistance Guide',
+  '/services/doh-maifip-medical-assistance': 'DOH MAIFIP',
+  '/services/dswd-aics-medical-assistance': 'DSWD AICS Medical Assistance',
+  '/services/pcso-medical-assistance-program': 'PCSO Medical Assistance Program',
   '/bir': 'BIR Taxes & RDO Finder',
   '/budget': 'Budget & Transparency',
   '/letter': 'Write a Letter',
@@ -66,6 +69,12 @@ const EXACT = {
     'Quezon City health centers directory: addresses, contact numbers, and locations by district.',
   '/services/medical-assistance':
     'Medical assistance sa Quezon City: step-by-step para sa QC SSDD, DOH MAIFIP, DSWD AICS, at PCSO MAP — requirements, proseso, at saan unang pupunta, mula sa official program pages.',
+  '/services/doh-maifip-medical-assistance':
+    'DOH MAIFIP sa ospital: medical social service assessment, documents, at hospital billing para sa indigent at financially incapacitated patients.',
+  '/services/dswd-aics-medical-assistance':
+    'DSWD AICS medical assistance: sa Field Office/SWAD inaasikaso — requirements, assessment, Social Case Study para sa ₱10,000 pataas, at guarantee letter.',
+  '/services/pcso-medical-assistance-program':
+    'PCSO Medical Assistance Program (MAP) online: registration, OTP login, Partner Health Facility, queuing number, at Guarantee Letter.',
   '/bir':
     'BIR in Quezon City: RDO finder for all 142 barangays (RDO 28/38/39/40), tax deadlines, TRAIN calculators, forms, zonal values, and collections data.',
   '/budget':

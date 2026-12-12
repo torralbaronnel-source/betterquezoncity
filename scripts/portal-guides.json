@@ -8,7 +8,43 @@
     "modified": "2026-12-12T00:00:00.000Z",
     "categories": ["health", "assistance"],
     "html": "",
-    "text": "Medical assistance step-by-step para sa QC residents: QC SSDD medical assistance, DOH MAIFIP (Medical Assistance for Indigent and Financially Incapacitated Patients), DSWD AICS medical assistance, PCSO Medical Assistance Program MAP online application. Saan unang pupunta: hospital Medical Social Service, Malasakit Center, DOH MAIFIP endorsement, PCSO guarantee letter, DSWD Crisis Intervention Unit guarantee letter, QC SSDD District Action Center. Requirements: QCitizen ID, Barangay Certificate of Indigency, Medical Certificate, Clinical Abstract, hospital Statement of Account, prescription, laboratory request. Letter of Guarantee LOG guarantee letter medical assistance endorsement direct payment arrangement hospital billing. Mga ospital sa Quezon City na may Malasakit Center: East Avenue Medical Center, Lung Center of the Philippines, National Children's Hospital, National Kidney and Transplant Institute, Novaliches District Hospital, Philippine Children's Medical Center, Philippine Heart Center, Philippine Orthopedic Center, PNP General Hospital, Quirino Memorial Medical Center, Veterans Memorial Medical Center. DSWD AICS Social Case Study Report 10000 pesos. Promissory note discharged patient.",
-    "excerpt": "Step-by-step para sa QC SSDD, DOH MAIFIP, DSWD AICS, at PCSO MAP — requirements, proseso, at kung saan sa QC may Malasakit Center."
+    "text": "Medical assistance step-by-step para sa QC residents: apat na programs — QC SSDD medical assistance, DOH MAIFIP, DSWD AICS medical assistance, PCSO Medical Assistance Program MAP. Saan unang pupunta: Hospital Medical Social Service Malasakit Center, DOH MAIFIP endorsement, PCSO guarantee letter, DSWD Crisis Intervention Unit guarantee letter, QC SSDD District Action Center. Letter of Guarantee LOG guarantee letter medical assistance endorsement direct payment arrangement hospital billing. Mga ospital sa Quezon City na may Malasakit Center: East Avenue Medical Center, Lung Center of the Philippines, National Children's Hospital, National Kidney and Transplant Institute, Novaliches District Hospital, Philippine Children's Medical Center, Philippine Heart Center, Philippine Orthopedic Center, PNP General Hospital, Quirino Memorial Medical Center, Veterans Memorial Medical Center.",
+    "excerpt": "Apat na programs — QC SSDD, DOH MAIFIP, DSWD AICS, PCSO MAP: saan unang pupunta, suggested order, at QC hospitals na may Malasakit Center."
+  },
+  {
+    "slug": "doh-maifip-medical-assistance",
+    "title": "DOH MAIFIP: medical assistance sa ospital",
+    "url": "https://betterquezoncity.org/services/doh-maifip-medical-assistance",
+    "image": null,
+    "published": "2026-12-12T00:00:00.000Z",
+    "modified": "2026-12-12T00:00:00.000Z",
+    "categories": ["health", "assistance"],
+    "html": "",
+    "text": "DOH MAIFIP Medical Assistance for Indigent and Financially Incapacitated Patients. Inaasikaso sa loob ng ospital sa pamamagitan ng Medical Social Service at Malasakit Center. Magpa-assess sa Medical Social Worker, clinical abstract, statement of account, prescription laboratory request, Certificate of Eligibility Indigency, hospital billing guarantee document. QC hospitals with Malasakit Center: East Avenue Medical Center, Lung Center of the Philippines, National Children's Hospital, NKTI National Kidney and Transplant Institute, Philippine Children's Medical Center PCMC, Philippine Heart Center, Philippine Orthopedic Center, Quirino Memorial Medical Center QMMC, Veterans Memorial Medical Center, Novaliches District Hospital.",
+    "excerpt": "Inaasikaso sa loob ng ospital sa pamamagitan ng Medical Social Service / Malasakit Center — assessment, documents, at hospital billing."
+  },
+  {
+    "slug": "dswd-aics-medical-assistance",
+    "title": "DSWD AICS: medical assistance",
+    "url": "https://betterquezoncity.org/services/dswd-aics-medical-assistance",
+    "image": null,
+    "published": "2026-12-12T00:00:00.000Z",
+    "modified": "2026-12-12T00:00:00.000Z",
+    "categories": ["assistance", "health"],
+    "html": "",
+    "text": "DSWD AICS Assistance to Individuals in Crisis Situations medical assistance. Puwedeng mag-apply kahit hindi taga-Quezon City basta pasok sa assessment. DSWD Field Office SWAD satellite office Crisis Intervention Unit CIU NCR. Interview assessment social worker, valid ID, clinical abstract, medical certificate, hospital bill statement of account. Social Case Study Report 10000 pesos pataas. Guarantee letter hospital billing. Hospital bill once per confinement, medicines laboratory once every three months.",
+    "excerpt": "Sa DSWD Field Office/SWAD inaasikaso; puwede kahit hindi taga-QC basta pasok sa assessment at requirements."
+  },
+  {
+    "slug": "pcso-medical-assistance-program",
+    "title": "PCSO Medical Assistance Program (MAP): online application",
+    "url": "https://betterquezoncity.org/services/pcso-medical-assistance-program",
+    "image": null,
+    "published": "2026-12-12T00:00:00.000Z",
+    "modified": "2026-12-12T00:00:00.000Z",
+    "categories": ["health", "assistance"],
+    "html": "",
+    "text": "PCSO Medical Assistance Program MAP online application. E-Services Online MAP Application register account OTP login Partner Health Facility PHF queuing number Get Queuing Number upload PDF MAP Application Form patient ID medical abstract hospital bill promissory note discharged guarantee letter. Philippine Charity Sweepstakes Office.",
+    "excerpt": "Online application via PCSO E-Services; Guarantee Letter para sa Partner Health Facility kapag approved."
   }
 ]

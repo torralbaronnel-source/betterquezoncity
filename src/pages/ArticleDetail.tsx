@@ -15,6 +15,7 @@ import {
 import { useAsync } from '../lib/useAsync';
 import { safeHref } from '../lib/url';
 import { MedicalAssistancePage } from './MedicalAssistance';
+import { AicsGuide, MaifipGuide, PcsoGuide } from './MedicalProgramGuides';
 
 type ArticleItem = QcGuide | QcNewsItem;
 
@@ -325,10 +326,19 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
   const backTo = kind === 'guide' ? '/services' : '/news';
   const backLabel = kind === 'guide' ? 'All service guides' : 'All city news';
 
-  // Portal-owned guide (scripts/portal-guides.json): rendered by its own
-  // page component instead of the LGU guide body.
-  if (kind === 'guide' && slug === 'medical-assistance') {
-    return <MedicalAssistancePage />;
+  // Portal-owned guides (scripts/portal-guides.json): rendered by dedicated
+  // portal pages instead of the LGU guide body.
+  const portalGuide =
+    kind === 'guide'
+      ? {
+          'medical-assistance': <MedicalAssistancePage />,
+          'doh-maifip-medical-assistance': <MaifipGuide />,
+          'dswd-aics-medical-assistance': <AicsGuide />,
+          'pcso-medical-assistance-program': <PcsoGuide />,
+        }[slug]
+      : undefined;
+  if (portalGuide) {
+    return portalGuide;
   }
 
   if (state.loading) {

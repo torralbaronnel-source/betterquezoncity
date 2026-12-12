@@ -2,7 +2,8 @@
 
 Run: python scripts/generate-og-image.py
 Requires Pillow (pip install pillow). Output is committed; re-run only
-when the og title/subtitle text changes.
+when the og title/subtitle text or the emblem asset changes. The emblem
+comes from the committed public/qc-media/site/betterquezoncity-emblem.webp.
 """
 import os
 
@@ -32,38 +33,47 @@ def font(candidates, size):
     return ImageFont.load_default()
 
 
-def main():
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    x = 80
-
-    d.rectangle([0, 0, 14, H], fill=GOLD)
-
-    eyebrow = ImageFont.truetype(*_first(FONT_CANDIDATES_BOLD, 30))
-    d.text((x, 96), "BETTERQUEZONCITY.ORG", font=eyebrow, fill=GOLD)
-
-    title = font(FONT_CANDIDATES_BOLD, 96)
-    d.text((x, 150), "Better Quezon City", font=title, fill=WHITE)
-
-    sub = font(FONT_CANDIDATES_REG, 40)
-    d.text((x, 292), "City services  •  142 barangays  •  Departments", font=sub, fill=MUTED)
-    d.text((x, 348), "FY2027 budget transparency  •  Hotline 122", font=sub, fill=MUTED)
-
-    d.rectangle([x, 470, x + 560, 476], fill=GOLD)
-
-    foot = font(FONT_CANDIDATES_REG, 28)
-    d.text((x, 502), "Independent community portal — not an official LGU site", font=foot, fill=FAINT)
-
-    out = os.path.join(os.path.dirname(__file__), "..", "public", "og-image.png")
-    img.save(out)
-    print("wrote", out)
-
-
 def _first(candidates, size):
     for path in candidates:
         if os.path.exists(path):
             return (path, size)
     return (candidates[0], size)
+
+
+def main():
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+
+    d.rectangle([0, 0, 14, H], fill=GOLD)
+
+    # Emblem (circular QC seal artwork) on the left.
+    emblem_path = os.path.join(
+        os.path.dirname(__file__), "..", "public", "qc-media", "site", "betterquezoncity-emblem.webp"
+    )
+    emblem = Image.open(emblem_path).convert("RGBA")
+    emblem = emblem.resize((440, 440), Image.LANCZOS)
+    img.paste(emblem, (64, (H - 440) // 2), emblem)
+
+    x = 556
+    eyebrow = ImageFont.truetype(*_first(FONT_CANDIDATES_BOLD, 30))
+    d.text((x, 118), "BETTERQUEZONCITY.ORG", font=eyebrow, fill=GOLD)
+
+    title = font(FONT_CANDIDATES_BOLD, 88)
+    d.text((x, 168), "Better Quezon", font=title, fill=WHITE)
+    d.text((x, 266), "City", font=title, fill=WHITE)
+
+    sub = font(FONT_CANDIDATES_REG, 36)
+    d.text((x, 392), "City services  •  142 barangays", font=sub, fill=MUTED)
+    d.text((x, 442), "FY2027 budget  •  Hotline 122", font=sub, fill=MUTED)
+
+    d.rectangle([x, 522, x + 460, 528], fill=GOLD)
+
+    foot = font(FONT_CANDIDATES_REG, 26)
+    d.text((x, 548), "Not an official LGU site", font=foot, fill=FAINT)
+
+    out = os.path.join(os.path.dirname(__file__), "..", "public", "og-image.png")
+    img.save(out)
+    print("wrote", out)
 
 
 if __name__ == "__main__":

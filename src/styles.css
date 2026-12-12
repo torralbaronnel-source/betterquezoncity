@@ -1875,9 +1875,111 @@ a.card:hover {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1fr 1.15fr 1.1fr;
   gap: 2rem;
   padding-bottom: 2rem;
+}
+
+.footer-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.footer-logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.footer-name {
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.footer-org {
+  font-size: 0.62em;
+  opacity: 0.75;
+  margin-left: 0.15rem;
+}
+
+.footer-socials {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.site-footer .footer-socials a {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  justify-content: center;
+  background: rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  color: #e2e8f0;
+}
+
+.site-footer .footer-socials a:hover {
+  background: rgb(255 255 255 / 0.16);
+  text-decoration: none;
+}
+
+.footer-soc-code {
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.footer-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.footer-cost {
+  background: #064e3b;
+  color: #d1fae5;
+  border-radius: 10px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.footer-cost strong {
+  color: #34d399;
+}
+
+.site-footer a.footer-pill {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  color: #f1f5f9;
+  min-height: 44px;
+}
+
+.site-footer a.footer-pill:hover {
+  background: rgb(255 255 255 / 0.16);
+  text-decoration: none;
+}
+
+.footer-partner {
+  margin-top: 0.4rem;
+}
+
+.footer-partner img {
+  height: 34px;
+  width: auto;
+  filter: brightness(0) invert(1);
+  opacity: 0.85;
+  display: block;
 }
 
 .footer-brand {
@@ -1985,7 +2087,7 @@ a.card:hover {
   }
 
   .footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
   }
 
   .bar-row {
@@ -2007,6 +2109,10 @@ a.card:hover {
 }
 
 @media (max-width: 560px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
   .finder {
     flex-wrap: wrap;
   }

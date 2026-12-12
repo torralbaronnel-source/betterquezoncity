@@ -24,6 +24,7 @@ const FormerOfficialsPage = lazy(() => import('./pages/FormerOfficials').then((m
 const Government = lazy(() => import('./pages/Government').then((m) => ({ default: m.Government })));
 const OfficialDetailPage = lazy(() => import('./pages/Government').then((m) => ({ default: m.OfficialDetailPage })));
 const HealthCentersPage = lazy(() => import('./pages/HealthCenters').then((m) => ({ default: m.HealthCentersPage })));
+const MedicalAssistancePage = lazy(() => import('./pages/MedicalAssistance').then((m) => ({ default: m.MedicalAssistancePage })));
 const InfoPage = lazy(() => import('./pages/Info').then((m) => ({ default: m.InfoPage })));
 const MirrorPage = lazy(() => import('./pages/MirrorPage').then((m) => ({ default: m.MirrorPage })));
 const NewsPage = lazy(() => import('./pages/News').then((m) => ({ default: m.NewsPage })));
@@ -144,6 +145,7 @@ export function App() {
           <Route path="government/barangay/:slug" element={<BarangayDetailPage />} />
           <Route path="departments" element={<DepartmentsPage />} />
           <Route path="health-centers" element={<HealthCentersPage />} />
+          <Route path="medical-assistance" element={<MedicalAssistancePage />} />
           <Route path="bir" element={<BirPage />} />
           <Route path="budget" element={<Budget />} />
           <Route path="procurement" element={<Procurement />} />

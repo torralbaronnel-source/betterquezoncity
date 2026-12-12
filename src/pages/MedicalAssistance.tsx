@@ -212,6 +212,45 @@ export function MedicalAssistancePage() {
               at DSWD. Hindi ibig sabihin na awtomatikong approved ang lahat, pero mas madali ang
               coordination dahil may mga kinatawan ng mga ahensiya sa iisang assistance center.
             </p>
+            <h3 style={{ marginTop: '1.25rem' }}>Mga ospital sa Quezon City na may Malasakit Center</h3>
+            <p className="stat-note">
+              Ayon sa PCSO/DOH listahan ng Malasakit Centers, ang mga ospital sa Quezon City na may
+              center: East Avenue Medical Center, Lung Center of the Philippines, National
+              Children&apos;s Hospital, National Kidney and Transplant Institute, Novaliches District
+              Hospital, Philippine Children&apos;s Medical Center, Philippine Heart Center, Philippine
+              Orthopedic Center, PNP General Hospital (Camp Crame), Quirino Memorial Medical Center,
+              at Veterans Memorial Medical Center. Kumpirmahin sa ospital (Medical Social Service /
+              Malasakit desk) ang kasalukuyang operasyon bago bumiyahe — maaaring magbago ang listahan.
+            </p>
+            <ul className="rules-list">
+              <li>
+                <strong>DOH / national government hospitals:</strong> East Avenue Medical Center, Lung
+                Center of the Philippines, National Children&apos;s Hospital, National Kidney and
+                Transplant Institute (NKTI), Philippine Children&apos;s Medical Center (PCMC),
+                Philippine Heart Center, Philippine Orthopedic Center, Quirino Memorial Medical
+                Center (QMMC), at Veterans Memorial Medical Center — dito karaniwang inaasikaso ang
+                DOH MAIFIP sa mismong ospital.
+              </li>
+              <li>
+                <strong>LGU hospital:</strong> Novaliches District Hospital ang nasa listahan bilang
+                may Malasakit Center. Ang iba pang QC LGU hospitals (Quezon City General Hospital,
+                Rosario Maclang Bautista General Hospital) ay walang nakalistang Malasakit Center —
+                itanong sa kanilang Medical Social Service o billing kung paano inaasikaso ang
+                assistance.
+              </li>
+              <li>
+                <strong>Private hospitals:</strong> walang Malasakit Center sa private hospitals
+                (government hospitals lang ang may center sa ilalim ng RA 11463). Gayunman, puwedeng
+                may Medical Social Service/Billing desk para sa endorsements, at ang PCSO Guarantee
+                Letter ay magagamit lang kung ang ospital ay Partner Health Facility ng PCSO —
+                makikita ito sa dropdown ng PCSO Online MAP. Ang DSWD AICS ay inaasikaso sa DSWD
+                Field Office/SWAD, hindi sa ospital mismo.
+              </li>
+              <li>
+                <strong>QC SSDD</strong> ay hindi hospital-based: sa District Action Center o SSDD
+                inaasikaso, para sa qualified QC residents.
+              </li>
+            </ul>
             <p className="stat-note">
               Hindi alam kung aling ospital ang lalapitan? Tingnan ang{' '}
               <Link to="/health-centers">Health Centers Directory</Link> at ang{' '}
@@ -243,6 +282,11 @@ export function MedicalAssistancePage() {
           <li>
             DOH MAIFIP: DOH hospital Medical Social Service / Malasakit Center at DOH regional offices;
             implementing guidelines sa ilalim ng FY2026 GAA (AO 2026-0031).
+          </li>
+          <li>
+            Listahan ng ospital na may Malasakit Center sa QC: PCSO List of Malasakit Centers
+            Nationwide (huling complete published list, Nov 2022) — kumpirmahin sa ospital ang
+            kasalukuyang status. Addresses/contacts ng government hospitals: <Link to="/services/government-owned-hospitals-in-quezon-city">QC guide (LGU-published)</Link>.
           </li>
           <li>
             Na-verify laban sa mga official pages na ito noong December 2026. Ang rules, documentary

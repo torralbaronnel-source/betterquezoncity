@@ -32,6 +32,7 @@ const LABELS = {
   '/services/doh-maifip-medical-assistance': 'DOH MAIFIP',
   '/services/dswd-aics-medical-assistance': 'DSWD AICS Medical Assistance',
   '/services/pcso-medical-assistance-program': 'PCSO Medical Assistance Program',
+  '/pwd-verification': 'PWD ID Verification',
   '/bir': 'BIR Taxes & RDO Finder',
   '/budget': 'Budget & Transparency',
   '/letter': 'Write a Letter',
@@ -75,6 +76,8 @@ const EXACT = {
     'DSWD AICS medical assistance: sa Field Office/SWAD inaasikaso — requirements, assessment, Social Case Study para sa ₱10,000 pataas, at guarantee letter.',
   '/services/pcso-medical-assistance-program':
     'PCSO Medical Assistance Program (MAP) online: registration, OTP login, Partner Health Facility, queuing number, at Guarantee Letter.',
+  '/pwd-verification':
+    'I-verify ang PWD ID sa DOH: tool para sa business owners at cashiers — ilagay ang ID number at buksan ang official DOH PRPWD verification, paano basahin ang resulta, at privacy tips.',
   '/bir':
     'BIR in Quezon City: RDO finder for all 142 barangays (RDO 28/38/39/40), tax deadlines, TRAIN calculators, forms, zonal values, and collections data.',
   '/budget':

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { HOTLINES, MAINTAINER_URL, OFFICIAL_LINKS } from '../data/qc';
+import { HOTLINES, MAINTAINER_EMAIL, MAINTAINER_URL, OFFICIAL_LINKS } from '../data/qc';
 import { getUsdPhp, getWeather } from '../lib/api';
 import { useAsync } from '../lib/useAsync';
 import {
+  IconChart,
   IconChevronDown,
   IconClose,
   IconExternal,
+  IconMail,
   IconMenu,
   IconPhone,
 } from './icons';
@@ -313,8 +315,22 @@ export function Layout() {
 
       <footer className="site-footer">
         <div className="container footer-grid">
-          <div>
-            <p className="footer-brand">Better Quezon City</p>
+          <div className="footer-brand-col">
+            <div className="footer-logo-row">
+              <img
+                className="footer-logo"
+                src="/qc-media/site/betterquezoncity-logo.svg"
+                alt=""
+                width={56}
+                height={56}
+              />
+              <span className="footer-name">
+                <span>Better</span>
+                <span>
+                  Quezon City<span className="footer-org">.org</span>
+                </span>
+              </span>
+            </div>
             <p>
               Empowering the people of Quezon City with transparent access to services, programs, and
               public funds.
@@ -325,6 +341,27 @@ export function Layout() {
               public use — no account, no paywall; reuse data with attribution to the source named
               on each page.
             </p>
+            <div className="footer-socials">
+              <a
+                href="https://github.com/torralbaronnel-source/betterquezoncity"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Source code on GitHub"
+              >
+                <span aria-hidden="true" className="footer-soc-code">&lt;/&gt;</span>
+              </a>
+              <a href={`mailto:${MAINTAINER_EMAIL}`} aria-label="Email the maintainer">
+                <IconMail size={20} />
+              </a>
+              <a
+                href="https://budget.bettergov.ph"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="BetterGov Budget Portal (national)"
+              >
+                <IconChart size={20} />
+              </a>
+            </div>
           </div>
           <nav aria-label="Quick links">
             <p className="footer-heading">Quick Links</p>
@@ -338,14 +375,10 @@ export function Layout() {
               <li><Link to="/statistics">Statistics</Link></li>
               <li><Link to="/sitemap">Sitemap</Link></li>
               <li><Link to="/feedback">Send a Correction</Link></li>
-              <li><Link to="/faq">FAQ</Link></li>
-              <li><Link to="/terms">Terms of Use</Link></li>
-              <li><Link to="/privacy">Privacy Policy</Link></li>
-              <li><Link to="/accessibility">Accessibility</Link></li>
             </ul>
           </nav>
           <nav aria-label="Official resources">
-            <p className="footer-heading">Official Resources</p>
+            <p className="footer-heading">Resources</p>
             <ul>
               <li><a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">Quezon City Government <IconExternal size={14} /></a></li>
               <li><a href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">QC E-Services <IconExternal size={14} /></a></li>
@@ -360,11 +393,40 @@ export function Layout() {
               <li><a href="https://comelec.gov.ph/" target="_blank" rel="noreferrer">COMELEC <IconExternal size={14} /></a></li>
             </ul>
           </nav>
+          <div className="footer-rail">
+            <p className="footer-cost">
+              Cost to the People of Quezon City = <strong>₱0</strong>
+            </p>
+            <Link className="footer-pill" to="/feedback">
+              <IconMail size={16} /> Tumulong sa portal
+            </Link>
+            <a
+              className="footer-pill"
+              href="https://github.com/torralbaronnel-source/betterquezoncity"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span aria-hidden="true" className="footer-soc-code">&lt;/&gt;</span> Contribute code with us
+            </a>
+            <a
+              className="footer-partner"
+              href="https://bettergov.ph"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="BetterGov.ph portal"
+            >
+              <img src="/qc-media/site/bettergov-logo.webp" alt="BetterGov.ph" width={128} height={33} />
+            </a>
+          </div>
         </div>
         <div className="container footer-bottom">
-          <span>Cost to the People of Quezon City = ₱0</span>
           <span>
-            © {year} Better Quezon City · MIT License ·{' '}
+            © {year} BetterQuezonCity.org · MIT License · All public information sourced from official
+            government portals.
+          </span>
+          <span className="footer-bottom-links">
+            <Link to="/faq">FAQ</Link> · <Link to="/terms">Terms of Use</Link> ·{' '}
+            <Link to="/privacy">Privacy Policy</Link> · <Link to="/accessibility">Accessibility</Link> ·{' '}
             <a href={MAINTAINER_URL} target="_blank" rel="noreferrer">Maintained by torralbaronnel-source</a>
           </span>
         </div>

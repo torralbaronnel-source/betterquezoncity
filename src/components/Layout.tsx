@@ -228,7 +228,7 @@ export function Layout() {
           <Link to="/" className="brand" aria-label="Better Quezon City — home">
             <img
               className="brand-logo"
-              src="/qc-media/site/betterquezoncity-logo.svg"
+              src="/qc-media/site/betterquezoncity-emblem.webp"
               alt=""
               width={68}
               height={68}
@@ -319,7 +319,7 @@ export function Layout() {
             <div className="footer-logo-row">
               <img
                 className="footer-logo"
-                src="/qc-media/site/betterquezoncity-logo.svg"
+                src="/qc-media/site/betterquezoncity-emblem.webp"
                 alt=""
                 width={56}
                 height={56}

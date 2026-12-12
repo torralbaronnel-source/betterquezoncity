@@ -217,7 +217,7 @@ export function DepartmentsPage() {
           <>
             {/* Reserved chip-row height so filters arriving with the data
                 do not shift the directory below (CLS). */}
-            <div className="chip-row" style={{ minHeight: '5.5rem' }} aria-hidden="true">
+            <div className="chip-row chip-row-reserve" aria-hidden="true">
               <span className="chip-btn">All offices</span>
               <span className="chip-btn">Category</span>
             </div>

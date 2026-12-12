@@ -91,7 +91,7 @@ export function Services() {
           <div aria-busy="true" aria-label="Loading service guides">
             {/* Reserved space for the filter chips + count so their arrival
                 does not shift the cards below (CLS). */}
-            <div className="chip-row" style={{ minHeight: '5.5rem' }} aria-hidden="true">
+            <div className="chip-row chip-row-reserve" aria-hidden="true">
               <span className="chip-btn">All</span>
               <span className="chip-btn">Category</span>
               <span className="chip-btn">Category</span>

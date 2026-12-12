@@ -13,7 +13,40 @@ import { safeHref } from '../lib/url';
 
 const OFFICIAL = {
   qcEServices: 'https://qceservices.quezoncity.gov.ph/',
+  dswdAics: 'https://aics.dswd.gov.ph/about-us/faqs/',
+  pcsoMap: 'https://www.pcso.gov.ph/ProgramsAndServices/CAD/MedicalAccessProgram.aspx',
 } as const;
+
+const COMPLAINTS = [
+  {
+    title: 'Sa ospital mismo (unang hakbang)',
+    body: 'Idulog muna sa Medical Social Service, Malasakit Center desk, Patient Relations, o Billing ng ospital. Humingi ng itemized Statement of Account, kopya ng computation ng PhilHealth deduction at ng assistance, at written explanation kung bakit hindi tugma. Itala ang petsa, oras, at pangalan ng kausap.',
+  },
+  {
+    title: 'QC SSDD assistance',
+    body: 'Balikan ang District Action Center o SSDD office kung saan nag-apply; para sa QC government concerns, tumawag sa QC Helpline 122.',
+  },
+  {
+    title: 'DOH MAIFIP at reklamo laban sa ospital',
+    body: 'DOH trunkline (02) 8651-7800 o callcenter@doh.gov.ph. Para sa reklamo laban sa ospital/facility (billing abuse, patient rights), ang DOH Health Facilities and Services Regulatory Bureau (HFSRB) ang nag-iimbestiga — hfsrb.doh.gov.ph.',
+  },
+  {
+    title: 'DSWD AICS',
+    body: 'Public Assistance and Complaints Desk (PACD) sa CIU/SWAD office kung saan nag-apply, o email ciu.co@dswd.gov.ph. Hotlines: (02) 8962-2813 / (02) 8951-7433, inquiry@dswd.gov.ph.',
+  },
+  {
+    title: 'PCSO MAP / Guarantee Letter',
+    body: 'Charity Assistance Department: (02) 8426-3475 / (02) 8366-3328, cad@pcso.gov.ph; NCR Department (02) 8706-6692, ncr@pcso.gov.ph. Puwede rin ang online feedback sa pcso.gov.ph.',
+  },
+  {
+    title: 'PhilHealth billing/coverage anomalies',
+    body: 'PhilHealth Action Center hotline (02) 8662-2588 (24/7) o actioncenter@philhealth.gov.ph; kung may PCARES representative sa ospital, doon din puwedeng humingi ng tulong sa bill recomputation.',
+  },
+  {
+    title: 'Kung walang nangyari sa ospital/ahensya',
+    body: 'Presidential Complaint Center hotline 8888, ARTA complaints@arta.gov.ph (1-ARTA / 2782), Contact Center ng Bayan 0908-881-6565. Kung may paniningil/kurakot na hinihingi ang kawani, puwedeng magreklamo sa Office of the Ombudsman (ombudsman.gov.ph).',
+  },
+];
 
 function Steps({ items }: { items: string[] }) {
   return (
@@ -70,6 +103,7 @@ export function MedicalAssistancePage() {
           <a className="chip-btn" href="#programs">Programs</a>
           <a className="chip-btn" href="#workflow">Suggested order</a>
           <a className="chip-btn" href="#malasakit">Malasakit Center</a>
+          <a className="chip-btn" href="#sumbong">Saan magsumbong</a>
         </nav>
 
         <section aria-labelledby="programs">
@@ -172,6 +206,32 @@ export function MedicalAssistancePage() {
           </div>
         </section>
 
+        <section aria-labelledby="sumbong">
+          <h2 id="sumbong" className="page-h2">Kung may anomaly sa pagkuha ng assistance</h2>
+          <p className="page-lede">
+            Kung may paniningil na hindi tugma sa bill, pagtanggi, delay, o anumang irregularidad
+            sa pagkuha ng assistance sa ospital, ito ang mga opisyal na channels kung saan
+            puwedeng magsumbong. <strong>Hindi ito ang portal na ito</strong> — ang{' '}
+            <Link to="/feedback">feedback page</Link> ng Better Quezon City ay para lang sa
+            corrections sa portal mismo.
+          </p>
+          <div className="chart-card">
+            <ul className="rules-list">
+              {COMPLAINTS.map((c) => (
+                <li key={c.title}>
+                  <strong>{c.title}.</strong> {c.body}
+                </li>
+              ))}
+            </ul>
+            <p className="stat-note">
+              Tip sa pagreklamo: dalhin ang itemized Statement of Account, resibo, medical
+              abstract/discharge summary, at anumang written explanation ng ospital/ahensya.
+              Isama sa sulat ang pangalan ng ospital, petsa ng confinement/transaction, halaga ng
+              assistance o guarantee letter, at maikling salaysay ng nangyari.
+            </p>
+          </div>
+        </section>
+
         <h2 className="page-h2">Mga source at notes</h2>
         <ul className="rules-list">
           <li>
@@ -183,6 +243,12 @@ export function MedicalAssistancePage() {
             Listahan ng ospital na may Malasakit Center sa QC: PCSO List of Malasakit Centers
             Nationwide (huling complete published list, Nov 2022) — kumpirmahin sa ospital ang
             kasalukuyang status. Addresses/contacts ng government hospitals: <Link to="/services/government-owned-hospitals-in-quezon-city">QC guide (LGU-published)</Link>.
+          </li>
+          <li>
+            Complaint channels: DSWD Citizen&apos;s Charter (PACD, ciu.co@dswd.gov.ph, hotlines),
+            PCSO Citizen&apos;s Charter (Charity Assistance Department, 8888), DOH trunkline/HFSRB,
+            PhilHealth Action Center (8662-2588, actioncenter@philhealth.gov.ph), ARTA/PCC 8888 —
+            na-verify December 2026; kumpirmahin pa rin sa ahensya bago gamitin.
           </li>
           <li>
             Na-verify laban sa mga official pages na ito noong December 2026. Ang rules, documentary

@@ -51,6 +51,9 @@ function ProgramShell({
         <div className="chart-card">
           {children}
           <p className="stat-note" style={{ marginTop: '1.25rem' }}>
+            May anomaly sa proseso? Tingnan ang{' '}
+            <Link to="/services/medical-assistance#sumbong">Saan magsumbong</Link> sa overview guide.
+            {' · '}
             <Link to="/services/medical-assistance">Saan unang pupunta? (lahat ng programs)</Link>
             {' · '}
             <Link to="/services">All service guides</Link>

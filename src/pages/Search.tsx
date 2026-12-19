@@ -40,7 +40,10 @@ export function SearchPage() {
   }, [q]);
 
   const index = useAsync<SearchIndex>(async () => {
-    const res = await fetch('/search-index.json', { headers: { accept: 'application/json' } });
+    const res = await fetch('/search-index.json', {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(15_000),
+    });
     if (!res.ok) throw new Error(`Failed to load the search index (${res.status})`);
     return (await res.json()) as SearchIndex;
   }, []);
@@ -153,8 +156,8 @@ export function SearchPage() {
               {kind} <span className="stat-note">({rows.length})</span>
             </h2>
             <ul className="rules-list">
-              {rows.slice(0, PER_GROUP).map((r) => (
-                <li key={`${r.p}-${r.t}`}>
+              {rows.slice(0, PER_GROUP).map((r, i) => (
+                <li key={`${r.p}-${r.t}-${i}`}>
                   <Link to={r.p}>{r.t}</Link>
                   {r.x && <span className="table-sub">{r.x}</span>}
                 </li>

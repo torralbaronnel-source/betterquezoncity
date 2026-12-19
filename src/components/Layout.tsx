@@ -269,10 +269,10 @@ export function Layout() {
                   key={item.label}
                   className={openMenu === item.label ? 'nav-item open' : 'nav-item'}
                   onMouseEnter={() => {
-                    if (hoverCapable()) setOpenMenu(item.label);
+                    if (item.menu && hoverCapable()) setOpenMenu(item.label);
                   }}
                   onMouseLeave={() => {
-                    if (hoverCapable()) setOpenMenu(null);
+                    if (item.menu && hoverCapable()) setOpenMenu(null);
                   }}
                 >
                   {item.menu ? (

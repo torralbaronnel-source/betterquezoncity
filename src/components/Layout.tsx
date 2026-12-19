@@ -66,6 +66,7 @@ const NAV: NavEntry[] = [
       { label: 'Other city officials', to: '/government#city-officials' },
       { label: '2025 election results (all candidates)', to: '/government/elections' },
       { label: 'Former officials — documented cases', to: '/government/former-officials' },
+      { label: 'Impeachment court record (2028 ballot)', to: '/government/impeachment-court' },
       { label: 'Barangay Directory (142)', to: '/government/barangays' },
       { label: 'Barangay Officials', to: '/inside/quezon-city-barangay-officials/' },
       { label: 'Department Directory', to: '/departments' },

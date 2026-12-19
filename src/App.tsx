@@ -21,6 +21,7 @@ const CitySecretaryPage = lazy(() => import('./pages/CouncilProfiles').then((m) 
 const ElectionsPage = lazy(() => import('./pages/Elections').then((m) => ({ default: m.ElectionsPage })));
 const FeedbackPage = lazy(() => import('./pages/Feedback').then((m) => ({ default: m.FeedbackPage })));
 const FormerOfficialsPage = lazy(() => import('./pages/FormerOfficials').then((m) => ({ default: m.FormerOfficialsPage })));
+const ImpeachmentCourtPage = lazy(() => import('./pages/ImpeachmentCourt').then((m) => ({ default: m.ImpeachmentCourtPage })));
 const Government = lazy(() => import('./pages/Government').then((m) => ({ default: m.Government })));
 const OfficialDetailPage = lazy(() => import('./pages/Government').then((m) => ({ default: m.OfficialDetailPage })));
 const HealthCentersPage = lazy(() => import('./pages/HealthCenters').then((m) => ({ default: m.HealthCentersPage })));
@@ -141,6 +142,7 @@ export function App() {
           <Route path="government/official/:slug" element={<OfficialDetailPage />} />
           <Route path="government/elections" element={<ElectionsPage />} />
           <Route path="government/former-officials" element={<FormerOfficialsPage />} />
+          <Route path="government/impeachment-court" element={<ImpeachmentCourtPage />} />
           <Route path="government/barangays" element={<BarangaysPage />} />
           <Route path="government/barangay/:slug" element={<BarangayDetailPage />} />
           <Route path="departments" element={<DepartmentsPage />} />

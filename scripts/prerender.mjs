@@ -25,6 +25,7 @@ const LABELS = {
   '/government/city-secretary': 'City Secretary to the Sanggunian',
   '/government/elections': '2025 Election Results',
   '/government/former-officials': 'Former Officials — Documented Cases',
+  '/government/impeachment-court': 'Impeachment Court Record',
   '/government/barangays': 'Barangay Directory (142)',
   '/departments': 'Department Directory',
   '/health-centers': 'Health Centers Directory',
@@ -64,6 +65,8 @@ const EXACT = {
     'Quezon City 2025 election results — all candidates and races as reported from the COMELEC media-server tally, with barangay-level record notes.',
   '/government/former-officials':
     'Former Quezon City barangay and city officials with documented cases from court (Sandiganbayan/SC/RTC) and Ombudsman orders, cited.',
+  '/government/impeachment-court':
+    'The 2026 Senate impeachment court record: the 15-4-1 verdict on VP Sara Duterte, how each senator voted, and which senator seats are on the 2028 ballot. No endorsements.',
   '/departments':
     'Quezon City department directory: 68 offices with official logos where published, categories, mandates, office hours, and contacts from quezoncity.gov.ph.',
   '/health-centers':

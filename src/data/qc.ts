@@ -4,7 +4,7 @@
  * the BetterGov.ph Budget API — keep it that way when editing.
  */
 
-export const BUDGET_PORTAL_URL = 'https://quezon-city-budget.lovable.app';
+export const BUDGET_PORTAL_URL = 'https://budget.betterquezoncity.org';
 export const OFFICIAL_SITE = 'https://quezoncity.gov.ph';
 export const MAINTAINER_URL = 'https://github.com/torralbaronnel-source';
 /** Published by the maintainer for confidential portal submissions (not posted publicly). */

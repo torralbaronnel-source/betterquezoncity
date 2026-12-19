@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { SalnSection } from '../components/SalnSection';
 import { SalaryInfo } from '../components/SalaryInfo';
 import { TermRecord, type OfficialKind } from '../components/TermRecord';
@@ -12,6 +13,7 @@ import {
 } from '../lib/qcCouncil';
 import { loadServantsPayload, rewriteQcHtmlLinks } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
+import { applySeo, setPageSeo } from '../lib/seo';
 
 interface ProfileViewProps {
   title: string;
@@ -115,7 +117,7 @@ function ProfileView({
           <figure className="article-hero">
             <img
               src={image}
-              alt=""
+              alt={profile.name && profile.name !== title ? profile.name : title}
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
@@ -149,10 +151,23 @@ function ProfileView({
 export function ViceMayorPage() {
   const council = useAsync(loadCouncilPayload);
   const servants = useAsync(loadServantsPayload);
+  const { pathname } = useLocation();
   const vmServant = servants.data?.items.find(
     (s) => s.slug === 'vice-mayor-gian-carlo-sotto',
   );
   const data: CouncilPayload | null = council.data;
+
+  useEffect(() => {
+    const name = data?.viceMayor?.name;
+    if (!name) return;
+    setPageSeo(pathname, {
+      title: `${name} — Vice Mayor`,
+      description: `${name}, Vice Mayor of Quezon City: profile, term record, salary schedule, SALN status, and cited public records.`,
+      image: data?.viceMayor?.photo ?? vmServant?.image ?? null,
+      type: 'profile',
+    });
+    applySeo(pathname);
+  }, [data, pathname, vmServant]);
   return (
     <ProfileView
       title="Vice Mayor"

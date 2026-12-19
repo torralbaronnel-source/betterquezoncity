@@ -45,7 +45,7 @@ export function NewsPage() {
                   <img
                     className="card-thumb"
                     src={n.image}
-                    alt=""
+                    alt={n.title}
                     loading="lazy"
                     decoding="async"
                     onError={(e) => {

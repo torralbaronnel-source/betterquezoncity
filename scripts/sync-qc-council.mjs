@@ -4,13 +4,13 @@
  * and their listed ordinances/resolutions). The council site is a Next.js
  * app; this sync fetches the listing + profile pages server-side, extracts
  * the data, downloads photos (resized locally), and writes a committed
- * snapshot to src/data/generated/qc-council.json. The app itself has no
+ * snapshot to public/qc-data/qc-council.json. The app itself has no
  * backend — re-run this (or let the weekly GitHub Action run it) to refresh.
  *
  * Run: bun run sync:council   (or: node scripts/sync-qc-council.mjs)
  */
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import * as cheerio from 'cheerio';
 import sharp from 'sharp';
 import { Agent, fetch as undiciFetch } from 'undici';
@@ -408,20 +408,39 @@ async function main() {
     if (c.photoRemote) c.photo = await localizePhoto(c.photoRemote);
   });
 
-  const viceMayor = await syncCouncilProfilePage('/vice-mayor/', 'Gian Carlo G. Sotto');
+  // No trailing slash: the site 308s /vice-mayor/ -> /vice-mayor.
+  const viceMayor = await syncCouncilProfilePage('/vice-mayor', 'Gian Carlo G. Sotto');
   if (viceMayor?.photoRemote) viceMayor.photo = await localizePhoto(viceMayor.photoRemote);
   await localizeProfileImages(viceMayor);
 
-  const citySecretary = await syncCouncilProfilePage('/city-secretary/', 'City Secretary');
+  const citySecretary = await syncCouncilProfilePage('/city-secretary', 'City Secretary');
   if (citySecretary?.photoRemote) citySecretary.photo = await localizePhoto(citySecretary.photoRemote);
   await localizeProfileImages(citySecretary);
+
+  // Never overwrite a good profile with null when a fetch fails: keep the
+  // previously committed vice-mayor / city-secretary entries instead.
+  let prevViceMayor = null;
+  let prevCitySecretary = null;
+  try {
+    const prev = JSON.parse(
+      await readFile(new URL('../public/qc-data/qc-council.json', import.meta.url), 'utf8'),
+    );
+    prevViceMayor = prev.viceMayor ?? null;
+    prevCitySecretary = prev.citySecretary ?? null;
+  } catch {
+    // No previous snapshot to fall back on.
+  }
+  const finalViceMayor = viceMayor ?? prevViceMayor;
+  const finalCitySecretary = citySecretary ?? prevCitySecretary;
+  if (!viceMayor && prevViceMayor) console.log('Vice-mayor fetch failed — kept previous snapshot entry.');
+  if (!citySecretary && prevCitySecretary) console.log('City-secretary fetch failed — kept previous snapshot entry.');
 
   const payload = {
     fetchedAt: new Date().toISOString(),
     source: `${ORIGIN}/councilors`,
     count: ok.length,
-    viceMayor,
-    citySecretary,
+    viceMayor: finalViceMayor,
+    citySecretary: finalCitySecretary,
     councilors: ok,
   };
   await mkdir(new URL('../public/qc-data/', import.meta.url), { recursive: true });
@@ -430,7 +449,7 @@ async function main() {
     `${JSON.stringify(payload)}\n`,
   );
   const withPhoto = ok.filter((c) => c.photo).length;
-  console.log(`qc-council.json: ${ok.length} councilors (${withPhoto} with local photos), viceMayor=${viceMayor ? 'yes' : 'no'}, citySecretary=${citySecretary ? 'yes' : 'no'}`);
+  console.log(`qc-council.json: ${ok.length} councilors (${withPhoto} with local photos), viceMayor=${finalViceMayor ? 'yes' : 'no'}, citySecretary=${finalCitySecretary ? 'yes' : 'no'}`);
 }
 
 main().catch((err) => {

@@ -74,7 +74,7 @@ function ScrollToTop() {
   return null;
 }
 
-const BUDGET_PORTAL = 'https://quezon-city-budget.lovable.app';
+const BUDGET_PORTAL = 'https://budget.betterquezoncity.org';
 
 /** /letter on this domain forwards to the budget portal's letter pages
  * (the printed letter URL uses betterquezoncity.org). */

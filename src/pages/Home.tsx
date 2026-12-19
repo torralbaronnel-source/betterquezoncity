@@ -14,9 +14,9 @@ import {
 } from '../data/qc';
 import {
   formatDate,
-  loadGuidesPayload,
-  loadNewsPayload,
-  type QcGuide,
+  loadGuidesSlimPayload,
+  loadNewsSlimPayload,
+  type QcGuideCard,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
@@ -47,12 +47,15 @@ const FEATURED_SLUGS = [
 // Below-fold Home sections load as separate chunks only when they approach
 // the viewport; the placeholder reserves height so nothing jumps (CLS) and
 // mobile CPUs skip parsing/executing their code during first paint (LCP/TBT).
+// Reserve heights are CSS classes (styles.css .reserve-*) tuned per
+// breakpoint from measured rendered section heights — a single px guess was
+// 400-680px short on mobile, so every section expanded into the reader (CLS).
 const BudgetSnapshot = lazy(() => import('../components/home/BudgetSnapshot'));
 const HistorySection = lazy(() => import('../components/home/HistorySection'));
 const WeatherMap = lazy(() => import('../components/home/WeatherMap'));
 const LeadershipSection = lazy(() => import('../components/home/LeadershipSection'));
 
-function BelowFold({ minHeight, children }: { minHeight: number; children: ReactNode }) {
+function BelowFold({ reserveClass, children }: { reserveClass: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -70,45 +73,50 @@ function BelowFold({ minHeight, children }: { minHeight: number; children: React
     io.observe(el);
     return () => io.disconnect();
   }, [near]);
-  if (!near) return <div ref={ref} style={{ minHeight }} aria-hidden="true" />;
+  if (!near) return <div ref={ref} className={reserveClass} aria-hidden="true" />;
   return (
     <div ref={ref}>
-      <Suspense fallback={<div style={{ minHeight }} aria-hidden="true" />}>{children}</Suspense>
+      <Suspense fallback={<div className={reserveClass} aria-hidden="true" />}>{children}</Suspense>
     </div>
+  );
+}
+
+/** Card-shaped placeholders in the same grid as the real cards, so the grid
+ * keeps (approximately) its final height while data is in flight — the old
+ * single 10rem skeleton let the section grow by ~2,300px on mobile. */
+function SkeletonCards({ count, withThumb = false }: { count: number; withThumb?: boolean }) {
+  return (
+    <>
+      {Array.from({ length: count }, (_, i) => (
+        <article key={i} className={withThumb ? 'card skeleton-card skeleton-card-tall' : 'card skeleton-card'} aria-hidden="true">
+          {withThumb && <span className="card-thumb skeleton-block" />}
+          <span className="card-icon skeleton-block" />
+          <span className="skeleton-line" style={{ width: '45%' }} />
+          <span className="skeleton-line" />
+          <span className="skeleton-line" style={{ width: '80%' }} />
+          <span className="skeleton-line" style={{ width: '62%' }} />
+        </article>
+      ))}
+    </>
   );
 }
 
 export function Home() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  // Below-fold sections (guides/news + budget snapshot) fetch only when their
-  // section approaches the viewport, keeping the initial load light. The
-  // skeleton placeholders reserve height meanwhile, so no layout shift.
-  const belowFoldRef = useRef<HTMLElement | null>(null);
-  const [belowFoldNear, setBelowFoldNear] = useState(false);
-  useEffect(() => {
-    const el = belowFoldRef.current;
-    if (!el || belowFoldNear) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setBelowFoldNear(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: '800px' },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [belowFoldNear]);
+  // Guides/news fetch immediately at mount from the slim listing payloads
+  // (~21KB gzipped combined vs ~229KB before): on a slow connection they now
+  // land before most readers scroll to them, and the shaped skeleton cards
+  // hold the sections' heights meanwhile. (Was IO-gated, which reliably
+  // delivered the cards into the reader's viewport mid-scroll.)
   const homeData = useAsync(async () => {
-    const [g, n] = await Promise.all([loadGuidesPayload(), loadNewsPayload()]);
+    const [g, n] = await Promise.all([loadGuidesSlimPayload(), loadNewsSlimPayload()]);
     return { guides: g.items, news: n.items };
-  }, [], belowFoldNear);
+  }, []);
   const allGuides = homeData.data?.guides ?? [];
   const foundFeatured = FEATURED_SLUGS.map((slug) =>
     allGuides.find((g) => g.slug === slug),
-  ).filter((g): g is QcGuide => g !== undefined);
+  ).filter((g): g is QcGuideCard => g !== undefined);
   const featured =
     foundFeatured.length >= 6
       ? foundFeatured.slice(0, 6)
@@ -186,7 +194,7 @@ export function Home() {
         </div>
       </div>
 
-      <section className="section" aria-labelledby="popular-heading" ref={belowFoldRef}>
+      <section className="section" aria-labelledby="popular-heading">
         <div className="container">
           <div className="section-head">
             <div>
@@ -198,7 +206,8 @@ export function Home() {
             </Link>
           </div>
           {homeData.loading ? (
-            <div className="skeleton" aria-busy="true" aria-label="Loading service guides">
+            <div className="cards" aria-busy="true" aria-label="Loading service guides">
+              <SkeletonCards count={6} />
               <span className="visually-hidden">Loading service guides…</span>
             </div>
           ) : homeData.error ? (
@@ -220,13 +229,13 @@ export function Home() {
         </div>
       </section>
 
-      <BelowFold minHeight={460}><BudgetSnapshot /></BelowFold>
+      <BelowFold reserveClass="reserve-budget"><BudgetSnapshot /></BelowFold>
 
-      <BelowFold minHeight={720}><HistorySection /></BelowFold>
+      <BelowFold reserveClass="reserve-history"><HistorySection /></BelowFold>
 
-      <BelowFold minHeight={380}><WeatherMap /></BelowFold>
+      <BelowFold reserveClass="reserve-weather"><WeatherMap /></BelowFold>
 
-      <BelowFold minHeight={420}><LeadershipSection /></BelowFold>
+      <BelowFold reserveClass="reserve-leadership"><LeadershipSection /></BelowFold>
 
       <section className="section" aria-labelledby="updates-heading">
         <div className="container">
@@ -239,14 +248,18 @@ export function Home() {
               View all news <IconArrowRight size={18} />
             </Link>
           </div>
-          <div className="cards">
-            {(homeData.data?.news ?? []).slice(0, 3).map((n) => (
+          <div className="cards" aria-busy={homeData.loading || undefined}>
+            {homeData.loading ? (
+              <SkeletonCards count={3} withThumb />
+            ) : (
+              <>
+                {(homeData.data?.news ?? []).slice(0, 3).map((n) => (
               <Link key={n.slug} className="card link-card" to={`/news/${n.slug}`}>
                 {n.image && (
                   <img
                     className="card-thumb"
                     src={n.image}
-                    alt=""
+                    alt={n.title}
                     loading="lazy"
                     decoding="async"
                     onError={(e) => {
@@ -257,9 +270,11 @@ export function Home() {
                 <span className="card-office">{formatDate(n.date ?? n.published ?? n.modified)}</span>
                 <h3>{n.title}</h3>
                 <p className="card-desc">{n.excerpt}</p>
-                <span className="card-link">Read here</span>
-              </Link>
-            ))}
+                  <span className="card-link">Read here</span>
+                </Link>
+                ))}
+              </>
+            )}
             <a className="card link-card" href={OFFICIAL_LINKS.facebook} target="_blank" rel="noreferrer">
               <span className="card-office">Facebook</span>
               <h3>@QCGov</h3>

@@ -2,12 +2,12 @@
 
 > Better Quezon City (betterquezoncity.org) is a free, independent community transparency portal for Quezon City, Metro Manila, Philippines. It is NOT an official Quezon City Government website. It republishes and structures public records — LGU services and directories, national election/audit/statistical data, and budget figures — in plain language, with sources cited on every page. No account, paywall, or tracking. Data tables are downloadable (CSV) for reuse with attribution to the original source named on each page.
 
-Key facts: 142 barangays; 67 city departments/offices in the directory; QC Helpline 122 (24/7, dial 1 emergencies / 2 public assistance); City Hall trunkline (02) 8988-4242; FY2027 budget portal at https://quezon-city-budget.lovable.app. The 2023 BSKE barangay/SK winners remain in office because the 2026 BSKE was postponed to November 2028 under RA 12326. SK Chairperson is listed for all 142 barangays; SK kagawad rosters are shown only where a public record publishes them.
+Key facts: 142 barangays; 68 city departments/offices in the directory; QC Helpline 122 (24/7, dial 1 emergencies / 2 public assistance); City Hall trunkline (02) 8988-4242; FY2027 budget portal at https://budget.betterquezoncity.org. The 2023 BSKE barangay/SK winners remain in office because the 2026 BSKE was postponed to November 2028 under RA 12326. SK Chairperson is listed for all 142 barangays; SK kagawad rosters are shown only where a public record publishes them.
 
 ## Government and barangays
 
 - [Barangay Directory (142)](https://betterquezoncity.org/government/barangays): all 142 barangays with Punong Barangay, kagawads, SK Chairperson, contacts, and PSA 2024 population; each barangay has its own profile page under /government/barangay/<slug>.
-- [Department Directory](https://betterquezoncity.org/departments): 67 city departments and offices with categories, official logos where published, mandates, office hours, and contacts.
+- [Department Directory](https://betterquezoncity.org/departments): 68 city departments and offices with categories, official logos where published, mandates, office hours, and contacts.
 - [Government](https://betterquezoncity.org/government): mayor, vice mayor, city council profiles with term records, salary schedules, and SALN status sections.
 - [2025 Election Results](https://betterquezoncity.org/government/elections): Quezon City 2025 results for all candidates/races as reported from the COMELEC media-server tally.
 - [Former Officials — Documented Cases](https://betterquezoncity.org/government/former-officials): former city/barangay officials with court (Sandiganbayan/SC/RTC) or Ombudsman orders, cited; acquittals shown beside convictions.
@@ -22,7 +22,7 @@ Key facts: 142 barangays; 67 city departments/offices in the directory; QC Helpl
 ## Budget, procurement, and notices
 
 - [Budget & Transparency](https://betterquezoncity.org/budget): Quezon City FY2027 budget (NEP vs House Bill compared line by line, never added), budget hearings, COA audit opinions, and accountability links (DILG Full Disclosure Portal, FOI).
-- [FY2027 Budget Portal](https://quezon-city-budget.lovable.app): standalone budget portal (BetterGov.ph Budget API data).
+- [FY2027 Budget Portal](https://budget.betterquezoncity.org): standalone budget portal (BetterGov.ph Budget API data).
 - [Procurement Contracts](https://betterquezoncity.org/procurement): PhilGEPS awards searchable, CSV download.
 - [Public Notices](https://betterquezoncity.org/public-notices): procurement notices and legislative issuances with computed deadline status, consistency checks, bid-bulletin cross-references, and a PhilGEPS latest-awards panel.
 

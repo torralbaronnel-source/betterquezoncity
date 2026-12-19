@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { IconArrowRight, IconExternal, IconMail, IconPhone } from '../icons';
 import { OFFICIAL_LINKS } from '../../data/qc';
 import { MAYOR_SALARY, VICE_MAYOR_SALARY } from '../../data/salaries';
-import { formatPhp } from '../../lib/api';
+import { formatPhp } from '../../lib/live';
 
 export default function LeadershipSection() {
   return (

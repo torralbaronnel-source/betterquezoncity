@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { IconArrowRight, IconExternal, IconMail, IconPhone, IconSearch } from '../components/icons';
 import { getPersonalIssues } from '../data/publicRecord';
 import { SK_OFFICIALS_SEED } from '../data/sk-officials';
@@ -8,6 +8,7 @@ import { formatPhp } from '../lib/api';
 import { downloadCsv } from '../lib/csv';
 import { formatDate, loadBarangaysPayload, loadPsa2024Payload, type QcBarangay } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
+import { applySeo, setPageSeo } from '../lib/seo';
 import { safeHref } from '../lib/url';
 
 function telHref(phone: string): string {
@@ -174,9 +175,28 @@ function FactCard({ label, value }: { label: string; value: string | null }) {
 
 export function BarangayDetailPage() {
   const { slug = '' } = useParams();
+  const { pathname } = useLocation();
   const data = useAsync(loadBarangaysPayload);
   const psaData = useAsync(loadPsa2024Payload);
   const barangay: QcBarangay | undefined = data.data?.items.find((b) => b.slug === slug);
+
+  useEffect(() => {
+    if (!barangay) return;
+    const facts = [
+      barangay.punongBarangay ? `Punong Barangay: ${barangay.punongBarangay}.` : '',
+      barangay.skChairperson ? `SK Chairperson: ${barangay.skChairperson}.` : '',
+      barangay.population ? `Population ${barangay.population} (PSA 2024).` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    setPageSeo(pathname, {
+      title: `Barangay ${barangay.name}`,
+      description: `${barangay.intro ?? ''} ${facts} Contacts, kagawads, and SK officials where published.`,
+      image: barangay.image,
+      type: 'article',
+    });
+    applySeo(pathname);
+  }, [barangay, pathname]);
 
   if (data.loading) {
     return (
@@ -240,7 +260,7 @@ export function BarangayDetailPage() {
           <figure className="article-hero">
             <img
               src={b.image}
-              alt=""
+              alt={`Barangay ${b.name}`}
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}

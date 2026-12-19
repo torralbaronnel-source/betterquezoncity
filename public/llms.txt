@@ -11,6 +11,7 @@ Key facts: 142 barangays; 68 city departments/offices in the directory; QC Helpl
 - [Government](https://betterquezoncity.org/government): mayor, vice mayor, city council profiles with term records, salary schedules, and SALN status sections.
 - [2025 Election Results](https://betterquezoncity.org/government/elections): Quezon City 2025 results for all candidates/races as reported from the COMELEC media-server tally.
 - [Former Officials — Documented Cases](https://betterquezoncity.org/government/former-officials): former city/barangay officials with court (Sandiganbayan/SC/RTC) or Ombudsman orders, cited; acquittals shown beside convictions.
+- [Impeachment Court Record](https://betterquezoncity.org/government/impeachment-court): the 2026 Senate impeachment court verdict (15-4-1 on VP Sara Duterte), each senator's vote, and which Senate seats are on the 2028 ballot; records only, no endorsements.
 - [Health Centers Directory](https://betterquezoncity.org/health-centers): city health centers with addresses and contact numbers.
 - [Contact](https://betterquezoncity.org/contact): City Hall trunkline, QC Helpline 122, Mayor's Office email, and emergency hotlines.
 

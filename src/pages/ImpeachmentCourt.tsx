@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IconExternal } from '../components/icons';
 import {
@@ -24,10 +25,32 @@ const VOTE_LABEL: Record<ImpeachmentVote, string> = {
   excluded: 'Excluded — did not vote',
 };
 
+const VOTE_SHORT: Record<ImpeachmentVote, string> = {
+  guilty: 'Guilty',
+  'not-guilty': 'Not guilty',
+  abstained: 'Abstained',
+  excluded: 'Excluded',
+};
+
+const VOTES: ImpeachmentVote[] = ['guilty', 'not-guilty', 'abstained', 'excluded'];
+
 const voteSummary = (v: ImpeachmentVote) => SENATORS.filter((s) => s.vote === v).length;
+
+type VoteFilter = ImpeachmentVote | 'all' | 'ballot';
 
 export function ImpeachmentCourtPage() {
   const { tally } = IMPEACHMENT_CASE;
+  const [filter, setFilter] = useState<VoteFilter>('all');
+  const shown = useMemo(
+    () =>
+      SENATORS.filter((s) =>
+        filter === 'all' ? true : filter === 'ballot' ? s.seatUp2028 : s.vote === filter,
+      ),
+    [filter],
+  );
+  const total = SENATORS.length;
+  const seatsUp = SENATORS.filter((s) => s.seatUp2028).length;
+  const toggle = (f: VoteFilter) => setFilter((cur) => (cur === f ? 'all' : f));
   return (
     <div className="page">
       <div className="container">
@@ -105,10 +128,114 @@ export function ImpeachmentCourtPage() {
         <section aria-labelledby="votes-heading">
           <h2 id="votes-heading" className="page-h2">How each senator-judge voted</h2>
           <p>
-            Alphabetical by last name. The last column shows whether the seat is on the{' '}
+            Alphabetical by last name. Each row also shows whether the seat is on the{' '}
             {SENATE_2028.electionDate} ballot ({SENATE_2028.seatsContested} of{' '}
-            {SENATE_2028.seatsTotal} seats).
+            {SENATE_2028.seatsTotal} seats). Pindutin ang tally card o filter para ipakita lang
+            ang isang grupo.
           </p>
+          <div className="stat-grid impeach-tally" role="group" aria-label="Vote tally">
+            {VOTES.map((v) => (
+              <button
+                key={v}
+                type="button"
+                className={`stat-card impeach-stat vote-${v}`}
+                aria-pressed={filter === v}
+                onClick={() => toggle(v)}
+              >
+                <span className="stat-value">{voteSummary(v)}</span>
+                <span className="stat-label">{VOTE_LABEL[v]}</span>
+                <span className="stat-note">
+                  {filter === v ? 'Filter on — pindutin ulit para alisin' : 'Pindutin para i-filter'}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="impeach-split chart-card">
+            <div
+              className="impeach-bar"
+              role="img"
+              aria-label={`Vote split of ${total} senator-judges: ${VOTES.map((v) => `${voteSummary(v)} ${VOTE_SHORT[v].toLowerCase()}`).join(', ')}`}
+            >
+              {VOTES.map((v) => (
+                <span
+                  key={v}
+                  className={`impeach-bar-seg vote-${v}`}
+                  style={{ flexGrow: voteSummary(v) }}
+                />
+              ))}
+            </div>
+            <div className="impeach-legend">
+              {VOTES.map((v) => (
+                <span key={v}>
+                  <span className={`legend-dot vote-${v}`} aria-hidden="true" /> {VOTE_SHORT[v]}{' '}
+                  <strong>{voteSummary(v)}</strong>
+                </span>
+              ))}
+              <span className="stat-note">of {total} senator-judges</span>
+            </div>
+          </div>
+          <div className="chip-row" role="group" aria-label="Filter the roll call">
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={filter === 'all'}
+              onClick={() => setFilter('all')}
+            >
+              All ({total})
+            </button>
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={filter === 'ballot'}
+              onClick={() => toggle('ballot')}
+            >
+              On the 2028 ballot ({seatsUp})
+            </button>
+          </div>
+          <p className="stat-note">
+            Showing {shown.length} of {total}.{' '}
+            {filter !== 'all' && (
+              <button type="button" className="link-btn" onClick={() => setFilter('all')}>
+                Clear filter
+              </button>
+            )}
+          </p>
+          <div className="table-wrap">
+            <table className="data-table">
+              <caption>
+                Roll call, Senate impeachment court, December 17, 2026 (source: Senate verdict
+                as reported by Cebu Daily News/Inquirer and Philstar).
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Senator</th>
+                  <th scope="col">Vote</th>
+                  <th scope="col">2028 ballot</th>
+                  <th scope="col">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((s) => (
+                  <tr key={s.name}>
+                    <td>{s.name}</td>
+                    <td>
+                      <span className={`vote-badge vote-${s.vote}`}>{VOTE_SHORT[s.vote]}</span>
+                    </td>
+                    <td>
+                      {s.seatUp2028 ? (
+                        <span className={`seat-tag${s.termLimited2028 ? ' seat-limited' : ''}`}>
+                          {s.termLimited2028 ? '2028 · term-limited' : '2028 · eligible'}
+                        </span>
+                      ) : (
+                        <span className="seat-none">—</span>
+                      )}
+                    </td>
+                    <td>{[s.note, s.intent].filter(Boolean).join(' · ') || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p>
             <button
               type="button"
@@ -128,39 +255,9 @@ export function ImpeachmentCourtPage() {
                 )
               }
             >
-              Download the roll call (CSV) — free for public reuse with attribution
+              Download the full roll call (CSV) — free for public reuse with attribution
             </button>
           </p>
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Senator</th>
-                  <th scope="col">Vote</th>
-                  <th scope="col">2028 ballot</th>
-                  <th scope="col">Note</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SENATORS.map((s) => (
-                  <tr key={s.name}>
-                    <td>{s.name}</td>
-                    <td>{VOTE_LABEL[s.vote]}</td>
-                    <td>
-                      {s.seatUp2028
-                        ? s.termLimited2028
-                          ? 'Seat up · term-limited'
-                          : 'Seat up · eligible'
-                        : '—'}
-                    </td>
-                    <td>
-                      {[s.note, s.intent].filter(Boolean).join(' · ') || '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </section>
 
         <section aria-labelledby="ballot-heading">

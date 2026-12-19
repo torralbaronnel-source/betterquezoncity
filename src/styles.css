@@ -2368,6 +2368,150 @@ a.card:hover {
   padding: 0.35rem 0.25rem;
 }
 
+/* ---------- Impeachment court record ---------- */
+
+/* Vote colors are deliberately neutral (no red/green): they group votes,
+   they do not judge them. Keep the four hues distinct and colorblind-safe-ish
+   by always pairing color with the text label. */
+.vote-guilty {
+  --vote-bg: #dbeafe;
+  --vote-fg: #1e3a8a;
+  --vote-line: #93c5fd;
+  --vote-solid: #1d4ed8;
+}
+
+.vote-not-guilty {
+  --vote-bg: #e2e8f0;
+  --vote-fg: #334155;
+  --vote-line: #cbd5e1;
+  --vote-solid: #475569;
+}
+
+.vote-abstained {
+  --vote-bg: #fef3c7;
+  --vote-fg: #92400e;
+  --vote-line: #fcd34d;
+  --vote-solid: #d97706;
+}
+
+.vote-excluded {
+  --vote-bg: #f3f4f6;
+  --vote-fg: #6b7280;
+  --vote-line: #e5e7eb;
+  --vote-solid: #9ca3af;
+}
+
+/* Narrower min width than the default stat grid so the four tally cards
+   stay on one row on desktop instead of wrapping the fourth alone. */
+.impeach-tally {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.impeach-stat {
+  font: inherit;
+  text-align: left;
+  align-items: flex-start;
+  cursor: pointer;
+  border-left: 5px solid var(--vote-solid);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.impeach-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgb(15 23 42 / 0.14);
+}
+
+.impeach-stat[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--vote-line), var(--shadow);
+}
+
+.impeach-stat .stat-value {
+  color: var(--vote-fg);
+}
+
+.impeach-stat .stat-label {
+  color: var(--vote-fg);
+}
+
+.impeach-split {
+  margin: 0 0 1rem;
+}
+
+.impeach-bar {
+  display: flex;
+  height: 20px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--border);
+}
+
+.impeach-bar-seg {
+  flex-basis: 0;
+  background: var(--vote-solid);
+  min-width: 6px;
+}
+
+.impeach-bar-seg + .impeach-bar-seg {
+  border-left: 3px solid var(--card);
+}
+
+.impeach-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--vote-solid, var(--border));
+  vertical-align: -0.08rem;
+}
+
+.vote-badge {
+  display: inline-block;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--vote-bg, var(--bg));
+  color: var(--vote-fg, var(--secondary));
+  border: 1px solid var(--vote-line, var(--border));
+}
+
+.seat-tag {
+  display: inline-block;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border: 1px solid #bae6fd;
+}
+
+.seat-tag.seat-limited {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px dashed var(--border);
+}
+
+.seat-none {
+  color: var(--muted);
+}
+
+.impeach-stat:focus-visible,
+.chip-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2379,5 +2523,9 @@ a.card:hover {
 
   html {
     scroll-behavior: auto;
+  }
+
+  .impeach-stat:hover {
+    transform: none;
   }
 }

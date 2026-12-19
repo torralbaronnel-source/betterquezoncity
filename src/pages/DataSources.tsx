@@ -35,7 +35,10 @@ function ageLabel(iso: string | null): string {
 
 export function DataSourcesPage() {
   const { data, loading, error, retry } = useAsync<Manifest>(async () => {
-    const res = await fetch('/qc-data-manifest.json', { headers: { accept: 'application/json' } });
+    const res = await fetch('/qc-data-manifest.json', {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(15_000),
+    });
     if (!res.ok) throw new Error(`Failed to load the data manifest (${res.status})`);
     return (await res.json()) as Manifest;
   }, []);

@@ -82,6 +82,43 @@ export function loadNewsPayload(): Promise<QcPayload<QcNewsItem>> {
   return newsPromise;
 }
 
+/** Listing-card fields only (no html/text): what Home cards render. The slim
+ * files are generated from the full snapshots by
+ * scripts/generate-slim-qc-data.mjs (predev/prebuild) — guides slim is ~19KB
+ * gzipped vs ~220KB for the full payload the cards never display. */
+export type QcGuideCard = Pick<QcGuide, 'slug' | 'title' | 'image' | 'categories' | 'excerpt'>;
+export type QcNewsCard = Pick<
+  QcNewsItem,
+  'slug' | 'title' | 'image' | 'published' | 'modified' | 'date' | 'excerpt'
+>;
+
+let guidesSlimPromise: Promise<QcPayload<QcGuideCard>> | null = null;
+let newsSlimPromise: Promise<QcPayload<QcNewsCard>> | null = null;
+
+/** Slim guides for listing surfaces; falls back to the full payload if the
+ * generated slim file is missing (e.g. a build that skipped the generator). */
+export function loadGuidesSlimPayload(): Promise<QcPayload<QcGuideCard>> {
+  if (!guidesSlimPromise) {
+    guidesSlimPromise = fetchPayload<QcGuideCard>('qc-guides-slim.json').catch(() =>
+      loadGuidesPayload(),
+    );
+    guidesSlimPromise.catch(() => {
+      guidesSlimPromise = null;
+    });
+  }
+  return guidesSlimPromise;
+}
+
+export function loadNewsSlimPayload(): Promise<QcPayload<QcNewsCard>> {
+  if (!newsSlimPromise) {
+    newsSlimPromise = fetchPayload<QcNewsCard>('qc-news-slim.json').catch(() => loadNewsPayload());
+    newsSlimPromise.catch(() => {
+      newsSlimPromise = null;
+    });
+  }
+  return newsSlimPromise;
+}
+
 export function loadPagesPayload(): Promise<QcPayload<QcPage>> {
   if (!pagesPromise) {
     pagesPromise = fetchPayload<QcPage>('qc-pages.json');
@@ -383,7 +420,7 @@ export function categoryLabel(slug: string): string {
   );
 }
 
-export function primaryCategory(guide: QcGuide): string {
+export function primaryCategory(guide: Pick<QcGuide, 'categories'>): string {
   const first = guide.categories[0];
   return first ? categoryLabel(first) : 'General';
 }

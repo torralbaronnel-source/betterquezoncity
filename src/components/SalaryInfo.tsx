@@ -1,5 +1,5 @@
 import { formatPhp } from '../lib/api';
-import { DBM_LBC_172_URL, DBM_NBC_601_URL, LGC_TITLE3_URL, type SalaryEntry } from '../data/salaries';
+import { DBM_LBC_172_URL, DBM_NBC_601_URL, EO64_URL, LGC_TITLE3_URL, type SalaryEntry } from '../data/salaries';
 import { IconExternal } from './icons';
 
 /**
@@ -29,6 +29,16 @@ export function SalaryInfo({
             {formatPhp(entry.step1)} – {formatPhp(entry.step8)} / month
           </strong>{' '}
           (Steps 1–8, 2026 salary schedule). {legalBasis}
+          {entry.scheduled2027 && (
+            <>
+              {' '}
+              <strong>
+                Scheduled Jan 1, 2027 (EO 64 fourth/final tranche): {formatPhp(entry.scheduled2027.step1)}{' '}
+                – {formatPhp(entry.scheduled2027.step8)} / month
+              </strong>{' '}
+              (Steps 1–8; subject to the DBM implementing circular and the LGU adoption schedule).
+            </>
+          )}
         </p>
         <p className="stat-note">
           Prescribed basic salary before allowances, bonuses, and deductions; the actual step
@@ -39,6 +49,10 @@ export function SalaryInfo({
           ,{' '}
           <a href={DBM_LBC_172_URL} target="_blank" rel="noreferrer">
             DBM Local Budget Circular No. 172 (LGU implementation) <IconExternal size={14} />
+          </a>
+          ,{' '}
+          <a href={EO64_URL} target="_blank" rel="noreferrer">
+            EO No. 64 (s. 2024) salary schedule <IconExternal size={14} />
           </a>
           , and the{' '}
           <a href={LGC_TITLE3_URL} target="_blank" rel="noreferrer">

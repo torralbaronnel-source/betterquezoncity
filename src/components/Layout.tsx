@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { HOTLINES, MAINTAINER_EMAIL, MAINTAINER_URL, OFFICIAL_LINKS } from '../data/qc';
-import { getUsdPhp, getWeather } from '../lib/api';
+import { getUsdPhp, getWeather } from '../lib/live';
 import { useAsync } from '../lib/useAsync';
 import {
   IconChart,
@@ -79,9 +79,9 @@ const NAV: NavEntry[] = [
     to: '/budget',
     menu: [
       { label: 'Budget overview (this portal)', to: '/budget' },
-      { label: 'Full budget portal', href: 'https://quezon-city-budget.lovable.app' },
-      { label: 'Budgets 2020–2026 (full portal)', href: 'https://quezon-city-budget.lovable.app/gaa' },
-      { label: 'About the data (full portal)', href: 'https://quezon-city-budget.lovable.app/about' },
+      { label: 'Full budget portal', href: 'https://budget.betterquezoncity.org' },
+      { label: 'Budgets 2020–2026 (full portal)', href: 'https://budget.betterquezoncity.org/gaa' },
+      { label: 'About the data (full portal)', href: 'https://budget.betterquezoncity.org/about' },
       { label: 'Budget hearings', to: '/budget#hearings' },
       { label: 'Procurement contracts (PhilGEPS)', to: '/procurement' },
       { label: 'City Budget Department', to: '/inside/departments/city-budget-department/' },

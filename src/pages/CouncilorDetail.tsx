@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { SalnSection } from '../components/SalnSection';
 import { SalaryInfo } from '../components/SalaryInfo';
 import { TermRecord } from '../components/TermRecord';
@@ -9,6 +10,7 @@ import {
   type Councilor,
 } from '../lib/qcCouncil';
 import { useAsync } from '../lib/useAsync';
+import { applySeo, setPageSeo } from '../lib/seo';
 
 function initialsOf(name: string): string {
   const words = name.replace(/["()]/g, '').split(/\s+/).filter(Boolean);
@@ -71,6 +73,7 @@ function MeasureList({ title, items }: { title: string; items: Councilor['ordina
 
 export function CouncilorDetail() {
   const { slug = '' } = useParams();
+  const { pathname } = useLocation();
   const state = useAsync(async () => {
     const payload = await loadCouncilPayload();
     const councilor = payload.councilors.find((c) => c.slug === slug) ?? null;
@@ -81,6 +84,18 @@ export function CouncilorDetail() {
       : [];
     return { councilor, related };
   }, [slug]);
+
+  useEffect(() => {
+    const councilor = state.data?.councilor;
+    if (!councilor) return;
+    setPageSeo(pathname, {
+      title: councilor.name,
+      description: `${councilor.name}, Quezon City councilor${councilor.district ? ` for ${councilor.district}` : ''}${councilor.committee ? ` (${councilor.committee})` : ''}: term record, committee role, salary schedule, SALN status, authored measures, and cited public records.`,
+      image: councilor.photo,
+      type: 'profile',
+    });
+    applySeo(pathname);
+  }, [state.data, pathname]);
 
   if (state.loading) {
     return (

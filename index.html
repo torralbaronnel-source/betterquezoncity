@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free independent portal. Not an official LGU site."
+      content="Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free, independent portal."
     />
     <meta name="google-site-verification" content="P2JaZfAcJiaQp7agggeH0b697TkLZqP79ZwFlLKEZWA" />
     <link rel="canonical" href="https://betterquezoncity.org/" />
@@ -14,7 +14,7 @@
     <meta property="og:title" content="Better Quezon City — Services, Government, Budget &amp; Transparency" />
     <meta
       property="og:description"
-      content="Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free independent portal. Not an official LGU site."
+      content="Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free, independent portal."
     />
     <meta property="og:url" content="https://betterquezoncity.org/" />
     <meta property="og:site_name" content="Better Quezon City" />
@@ -26,7 +26,7 @@
     <meta name="twitter:title" content="Better Quezon City — Services, Government, Budget &amp; Transparency" />
     <meta
       name="twitter:description"
-      content="Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free independent portal."
+      content="Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free, independent portal."
     />
     <meta name="twitter:image" content="https://betterquezoncity.org/og-image.png" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -36,7 +36,7 @@
         "@type": "WebSite",
         "name": "Better Quezon City",
         "url": "https://betterquezoncity.org/",
-        "description": "Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free independent portal. Not an official LGU site.",
+        "description": "Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free, independent portal.",
         "inLanguage": "en-PH",
         "publisher": {
           "@type": "Organization",
@@ -54,9 +54,14 @@
   </head>
   <body>
     <div id="root">
-      <!-- Static shell: paints header/nav + hero-shaped placeholders before
-           the JS bundle executes; React replaces it on mount. Heights mirror
-           the real layout (hotline bar + header + hero) to avoid shift. -->
+      <!-- Static shell: the real header/nav and (between the shell:home
+           markers) the real Home hero, in plain HTML with the same classes
+           the app renders. It paints at HTML+CSS time — before the JS bundle
+           downloads/parses — so the LCP heading is on screen immediately and
+           React replaces it with identical boxes on mount (no shift).
+           Keep this markup in sync with Layout.tsx + Home.tsx (hero).
+           scripts/prerender.mjs swaps the marked hero block for a generic
+           skeleton on every non-home route shell. -->
       <div class="site" aria-hidden="true">
         <div class="hotline-bar">
           <div class="container hotline-inner">
@@ -73,16 +78,79 @@
                 <span class="brand-sub">Quezon City, Metro Manila</span>
               </span>
             </span>
+            <span class="utility-bar">
+              <span class="utility-item utility-clock">—</span>
+              <span class="utility-item utility-weather utility-hide-sm">--°C</span>
+              <span class="utility-item utility-rate utility-hide-sm">1 USD = ₱--</span>
+            </span>
           </div>
+          <nav class="main-nav">
+            <div class="container">
+              <ul>
+                <li class="nav-item"><button type="button" class="nav-link nav-toggle">Home</button></li>
+                <li class="nav-item"><button type="button" class="nav-link nav-toggle">Services</button></li>
+                <li class="nav-item"><button type="button" class="nav-link nav-toggle">Government</button></li>
+                <li class="nav-item"><button type="button" class="nav-link nav-toggle">Budget</button></li>
+                <li class="nav-item"><button type="button" class="nav-link nav-toggle">Statistics</button></li>
+                <li class="nav-item"><button type="button" class="nav-link nav-toggle">News</button></li>
+                <li class="nav-item"><button type="button" class="nav-link nav-toggle">Contact</button></li>
+              </ul>
+            </div>
+          </nav>
         </header>
         <main id="main">
-          <div class="page">
-            <div class="container" style="padding-top: 2rem">
-              <div class="skeleton" style="min-height: 4rem; max-width: 36rem"></div>
-              <div class="skeleton" style="min-height: 14rem"></div>
-              <span class="visually-hidden">Loading Better Quezon City…</span>
+          <!--shell:home-start-->
+          <section class="hero">
+            <div class="container">
+              <p class="eyebrow">Quezon City · Metro Manila · NCR</p>
+              <h1>Welcome to Better Quezon City</h1>
+              <p class="hero-sub">
+                Access government services, information, and resources for the people of Quezon City — the
+                most populous city in Metro Manila.
+              </p>
+              <div class="hero-stats">
+                <div class="hero-stat">
+                  <span class="hero-stat-label">Population</span>
+                  <span class="hero-stat-value gold">2,960,048</span>
+                </div>
+                <div class="hero-stat">
+                  <span class="hero-stat-label">Barangays</span>
+                  <span class="hero-stat-value green">142</span>
+                </div>
+                <div class="hero-stat">
+                  <span class="hero-stat-label">Land area</span>
+                  <span class="hero-stat-value orange">171.71 km²</span>
+                </div>
+                <div class="hero-stat">
+                  <span class="hero-stat-label">Established</span>
+                  <span class="hero-stat-value sky">1939</span>
+                </div>
+              </div>
+              <p class="hero-source">
+                Source: PSA 2020 Census · QC Government →
+                <a href="/statistics">About Quezon City</a>
+              </p>
+              <form class="finder" role="search">
+                <label class="visually-hidden" for="service-search">Find a service</label>
+                <span class="finder-icon" aria-hidden="true" style="width: 20px; height: 20px"></span>
+                <input
+                  id="service-search"
+                  type="search"
+                  placeholder="Find a service — try “QCitizen ID” or “medical assistance”"
+                />
+                <button type="submit" class="btn btn-primary">Search services</button>
+              </form>
+              <p class="chips-label">Popular:</p>
+              <ul class="chips">
+                <li><a class="chip" href="/services?q=QCitizen%20ID">QCitizen ID</a></li>
+                <li><a class="chip" href="/services?q=Medical%20Assistance">Medical Assistance</a></li>
+                <li><a class="chip" href="/services?q=Permit">Business Permit</a></li>
+                <li><a class="chip" href="/services?q=Tax">Real Property Tax</a></li>
+                <li><a class="chip" href="/services?q=Complaint">Complaints</a></li>
+              </ul>
             </div>
-          </div>
+          </section>
+          <!--shell:home-end-->
         </main>
       </div>
     </div>

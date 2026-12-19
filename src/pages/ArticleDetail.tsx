@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { GUIDE_EDITORIAL, type GuideStep } from '../data/guideEditorial';
 import { ServiceCard } from '../components/ServiceCard';
 import { IconArrowRight, IconExternal } from '../components/icons';
@@ -13,6 +13,7 @@ import {
   type QcNewsItem,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
+import { applySeo, setPageSeo } from '../lib/seo';
 import { safeHref } from '../lib/url';
 import { MedicalAssistancePage } from './MedicalAssistance';
 import { AicsGuide, MaifipGuide, PcsoGuide } from './MedicalProgramGuides';
@@ -322,6 +323,7 @@ function GuideBody({ guide }: { guide: QcGuide }) {
 
 export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
   const { slug = '' } = useParams();
+  const { pathname } = useLocation();
   const state = useAsync(() => loadArticle(kind, slug), [kind, slug]);
   const backTo = kind === 'guide' ? '/services' : '/news';
   const backLabel = kind === 'guide' ? 'All service guides' : 'All city news';
@@ -337,6 +339,23 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
           'pcso-medical-assistance-program': <PcsoGuide />,
         }[slug]
       : undefined;
+
+  // Per-article SEO (registered values override the generic route prefix in
+  // applySeo; prerendered shells carry the same values in static HTML).
+  useEffect(() => {
+    const item = state.data?.item;
+    if (!item || portalGuide) return;
+    setPageSeo(pathname, {
+      title: item.title,
+      description:
+        item.excerpt ||
+        `${item.title} — Quezon City ${kind === 'guide' ? 'service guide: requirements, step-by-step process, fees, and issuing office' : 'government news article, LGU-published with official source linked'}.`,
+      image: item.image,
+      type: 'article',
+    });
+    applySeo(pathname);
+  }, [state.data, portalGuide, pathname]);
+
   if (portalGuide) {
     return portalGuide;
   }
@@ -418,7 +437,7 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
           <figure className="article-hero">
             <img
               src={item.image}
-              alt=""
+              alt={item.title}
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}

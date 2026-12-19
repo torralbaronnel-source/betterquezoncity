@@ -61,6 +61,11 @@
 
 html {
   scroll-behavior: smooth;
+  /* Reserve the scrollbar gutter from the first paint: the static shell is
+     shorter than a viewport (no scrollbar) while the app is not, so the
+     scrollbar appearing on mount used to narrow the layout and shift
+     everything sideways (CLS). */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -292,9 +297,12 @@ a:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.utility-clock { min-width: 12ch; }
-.utility-weather { min-width: 9ch; }
-.utility-rate { min-width: 12.5ch; }
+/* Fixed widths (not just min-widths): the longest real values — clock with
+   2-digit day/time, "28°C Thunderstorm", "1 USD = ₱62.31" — must fit the
+   slot exactly, or the arriving text pushes its neighbours sideways. */
+.utility-clock { width: 34ch; }
+.utility-weather { width: 17.5ch; }
+.utility-rate { width: 15ch; }
 
 .utility-item {
   display: inline-flex;
@@ -1231,6 +1239,170 @@ a.card:hover {
 @keyframes skeleton-pulse {
   from { background-position: 120% 0; }
   to { background-position: -80% 0; }
+}
+
+/* Shaped card placeholders (Home Popular/Updates): same .card boxes in the
+   same grid as the loaded cards, with min-heights tuned from measured card
+   heights so the grid keeps its height as data lands (CLS). */
+.skeleton-card {
+  min-height: 23rem;
+}
+
+@media (min-width: 561px) and (max-width: 860px) {
+  .skeleton-card {
+    min-height: 27rem;
+  }
+}
+
+@media (min-width: 861px) {
+  .skeleton-card {
+    min-height: 30rem;
+  }
+}
+
+.skeleton-card-tall {
+  min-height: 30rem;
+}
+
+@media (min-width: 861px) {
+  .skeleton-card-tall {
+    min-height: 32rem;
+  }
+}
+
+.skeleton-block,
+.skeleton-line {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(100deg, #e2e8f0 40%, #f1f5f9 50%, #e2e8f0 60%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.4s ease infinite;
+}
+
+.skeleton-line {
+  height: 0.9rem;
+  margin-top: 0.55rem;
+}
+
+.skeleton-card .card-icon.skeleton-block {
+  margin-bottom: 0.4rem;
+}
+
+/* BudgetSnapshot shaped placeholder: lede block + stat-card grid matching
+   the loaded section (stat cards measure ~150px desktop / ~128px mobile). */
+.skeleton-lede {
+  min-height: 5rem;
+  margin: 0 0 1.5rem;
+  max-width: 52rem;
+}
+
+@media (max-width: 860px) {
+  .skeleton-lede {
+    min-height: 7.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .skeleton-lede {
+    min-height: 12rem;
+  }
+}
+
+.skeleton-stat {
+  min-height: 9.4rem;
+}
+
+@media (max-width: 560px) {
+  .skeleton-stat {
+    min-height: 8rem;
+  }
+}
+
+.skeleton-stat-value {
+  height: 1.8rem;
+  width: 60%;
+  margin-top: 0;
+}
+
+/* Weather card loading lines + reserved card height (loaded card measures
+   ~300px desktop / ~385px tablet / ~468px mobile; the map column drives the
+   desktop row height, the stacked mobile card needs the reserve). */
+.weather-skel-temp {
+  height: 2.6rem;
+  width: 45%;
+  margin-top: 0;
+}
+
+@media (min-width: 861px) {
+  .weather-card {
+    min-height: 18.75rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .weather-card {
+    min-height: 24.1rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .weather-card {
+    min-height: 29.3rem;
+  }
+}
+
+/* Below-fold section reserves (Home): measured rendered heights per
+   breakpoint (412px / 768px / 1280px viewports). */
+.reserve-budget {
+  min-height: 33.5rem;
+}
+
+.reserve-history {
+  min-height: 65.25rem;
+}
+
+.reserve-weather {
+  min-height: 30.7rem;
+}
+
+.reserve-leadership {
+  min-height: 32.25rem;
+}
+
+@media (max-width: 860px) {
+  .reserve-budget {
+    min-height: 49.75rem;
+  }
+
+  .reserve-history {
+    min-height: 65.25rem;
+  }
+
+  .reserve-weather {
+    min-height: 55.75rem;
+  }
+
+  .reserve-leadership {
+    min-height: 34rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .reserve-budget {
+    min-height: 71.4rem;
+  }
+
+  .reserve-history {
+    min-height: 86.2rem;
+  }
+
+  .reserve-weather {
+    min-height: 62.4rem;
+  }
+
+  .reserve-leadership {
+    min-height: 56.4rem;
+  }
 }
 
 .disclaimer {

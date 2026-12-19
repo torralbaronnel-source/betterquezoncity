@@ -799,7 +799,9 @@ async function main() {
   await write('qc-programs.json', programs);
   await write('qc-barangays.json', dropHtml(barangays));
   await write('qc-health-centers.json', dropHtml(healthCenters));
-  await write('qc-servants.json', dropHtml(servants));
+  // Servants keep their html (same as --structured-only): officials pages
+  // render the full profile text from it; dropping it here loses content.
+  await write('qc-servants.json', servants);
   await write('qc-issuances.json', issuances);
   console.log(`Guides with empty content: ${guides.filter((g) => !g.html).length}`);
   console.log(`Guides with featured image: ${guides.filter((g) => g.image).length}/${guides.length}`);

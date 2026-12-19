@@ -26,7 +26,7 @@ export const COA_DISALLOWANCE_FAQ_URL = 'https://www.coa.gov.ph/FAQS/what-is-dis
 /** COA city-audit context for Quezon City (city level — not a personal grade). */
 export const CITY_AUDIT = {
   opinions:
-    'Unmodified opinions on QC financial statements for CY2020–CY2024 (five straight years), with a sixth (CY2025) announced by the city in June 2026. COA defines an unmodified opinion as statements prepared, in all material respects, in accordance with the applicable financial reporting framework.',
+    'Unmodified opinions on QC financial statements for CY2020–CY2025 (six straight years — the City Accounting Department page states QC has earned six unqualified COA opinions for its annual reports from 2020 to 2025). COA defines an unmodified opinion as statements prepared, in all material respects, in accordance with the applicable financial reporting framework.',
   revenue2024B: 31.434,
   revenue2023B: 29.143,
   rpt2024B: 10.32,

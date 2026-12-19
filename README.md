@@ -29,7 +29,7 @@ Cost to the People of Quezon City = ₱0. Volunteer-run.
 | `/services` | Searchable directory of all official QCitizen guides (synced), filterable by category |
 | `/services/:slug` | Full guide text, rendered inside the portal with source + updated date |
 | `/government` | Mayor & Vice Mayor, district representatives (Budget API mapping), official directory links |
-| `/budget` | FY2027 budget in scope — live from the BetterGov.ph Budget API: per-version totals (compared, never added), status bridge, DPWH offices, API disclaimers verbatim. Full ledger: [quezon-city-budget.lovable.app](https://quezon-city-budget.lovable.app) |
+| `/budget` | FY2027 budget in scope — live from the BetterGov.ph Budget API: per-version totals (compared, never added), status bridge, DPWH offices, API disclaimers verbatim. Full ledger: [budget.betterquezoncity.org](https://budget.betterquezoncity.org) |
 | `/statistics` | PSA population/barangays/area facts, population chart, per-version budget bars |
 | `/news`, `/news/:slug` | Latest city posts synced from quezoncity.gov.ph, readable here |
 | `/contact` | City Hall trunkline, QC Helpline 122, official emails and hotlines |

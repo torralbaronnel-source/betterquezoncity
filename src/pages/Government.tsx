@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { SalnSection } from '../components/SalnSection';
 import { SalaryInfo } from '../components/SalaryInfo';
 import { TermRecord } from '../components/TermRecord';
@@ -23,6 +24,7 @@ import {
   loadCouncilPayload,
 } from '../lib/qcCouncil';
 import { loadServantsPayload, rewriteQcHtmlLinks } from '../lib/qcContent';
+import { applySeo, setPageSeo } from '../lib/seo';
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
@@ -87,7 +89,7 @@ function OfficialsSection() {
               <img
                 className="councilor-photo"
                 src={s.image}
-                alt=""
+                alt={s.name}
                 loading="lazy"
                 decoding="async"
                 onError={(e) => {
@@ -112,8 +114,20 @@ function OfficialsSection() {
 /** Internal profile page for a synced public servant (maintained here, sourced from quezoncity.gov.ph). */
 export function OfficialDetailPage() {
   const { slug = '' } = useParams();
+  const { pathname } = useLocation();
   const servants = useAsync(loadServantsPayload);
   const person = servants.data?.items.find((s) => s.slug === slug);
+
+  useEffect(() => {
+    if (!person) return;
+    setPageSeo(pathname, {
+      title: person.name,
+      description: `${person.name} — Quezon City official profile: biography as published by the LGU, term record, salary schedule, SALN status, and cited public records.`,
+      image: person.image,
+      type: 'profile',
+    });
+    applySeo(pathname);
+  }, [person, pathname]);
 
   if (servants.loading) {
     return (
@@ -211,7 +225,7 @@ export function OfficialDetailPage() {
           <figure className="article-hero">
             <img
               src={person.image}
-              alt=""
+              alt={person.name}
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
@@ -350,7 +364,7 @@ export function Government() {
                     <img
                       className="councilor-photo"
                       src={c.photo}
-                      alt=""
+                      alt={c.name}
                       loading="lazy"
                       decoding="async"
                       onError={(e) => {
@@ -405,7 +419,7 @@ export function Government() {
                   <img
                     className="councilor-photo"
                     src={d.repPortrait}
-                    alt=""
+                    alt={d.repName}
                     loading="lazy"
                     decoding="async"
                     onError={(e) => {

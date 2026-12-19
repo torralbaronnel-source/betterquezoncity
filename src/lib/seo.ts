@@ -35,7 +35,7 @@ const EXACT: Record<string, string> = {
   '/government/former-officials':
     'Former Quezon City barangay and city officials with documented cases from court (Sandiganbayan/SC/RTC) and Ombudsman orders, cited.',
   '/departments':
-    'Quezon City department directory: 67 offices with official logos where published, categories, mandates, office hours, and contacts from quezoncity.gov.ph.',
+    'Quezon City department directory: 68 offices with official logos where published, categories, mandates, office hours, and contacts from quezoncity.gov.ph.',
   '/health-centers':
     'Quezon City health centers directory: addresses, contact numbers, and locations by district.',
   '/services/medical-assistance':
@@ -69,8 +69,10 @@ const EXACT: Record<string, string> = {
   '/faq': 'Better Quezon City FAQ: sources, budget data, fact-checking policy, and free public reuse terms.',
   '/terms': 'Terms of use for Better Quezon City — an independent portal; free public reuse with attribution to the original source.',
   '/privacy': 'Privacy policy: no accounts, no tracking; published data is limited to public records and office contacts.',
-  '/accessibility': 'Accessibility statement for Better Quezon City.',
-  '/sitemap': 'Sitemap of Better Quezon City pages and official resources.',
+  '/accessibility':
+    'Accessibility statement for Better Quezon City: accessibility features of the portal, how to report barriers, and contact routes for assistance.',
+  '/sitemap':
+    'Sitemap of Better Quezon City: every section and page of the portal — services, government directory, barangays, budget, statistics, and hotlines.',
 };
 
 const PREFIX: Array<{ re: RegExp; description: string; title: string }> = [
@@ -127,23 +129,77 @@ function upsertMeta(attr: string, key: string, content: string): void {
   el.setAttribute('content', content);
 }
 
-let mirrorSeo: { path: string; title: string; description: string } | null = null;
-
-/** Register the current mirror page's title/description (called by MirrorPage). */
-export function setMirrorSeo(path: string, title: string, description: string): void {
-  const normalized = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
-  mirrorSeo = { path: normalized, title, description };
+/**
+ * Per-page SEO registered by detail pages once their data item loads
+ * (guides, news, barangays, officials, councilors, mirrors). Without this,
+ * every detail URL shared the generic PREFIX title/description above —
+ * hundreds of duplicate titles. Prerendered shells carry the same per-item
+ * values in static HTML (scripts/prerender.mjs — keep the two in sync).
+ */
+export interface PageSeo {
+  title: string;
+  description: string;
+  image?: string | null;
+  /** Defaults to this portal's own URL for the path; mirrors pass the
+   * original quezoncity.gov.ph URL so ranking consolidates there. */
+  canonical?: string;
+  type?: string;
 }
 
+const pageSeo = new Map<string, PageSeo>();
+
+function normalizePath(path: string): string {
+  return path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
+}
+
+export function setPageSeo(path: string, seo: PageSeo): void {
+  pageSeo.set(normalizePath(path), seo);
+}
+
+/** Register the current mirror page's title/description (called by MirrorPage). */
+export function setMirrorSeo(
+  path: string,
+  title: string,
+  description: string,
+  canonical?: string,
+  image?: string | null,
+): void {
+  setPageSeo(path, { title, description, canonical, image, type: 'article' });
+}
+
+/** Word-boundary trim so titles/descriptions fit SERP display lengths. */
+function capText(text: string, max: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > max * 0.5 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+const MAX_TITLE = 72;
+const MAX_DESCRIPTION = 160;
+
 export function applySeo(pathname: string): void {
-  const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  const path = normalizePath(pathname);
   let meta: RouteMeta;
-  // Mirror pages republish LGU content: their search/social title must say
-  // "mirror" (per-page titles are registered by MirrorPage via setMirrorSeo)
-  // so results never read as if this independent portal were the official
-  // quezoncity.gov.ph site. Prerendered shells carry the same titling.
-  if (path.startsWith('/inside/') && mirrorSeo && mirrorSeo.path === path) {
-    meta = { title: mirrorSeo.title, description: mirrorSeo.description };
+  let image: string | null = null;
+  let type = 'website';
+  let canonicalUrl = `${SITE}${path === '/' ? '/' : path}`;
+  // Detail pages register their own item title/description/image (guides,
+  // news, barangays, officials, mirrors) — see setPageSeo. Mirror pages
+  // republish LGU content: their title says "mirror" and their canonical
+  // points at the original quezoncity.gov.ph page (registered by
+  // MirrorPage), so results never read as if this independent portal were
+  // the official site. Prerendered shells carry the same values.
+  const registered = pageSeo.get(path);
+  if (registered) {
+    meta = {
+      title: capText(registered.title, MAX_TITLE),
+      description: capText(registered.description, MAX_DESCRIPTION),
+    };
+    image = registered.image ?? null;
+    type = registered.type ?? 'website';
+    if (registered.canonical) canonicalUrl = registered.canonical;
   } else if (path in EXACT) {
     meta = {
       title:
@@ -158,15 +214,23 @@ export function applySeo(pathname: string): void {
       ? { title: `${hit.title} | Better Quezon City`, description: hit.description }
       : DEFAULT_META;
   }
+  const imageUrl = !image
+    ? `${SITE}/og-image.png`
+    : /^https?:\/\//.test(image)
+      ? image
+      : `${SITE}${image.startsWith('/') ? image : `/${image}`}`;
   document.title = meta.title;
   upsertMeta('name', 'description', meta.description);
   upsertMeta('property', 'og:title', meta.title);
   upsertMeta('property', 'og:description', meta.description);
   upsertMeta('property', 'og:url', `${SITE}${path === '/' ? '/' : path}`);
+  upsertMeta('property', 'og:type', type);
+  upsertMeta('property', 'og:image', imageUrl);
   upsertMeta('name', 'twitter:title', meta.title);
   upsertMeta('name', 'twitter:description', meta.description);
+  upsertMeta('name', 'twitter:image', imageUrl);
   const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  if (canonical) canonical.href = `${SITE}${path === '/' ? '/' : path}`;
+  if (canonical) canonical.href = canonicalUrl;
 }
 
 const LABELS: Record<string, string> = {

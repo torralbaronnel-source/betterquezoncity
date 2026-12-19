@@ -28,8 +28,32 @@ const paths = [
   ...mirrorPaths(load('qc-pages').items),
   ...mirrorPaths(load('qc-programs').items),
 ];
+// <lastmod> from synced-data dates where the payload carries them, so
+// crawlers can prioritize recently changed guides/news/mirrors. Invalid or
+// missing dates are omitted rather than emitted.
+const lastmodOf = (iso) => {
+  if (!iso || typeof iso !== 'string') return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+};
+const lastmodByPath = new Map();
+for (const [file, prefix] of [['qc-guides', '/services'], ['qc-news', '/news'], ['qc-servants', '/government/official']]) {
+  for (const item of load(file).items ?? []) {
+    const lm = lastmodOf(item.modified) || lastmodOf(item.published) || lastmodOf(item.date);
+    if (item.slug && lm) lastmodByPath.set(`${prefix}/${item.slug}`, lm);
+  }
+}
+for (const file of ['qc-departments', 'qc-pages', 'qc-programs']) {
+  for (const item of load(file).items ?? []) {
+    const lm = lastmodOf(item.modified) || lastmodOf(item.published);
+    if (item.path && lm) lastmodByPath.set(`/inside${item.path.replace(/\/$/, '')}`, lm);
+  }
+}
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...[...new Set(paths)].map((p) => `  <url><loc>${esc(BASE_URL + p)}</loc></url>`), '</urlset>'].join('\n');
+  ...[...new Set(paths)].map((p) => {
+    const lm = lastmodByPath.get(p);
+    return `  <url><loc>${esc(BASE_URL + p)}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}</url>`;
+  }), '</urlset>'].join('\n');
 writeFileSync('public/sitemap.xml', xml + '\n');
 console.log(`sitemap.xml written (${new Set(paths).size} entries)`);

@@ -1,5 +1,5 @@
 import { OFFICIAL_LINKS } from '../../data/qc';
-import { getWeather } from '../../lib/api';
+import { getWeather } from '../../lib/live';
 import { useAsync } from '../../lib/useAsync';
 
 export default function WeatherMap() {
@@ -12,8 +12,17 @@ export default function WeatherMap() {
           <span className="section-sub">Live from Open-Meteo · City Hall area, Diliman</span>
         </div>
         <div className="two-col">
-          <div className="card weather-card">
-            {weather.loading && <p aria-busy="true">Loading weather…</p>}
+          <div className="card weather-card" aria-busy={weather.loading || undefined}>
+            {weather.loading && (
+              <div aria-label="Loading weather">
+                <span className="skeleton-line weather-skel-temp" />
+                <span className="skeleton-line" style={{ width: '70%' }} />
+                <span className="skeleton-line" style={{ width: '85%' }} />
+                <span className="skeleton-line" style={{ width: '60%' }} />
+                <span className="skeleton-line" style={{ width: '90%' }} />
+                <span className="visually-hidden">Loading weather…</span>
+              </div>
+            )}
             {weather.error && (
               <p role="alert">
                 Weather is unavailable right now. For official advisories, check{' '}

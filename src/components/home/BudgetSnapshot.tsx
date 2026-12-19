@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { IconArrowRight, IconExternal } from '../icons';
 import { BUDGET_PORTAL_URL } from '../../data/qc';
-import { formatCompactPhp, getQCScope } from '../../lib/api';
+import { getQCScope } from '../../lib/api';
+import { formatCompactPhp } from '../../lib/live';
 import { useAsync } from '../../lib/useAsync';
 
 export default function BudgetSnapshot() {
@@ -23,8 +24,22 @@ export default function BudgetSnapshot() {
         </div>
 
         {scope.loading && (
-          <div className="skeleton" aria-busy="true" aria-label="Loading budget figures">
-            <span className="visually-hidden">Loading budget figures from the Budget API…</span>
+          // Shaped placeholder (lede + stat-card grid, same layout as the
+          // loaded section) so the section keeps its final height while the
+          // scope loads — the old single 10rem block let it grow ~500-800px.
+          <div aria-busy="true" aria-label="Loading budget figures">
+            <div className="skeleton skeleton-lede">
+              <span className="visually-hidden">Loading budget figures from the Budget API…</span>
+            </div>
+            <div className="stat-grid">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="stat-card skeleton-stat" aria-hidden="true">
+                  <span className="skeleton-line skeleton-stat-value" />
+                  <span className="skeleton-line" style={{ width: '55%' }} />
+                  <span className="skeleton-line" style={{ width: '80%' }} />
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

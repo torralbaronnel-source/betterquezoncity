@@ -65,7 +65,7 @@ const EXACT = {
   '/government/former-officials':
     'Former Quezon City barangay and city officials with documented cases from court (Sandiganbayan/SC/RTC) and Ombudsman orders, cited.',
   '/departments':
-    'Quezon City department directory: 67 offices with official logos where published, categories, mandates, office hours, and contacts from quezoncity.gov.ph.',
+    'Quezon City department directory: 68 offices with official logos where published, categories, mandates, office hours, and contacts from quezoncity.gov.ph.',
   '/health-centers':
     'Quezon City health centers directory: addresses, contact numbers, and locations by district.',
   '/services/medical-assistance':
@@ -99,8 +99,10 @@ const EXACT = {
   '/faq': 'Better Quezon City FAQ: sources, budget data, fact-checking policy, and free public reuse terms.',
   '/terms': 'Terms of use for Better Quezon City — an independent portal; free public reuse with attribution to the original source.',
   '/privacy': 'Privacy policy: no accounts, no tracking; published data is limited to public records and office contacts.',
-  '/accessibility': 'Accessibility statement for Better Quezon City.',
-  '/sitemap': 'Sitemap of Better Quezon City pages and official resources.',
+  '/accessibility':
+    'Accessibility statement for Better Quezon City: accessibility features of the portal, how to report barriers, and contact routes for assistance.',
+  '/sitemap':
+    'Sitemap of Better Quezon City: every section and page of the portal — services, government directory, barangays, budget, statistics, and hotlines.',
 };
 
 const PREFIX = [
@@ -116,13 +118,249 @@ const PREFIX = [
 const DEFAULT_DESC =
   'Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free independent portal.';
 
-function metaFor(path) {
-  if (path in EXACT) {
-    return { title: `${LABELS[path]} | Better Quezon City`, description: EXACT[path] };
+/* Per-item metadata from the synced snapshots: without this, every guide,
+   barangay, councilor, official, and news URL shipped the same generic
+   PREFIX title/description (hundreds of duplicate titles). The client app
+   registers the same values via setPageSeo (src/lib/seo.ts) — keep the two
+   builders in sync. */
+function cleanText(s) {
+  return String(s ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function cap(text, max) {
+  const t = cleanText(text);
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const sp = cut.lastIndexOf(' ');
+  return `${(sp > max * 0.5 ? cut.slice(0, sp) : cut).trim()}…`;
+}
+
+function seoTitle(itemTitle) {
+  const suffix = ' | Better Quezon City';
+  return `${cap(itemTitle, 72 - suffix.length)}${suffix}`;
+}
+
+function absImage(img) {
+  if (!img) return null;
+  return /^https?:\/\//.test(img) ? img : `${SITE}${img.startsWith('/') ? img : `/${img}`}`;
+}
+
+function loadPayload(file) {
+  try {
+    return JSON.parse(readFileSync(join(root, 'public', 'qc-data', `${file}.json`), 'utf8'));
+  } catch {
+    return { items: [], councilors: [] };
   }
+}
+
+const bySlug = (items) => new Map((items ?? []).filter((i) => i?.slug).map((i) => [i.slug, i]));
+const guidesBySlug = bySlug(loadPayload('qc-guides').items);
+const newsBySlug = bySlug(loadPayload('qc-news').items);
+const barangaysBySlug = bySlug(loadPayload('qc-barangays').items);
+const servantsBySlug = bySlug(loadPayload('qc-servants').items);
+const councilPayload = loadPayload('qc-council');
+const councilorsBySlug = bySlug(councilPayload.councilors);
+const mirrorByPath = new Map();
+for (const f of ['qc-pages', 'qc-programs', 'qc-departments']) {
+  for (const item of loadPayload(f).items ?? []) {
+    if (item?.path) mirrorByPath.set(item.path.replace(/\/$/, ''), item);
+  }
+}
+
+function breadcrumbLd(path, lastLabel) {
+  const segments = path.split('/').filter(Boolean);
+  const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` }];
+  let cum = '';
+  segments.forEach((seg, i) => {
+    cum += `/${seg}`;
+    const isLast = i === segments.length - 1;
+    const name =
+      (isLast && lastLabel) ||
+      LABELS[cum] ||
+      cleanText(seg.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()));
+    items.push({ '@type': 'ListItem', position: i + 2, name: cap(name, 80), item: `${SITE}${cum}` });
+  });
+  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items };
+}
+
+function articleLd(type, item, path, description, canonical) {
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': type,
+    headline: cleanText(item.title),
+    description,
+    author: { '@type': 'Organization', name: 'Quezon City Government', url: 'https://quezoncity.gov.ph' },
+    publisher: { '@type': 'Organization', name: 'Better Quezon City', url: SITE },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical || `${SITE}${path}` },
+  };
+  const img = absImage(item.image);
+  if (img) ld.image = [img];
+  const published = item.published || item.date || item.modified;
+  const modified = item.modified || item.published || item.date;
+  if (published) ld.datePublished = published;
+  if (modified) ld.dateModified = modified;
+  if (item.url && item.url !== ld.mainEntityOfPage['@id']) ld.isBasedOn = item.url;
+  return ld;
+}
+
+function personLd(name, image, path, description) {
+  const person = { '@type': 'Person', name: cleanText(name) };
+  if (description) person.description = description;
+  const img = absImage(image);
+  if (img) person.image = img;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: `${SITE}${path}`,
+    mainEntity: person,
+  };
+}
+
+function metaFor(path) {
+  const crumbs = (lastLabel) => [breadcrumbLd(path, lastLabel)];
+
+  if (path === '/government/vice-mayor' && councilPayload.viceMayor?.name) {
+    const name = councilPayload.viceMayor.name;
+    const description = EXACT[path];
+    return {
+      title: seoTitle(`${name} — Vice Mayor`),
+      description,
+      image: councilPayload.viceMayor.photo ?? null,
+      type: 'profile',
+      ld: [...crumbs(name), personLd(name, councilPayload.viceMayor.photo, path, description)],
+    };
+  }
+
+  if (path in EXACT) {
+    return {
+      title: `${LABELS[path]} | Better Quezon City`,
+      description: EXACT[path],
+      ld: path === '/' ? [] : crumbs(LABELS[path]),
+    };
+  }
+
+  let m;
+  if ((m = path.match(/^\/services\/(.+)$/)) && guidesBySlug.has(m[1])) {
+    const g = guidesBySlug.get(m[1]);
+    const excerpt = cleanText(g.excerpt);
+    const description = cap(
+      excerpt.length >= 70
+        ? excerpt
+        : `${excerpt} ${g.title} — Quezon City service guide: requirements, step-by-step process, fees, and issuing office.`,
+      160,
+    );
+    return {
+      title: seoTitle(g.title),
+      description,
+      image: g.image,
+      type: 'article',
+      ld: [...crumbs(cleanText(g.title)), articleLd('Article', g, path, description)],
+    };
+  }
+
+  if ((m = path.match(/^\/news\/(.+)$/)) && newsBySlug.has(m[1])) {
+    const n = newsBySlug.get(m[1]);
+    const description = cap(
+      cleanText(n.excerpt) ||
+        `${n.title} — Quezon City government news article, LGU-published; read it here with its official source linked.`,
+      160,
+    );
+    return {
+      title: seoTitle(n.title),
+      description,
+      image: n.image,
+      type: 'article',
+      ld: [...crumbs(cleanText(n.title)), articleLd('NewsArticle', n, path, description)],
+    };
+  }
+
+  if ((m = path.match(/^\/government\/barangay\/(.+)$/)) && barangaysBySlug.has(m[1])) {
+    const b = barangaysBySlug.get(m[1]);
+    const facts = [
+      b.punongBarangay ? `Punong Barangay: ${b.punongBarangay}.` : '',
+      b.skChairperson ? `SK Chairperson: ${b.skChairperson}.` : '',
+      b.population ? `Population ${Number(b.population).toLocaleString('en-US')} (PSA 2024).` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const description = cap(`${cleanText(b.intro)} ${facts} Contacts, kagawads, and SK officials where published.`, 160);
+    return {
+      title: seoTitle(`Barangay ${b.name}`),
+      description,
+      image: b.image,
+      type: 'article',
+      ld: [...crumbs(`Barangay ${b.name}`), articleLd('Article', { ...b, title: `Barangay ${b.name}` }, path, description)],
+    };
+  }
+
+  if ((m = path.match(/^\/government\/official\/(.+)$/)) && servantsBySlug.has(m[1])) {
+    const p = servantsBySlug.get(m[1]);
+    const description = cap(
+      `${p.name} — Quezon City official profile: biography as published by the LGU, term record, salary schedule, SALN status, and cited public records.`,
+      160,
+    );
+    return {
+      title: seoTitle(p.name),
+      description,
+      image: p.image,
+      type: 'profile',
+      ld: [...crumbs(cleanText(p.name)), personLd(p.name, p.image, path, description)],
+    };
+  }
+
+  if ((m = path.match(/^\/government\/councilor\/(.+)$/)) && councilorsBySlug.has(m[1])) {
+    const c = councilorsBySlug.get(m[1]);
+    const description = cap(
+      `${c.name}, Quezon City councilor${c.district ? ` for ${c.district}` : ''}${c.committee ? ` (${c.committee})` : ''}: term record, committee role, salary schedule, SALN status, authored measures, and cited public records.`,
+      160,
+    );
+    return {
+      title: seoTitle(c.name),
+      description,
+      image: c.photo,
+      type: 'profile',
+      ld: [...crumbs(cleanText(c.name)), personLd(c.name, c.photo, path, description)],
+    };
+  }
+
+  if (path.startsWith('/inside/')) {
+    const item = mirrorByPath.get(path.slice('/inside'.length));
+    if (item) {
+      const excerpt = cleanText(item.excerpt || item.text);
+      const description = cap(
+        excerpt.length >= 60
+          ? `Mirror (not the official site) of quezoncity.gov.ph: ${excerpt}`
+          : `Mirror of QC Government page “${cap(item.title, 55)}” on BetterQuezonCity.org — not official; LGU-published, verify at quezoncity.gov.ph.`,
+        160,
+      );
+      return {
+        title: seoTitle(`${item.title} (Mirror)`),
+        description,
+        image: item.image,
+        type: 'article',
+        canonical: item.url || undefined,
+        ld: [
+          ...crumbs(cleanText(item.title)),
+          articleLd('Article', item, path, description, item.url || undefined),
+        ],
+      };
+    }
+  }
+
   const hit = PREFIX.find((p) => p.re.test(path));
-  if (hit) return { title: `${hit.title} | Better Quezon City`, description: hit.description };
-  return { title: 'Better Quezon City', description: DEFAULT_DESC };
+  if (hit) {
+    return { title: `${hit.title} | Better Quezon City`, description: hit.description, ld: crumbs() };
+  }
+  return { title: 'Better Quezon City', description: DEFAULT_DESC, ld: path === '/' ? [] : crumbs() };
 }
 
 function esc(s) {
@@ -141,37 +379,22 @@ function setCanonical(html, href) {
 }
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
+
+// The root shell (dist/index.html, the '/' page) carries the real Home hero
+// between the shell:home markers so first paint shows real content. Every
+// other route swaps that block for a generic skeleton — flashing the home
+// hero before, say, /bir loads would be wrong.
+function genericShell(html) {
+  return html.replace(
+    /<!--shell:home-start-->[\s\S]*?<!--shell:home-end-->/,
+    '<div class="page"><div class="container" style="padding-top: 2rem">' +
+      '<div class="skeleton" style="min-height: 4rem; max-width: 36rem"></div>' +
+      '<div class="skeleton" style="min-height: 14rem"></div>' +
+      '<span class="visually-hidden">Loading Better Quezon City…</span></div></div>',
+  );
+}
 const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
 
-// Mirror shells (/inside/<original-path>) republish LGU pages: their
-// canonical must point at the original quezoncity.gov.ph URL (duplicate-
-// content consolidation), not at this portal's copy. Map from snapshots.
-const originalByPath = new Map();
-const titleByPath = new Map();
-for (const f of ['qc-pages', 'qc-programs', 'qc-departments']) {
-  try {
-    const payload = JSON.parse(readFileSync(join(root, 'public', 'qc-data', `${f}.json`), 'utf8'));
-    for (const item of payload.items ?? []) {
-      if (item?.path && item?.url) originalByPath.set(item.path.replace(/\/$/, ''), item.url);
-      if (item?.path && item?.title) titleByPath.set(item.path.replace(/\/$/, ''), item.title);
-    }
-  } catch {
-    /* snapshot missing — mirrors fall back to self-canonical */
-  }
-}
-
-// Mirror shells must not read as official pages in search results: title is
-// the source page's own title + "(Mirror)", description leads with the
-// mirror/not-official framing (mirrors src/lib/seo.ts setMirrorSeo).
-function mirrorMeta(path) {
-  const title = titleByPath.get(path.slice('/inside'.length));
-  if (!title) return null;
-  const shortTitle = title.length > 70 ? `${title.slice(0, 67)}…` : title;
-  return {
-    title: `${title} (Mirror) | Better Quezon City`,
-    description: `Mirror on BetterQuezonCity.org (independent portal — not the official site) of QC Government page “${shortTitle}” — LGU-published; verify at quezoncity.gov.ph.`,
-  };
-}
 const paths = [...sitemap.matchAll(/<loc>(https:\/\/betterquezoncity\.org[^<]*)<\/loc>/g)].map((m) =>
   m[1].replace(SITE, '') || '/',
 );
@@ -190,21 +413,30 @@ for (const rawPath of paths) {
     console.warn(`prerender: skipping unsafe path ${path}`);
     continue;
   }
-  const meta = path.startsWith('/inside/') ? (mirrorMeta(path) ?? metaFor(path)) : metaFor(path);
+  const meta = metaFor(path);
   const { title, description } = meta;
   const url = `${SITE}${path}`;
-  let html = template;
+  const image = absImage(meta.image) || `${SITE}/og-image.png`;
+  let html = genericShell(template);
   html = setTitle(html, title);
   html = setMeta(html, 'name', 'description', description);
   html = setMeta(html, 'property', 'og:title', title);
   html = setMeta(html, 'property', 'og:description', description);
   html = setMeta(html, 'property', 'og:url', url);
+  html = setMeta(html, 'property', 'og:type', meta.type || 'website');
+  html = setMeta(html, 'property', 'og:image', image);
   html = setMeta(html, 'name', 'twitter:title', title);
   html = setMeta(html, 'name', 'twitter:description', description);
-  const canonical = path.startsWith('/inside/')
-    ? (originalByPath.get(path.slice('/inside'.length)) ?? url)
-    : url;
-  html = setCanonical(html, canonical);
+  html = setMeta(html, 'name', 'twitter:image', image);
+  // Mirrors canonicalize to the original quezoncity.gov.ph URL (duplicate-
+  // content consolidation); everything else is self-canonical.
+  html = setCanonical(html, meta.canonical || url);
+  for (const ld of meta.ld ?? []) {
+    html = html.replace(
+      '</head>',
+      `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`,
+    );
+  }
   const outDir = join(dist, path.slice(1));
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'index.html'), html);

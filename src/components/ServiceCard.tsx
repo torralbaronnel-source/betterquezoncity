@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
-import type { QcGuide } from '../lib/qcContent';
+import type { QcGuideCard } from '../lib/qcContent';
 import { primaryCategory } from '../lib/qcContent';
 import {
   IconArrowRight,
@@ -39,7 +39,7 @@ const CATEGORY_ICONS: Record<string, ComponentType<IconProps>> = {
   Activities: IconBook,
 };
 
-export function ServiceCard({ guide }: { guide: QcGuide }) {
+export function ServiceCard({ guide }: { guide: QcGuideCard }) {
   const category = primaryCategory(guide);
   const Icon = CATEGORY_ICONS[category] ?? IconCard;
   return (
@@ -48,7 +48,7 @@ export function ServiceCard({ guide }: { guide: QcGuide }) {
         <img
           className="card-thumb"
           src={guide.image}
-          alt=""
+          alt={guide.title}
           loading="lazy"
           decoding="async"
           onError={(e) => {

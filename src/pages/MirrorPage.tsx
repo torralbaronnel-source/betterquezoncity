@@ -39,17 +39,18 @@ export function MirrorPage() {
   // an official page of this portal), with the source page's own title.
   useEffect(() => {
     if (!page) return;
-    const shortTitle = page.title.length > 70 ? `${page.title.slice(0, 67)}…` : page.title;
+    const excerpt = (page.excerpt || page.text || '').replace(/\s+/g, ' ').trim();
+    const shortTitle = page.title.length > 55 ? `${page.title.slice(0, 52)}…` : page.title;
     setMirrorSeo(
       pathname,
       `${page.title} (Mirror) | Better Quezon City`,
-      `Mirror on BetterQuezonCity.org (independent portal — not the official site) of QC Government page “${shortTitle}” — LGU-published; verify at quezoncity.gov.ph.`,
+      excerpt.length >= 60
+        ? `Mirror (not the official site) of quezoncity.gov.ph: ${excerpt}`
+        : `Mirror of QC Government page “${shortTitle}” on BetterQuezonCity.org — not official; LGU-published, verify at quezoncity.gov.ph.`,
+      page.url,
+      page.image,
     );
     applySeo(pathname);
-    // Canonical last: applySeo resets it to this portal's URL, so point it
-    // back at the original quezoncity.gov.ph page afterwards.
-    const link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (link) link.href = page.url;
   }, [page, pathname]);
 
   // The departments index is this portal's own searchable directory now;
@@ -131,7 +132,7 @@ export function MirrorPage() {
           <figure className="article-hero">
             <img
               src={page.image}
-              alt=""
+              alt={page.title}
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}

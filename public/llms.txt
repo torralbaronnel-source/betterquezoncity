@@ -12,6 +12,7 @@ Key facts: 142 barangays; 68 city departments/offices in the directory; QC Helpl
 - [2025 Election Results](https://betterquezoncity.org/government/elections): Quezon City 2025 results for all candidates/races as reported from the COMELEC media-server tally.
 - [Former Officials — Documented Cases](https://betterquezoncity.org/government/former-officials): former city/barangay officials with court (Sandiganbayan/SC/RTC) or Ombudsman orders, cited; acquittals shown beside convictions.
 - [Impeachment Court Record](https://betterquezoncity.org/government/impeachment-court): the 2026 Senate impeachment court verdict (15-4-1 on VP Sara Duterte), each senator's vote, and which Senate seats are on the 2028 ballot; records only, no endorsements.
+- [Council Measures](https://betterquezoncity.org/government/council-measures): searchable QC council ordinances and resolutions per councilor with official PDF links and CSV.
 - [Health Centers Directory](https://betterquezoncity.org/health-centers): city health centers with addresses and contact numbers.
 - [Contact](https://betterquezoncity.org/contact): City Hall trunkline, QC Helpline 122, Mayor's Office email, and emergency hotlines.
 
@@ -30,6 +31,8 @@ Key facts: 142 barangays; 68 city departments/offices in the directory; QC Helpl
 ## Statistics
 
 - [Statistics](https://betterquezoncity.org/statistics): PSA census series for Quezon City, barangay 2024 POPCEN counts, budget figures, and BIR collections (BetterGov Open Data).
+- [Data Sources & Freshness](https://betterquezoncity.org/data-sources): each dataset's official source, item count and last sync date (snapshots), plus the live Budget API, PhilGEPS, weather and exchange-rate sources.
+- [Search](https://betterquezoncity.org/search): one static index across service guides, news, departments, barangays, officials, council measures and portal sections (query in ?q=).
 
 ## Data sources and methods
 

@@ -22,7 +22,7 @@ interface NavMenuItem {
 interface NavEntry {
   label: string;
   to: string;
-  menu: NavMenuItem[];
+  menu?: NavMenuItem[];
 }
 
 const NAV: NavEntry[] = [
@@ -63,6 +63,7 @@ const NAV: NavEntry[] = [
     to: '/government',
     menu: [
       { label: 'City Council', to: '/government#city-council' },
+      { label: 'Council measures search', to: '/government/council-measures' },
       { label: 'Other city officials', to: '/government#city-officials' },
       { label: '2025 election results (all candidates)', to: '/government/elections' },
       { label: 'Former officials — documented cases', to: '/government/former-officials' },
@@ -93,6 +94,7 @@ const NAV: NavEntry[] = [
     to: '/statistics',
     menu: [
       { label: 'Overview & facts', to: '/statistics' },
+      { label: 'Data sources & freshness', to: '/data-sources' },
       { label: 'Population growth', to: '/statistics#population' },
       { label: 'Budget figures', to: '/statistics#budget-figures' },
       { label: 'BIR collections in QC', to: '/bir#collections-heading' },
@@ -118,6 +120,7 @@ const NAV: NavEntry[] = [
       { label: 'Send a correction or dataset', to: '/feedback' },
     ],
   },
+  { label: 'Search', to: '/search' },
 ];
 
 function ManilaClock() {
@@ -272,39 +275,51 @@ export function Layout() {
                     if (hoverCapable()) setOpenMenu(null);
                   }}
                 >
-                  <button
-                    type="button"
-                    className={isActive(item) ? 'nav-link nav-toggle active' : 'nav-link nav-toggle'}
-                    aria-haspopup="true"
-                    aria-expanded={openMenu === item.label}
-                    onClick={() => toggleMenu(item.label)}
-                  >
-                    {item.label}
-                    <IconChevronDown size={16} className={openMenu === item.label ? 'chev open' : 'chev'} />
-                  </button>
-                  <div className={openMenu === item.label ? 'dropdown open' : 'dropdown'}>
-                    <ul>
-                      {item.menu.map((m) => (
-                        <li key={m.label}>
-                          {m.href ? (
-                            <a href={m.href} target="_blank" rel="noreferrer">
-                              {m.label} <IconExternal size={14} />
-                            </a>
-                          ) : (
-                            <Link
-                              to={m.to ?? item.to}
-                              onClick={() => {
-                                setOpenMenu(null);
-                                setOpen(false);
-                              }}
-                            >
-                              {m.label}
-                            </Link>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  {item.menu ? (
+                    <>
+                      <button
+                        type="button"
+                        className={isActive(item) ? 'nav-link nav-toggle active' : 'nav-link nav-toggle'}
+                        aria-haspopup="true"
+                        aria-expanded={openMenu === item.label}
+                        onClick={() => toggleMenu(item.label)}
+                      >
+                        {item.label}
+                        <IconChevronDown size={16} className={openMenu === item.label ? 'chev open' : 'chev'} />
+                      </button>
+                      <div className={openMenu === item.label ? 'dropdown open' : 'dropdown'}>
+                        <ul>
+                          {item.menu.map((m) => (
+                            <li key={m.label}>
+                              {m.href ? (
+                                <a href={m.href} target="_blank" rel="noreferrer">
+                                  {m.label} <IconExternal size={14} />
+                                </a>
+                              ) : (
+                                <Link
+                                  to={m.to ?? item.to}
+                                  onClick={() => {
+                                    setOpenMenu(null);
+                                    setOpen(false);
+                                  }}
+                                >
+                                  {m.label}
+                                </Link>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </>
+                  ) : (
+                    <Link
+                      to={item.to}
+                      className={isActive(item) ? 'nav-link active' : 'nav-link'}
+                      onClick={() => setOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

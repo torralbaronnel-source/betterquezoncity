@@ -9,6 +9,8 @@ import {
   BRIDGE_LABELS,
   formatCompactPhp,
   formatPhp,
+  getBicamQcLines,
+  getBicamSummary,
   getQCDistricts,
   getQCScope,
   QC_OFFICES,
@@ -337,6 +339,236 @@ function HouseOnlySection({ projects }: { projects: ProjectRow[] }) {
   );
 }
 
+const signedPhp = (n: number) =>
+  n > 0 ? `+${formatCompactPhp(n)}` : n < 0 ? `−${formatCompactPhp(Math.abs(n))}` : formatCompactPhp(0);
+
+/** Bicam conference stage: the joint House-Senate panel that reconciles the
+ * two versions. Amounts per version from the Budget API, compared, never
+ * added; undecided lines carry their starting (House) amount. */
+function BicamSection() {
+  const summary = useAsync(getBicamSummary);
+  const qcLines = useAsync(getBicamQcLines);
+  const s = summary.data;
+  const QC_DEPT_IDS = [
+    'department-of-public-works-and-highways',
+    'department-of-health',
+    'department-of-agriculture',
+  ];
+  const qcDepts = (s?.departments ?? []).filter((d) => QC_DEPT_IDS.includes(d.id));
+  const rows = qcLines.data ?? [];
+  const shown = rows.slice(0, 50);
+  return (
+    <section aria-labelledby="bicam-heading">
+      <h2 id="bicam-heading" className="page-h2">Bicam conference (FY2027)</h2>
+      <p className="page-lede">
+        Pagkatapos ng Senate, nagkikita ang House at Senate sa bicameral conference para
+        pagkasunduin ang magkaibang bersyon ng budget. Ang mga figure dito ay ang conference
+        decisions na inaprubahan ng encoders ng BetterGov, kada version pa rin — ikinukumpara,
+        hindi kailanman pinagsasama. Maaari pang magbago ang amounts hanggang maipalabas ang
+        conference report at ma-ratify ng dalawang chamber.
+      </p>
+
+      {summary.loading && (
+        <div className="skeleton" aria-busy="true" aria-label="Loading bicam totals">
+          <span className="visually-hidden">Loading bicam totals…</span>
+        </div>
+      )}
+      {summary.error && (
+        <div className="alert-error" role="alert">
+          <p>
+            <strong>Bicam figures unavailable right now.</strong> {summary.error}
+          </p>
+          <button type="button" className="btn btn-primary" onClick={summary.retry}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {s && (
+        <>
+          <div className="table-wrap">
+            <table className="data-table">
+              <caption>Totals per version (PHP) — programmed at unprogrammed, magkahiwalay na column</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Version</th>
+                  <th scope="col">Programmed</th>
+                  <th scope="col">Unprogrammed</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">NEP</th>
+                  <td title={formatPhp(s.programmed.nep_php)}>{formatCompactPhp(s.programmed.nep_php)}</td>
+                  <td>{formatCompactPhp(s.unprogrammed.nep_php)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">House bill</th>
+                  <td title={formatPhp(s.programmed.house_php)}>{formatCompactPhp(s.programmed.house_php)}</td>
+                  <td>{formatCompactPhp(s.unprogrammed.house_php)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Senate</th>
+                  <td title={formatPhp(s.programmed.senate_php)}>{formatCompactPhp(s.programmed.senate_php)}</td>
+                  <td>{formatCompactPhp(s.unprogrammed.senate_php)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Bicam (conference)</th>
+                  <td title={formatPhp(s.programmed.bicam_php)}>{formatCompactPhp(s.programmed.bicam_php)}</td>
+                  <td>{formatCompactPhp(s.unprogrammed.bicam_php)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="stat-note">
+            {s.decidedLines} lines with an approved decision
+            {s.lastDecisionAt ? ` · huling desisyon: ${formatDate(s.lastDecisionAt)}` : ''}.{' '}
+            {s.notice}
+          </p>
+
+          {qcDepts.length > 0 && (
+            <div className="table-wrap">
+              <table className="data-table">
+                <caption>QC-relevant departments: Bicam vs House vs Senate (hindi pinagsama)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Department</th>
+                    <th scope="col">Bicam</th>
+                    <th scope="col">vs House</th>
+                    <th scope="col">vs Senate</th>
+                    <th scope="col">Decided lines</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {qcDepts.map((d) => (
+                    <tr key={d.id}>
+                      <th scope="row">{d.name}</th>
+                      <td>{formatCompactPhp(d.bicam_php)}</td>
+                      <td>{signedPhp(d.bicam_minus_house_php)}</td>
+                      <td>{signedPhp(d.bicam_minus_senate_php)}</td>
+                      <td>{d.decided}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+
+      <h3 className="page-h2">Decided bicam lines naming Quezon City</h3>
+      {qcLines.loading && (
+        <div className="skeleton" aria-busy="true" aria-label="Loading QC bicam lines">
+          <span className="visually-hidden">Loading QC bicam lines…</span>
+        </div>
+      )}
+      {qcLines.error && (
+        <div className="alert-error" role="alert">
+          <p>
+            <strong>QC bicam lines unavailable right now.</strong> {qcLines.error}
+          </p>
+          <button type="button" className="btn btn-primary" onClick={qcLines.retry}>
+            Try again
+          </button>
+        </div>
+      )}
+      {rows.length === 0 && !qcLines.loading && !qcLines.error && (
+        <p className="stat-note">Wala pang decided na bicam line na may Quezon City sa title sa checked departments.</p>
+      )}
+      {shown.length > 0 && (
+        <>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Line</th>
+                  <th scope="col">Office</th>
+                  <th scope="col">House</th>
+                  <th scope="col">Senate</th>
+                  <th scope="col">Bicam</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r) => {
+                  const m = /^dpwh:house-reading:(\d+)$/.exec(r.id);
+                  const portalUrl = m ? `${BUDGET_PORTAL_URL}/projects/dpwh/house-reading:${m[1]}` : null;
+                  return (
+                    <tr key={`${r.departmentId}-${r.id}`}>
+                      <td>
+                        {r.title ?? (r.headings?.length ? r.headings.slice(-3).join(' · ') : '—')}
+                        <span className="table-sub">{r.id}</span>
+                      </td>
+                      <td>{r.office ?? '—'}</td>
+                      <td>{r.house_php == null ? '—' : formatCompactPhp(r.house_php)}</td>
+                      <td>{r.senate_php == null ? '—' : formatCompactPhp(r.senate_php)}</td>
+                      <td>
+                        {r.bicam_php == null ? '—' : formatCompactPhp(r.bicam_php)}
+                        {portalUrl && (
+                          <>
+                            {' '}
+                            <a href={portalUrl} target="_blank" rel="noreferrer" aria-label="Open this project on the budget portal">
+                              <IconExternal size={14} />
+                            </a>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {rows.length > shown.length && (
+            <p className="stat-note">
+              Showing {shown.length} of {rows.length} decided QC lines; the full list is in the CSV below.
+            </p>
+          )}
+          <p>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() =>
+                downloadCsv(
+                  'qc-bicam-2027-lines.csv',
+                  ['id', 'department', 'title', 'office', 'region', 'nep_php', 'house_php', 'senate_php', 'bicam_php', 'decided_at'],
+                  rows.map((r) => [
+                    r.id,
+                    r.departmentId,
+                    r.title ?? '',
+                    r.office ?? '',
+                    r.region ?? '',
+                    r.nep_php ?? '',
+                    r.house_php ?? '',
+                    r.senate_php ?? '',
+                    r.bicam_php ?? '',
+                    r.decided_at ?? '',
+                  ]),
+                )
+              }
+            >
+              Download QC bicam lines (CSV) — free for public reuse with attribution
+            </button>
+          </p>
+        </>
+      )}
+      <p className="stat-note">
+        Sources:{' '}
+        <a href="https://budget.bettergov.ph/bicam/2027" target="_blank" rel="noreferrer">
+          national bicam tracker <IconExternal size={14} />
+        </a>{' '}
+        ·{' '}
+        <a href={`${BUDGET_PORTAL_URL}/bicam`} target="_blank" rel="noreferrer">
+          QC budget portal bicam page <IconExternal size={14} />
+        </a>{' '}
+        ·{' '}
+        <a href="https://budget.bettergov.ph/docs" target="_blank" rel="noreferrer">
+          BetterGov.ph Budget API <IconExternal size={14} />
+        </a>
+      </p>
+    </section>
+  );
+}
+
 export function Budget() {
   const scope = useAsync(getQCScope);
   const data = scope.data;
@@ -450,6 +682,8 @@ export function Budget() {
             </p>
 
             <HouseOnlySection projects={data.projects} />
+
+            <BicamSection />
 
             <h2 className="page-h2">Mga DPWH Office na Sakop</h2>
             <div className="cards">

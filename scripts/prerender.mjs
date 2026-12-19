@@ -26,6 +26,7 @@ const LABELS = {
   '/government/elections': '2025 Election Results',
   '/government/former-officials': 'Former Officials — Documented Cases',
   '/government/impeachment-court': 'Impeachment Court Record',
+  '/government/council-measures': 'Council Measures',
   '/government/barangays': 'Barangay Directory (142)',
   '/departments': 'Department Directory',
   '/health-centers': 'Health Centers Directory',
@@ -39,6 +40,8 @@ const LABELS = {
   '/letter': 'Write a Letter',
   '/procurement': 'Procurement Contracts',
   '/statistics': 'Statistics',
+  '/data-sources': 'Data Sources & Freshness',
+  '/search': 'Search',
   '/public-notices': 'Public Notices',
   '/news': 'City News',
   '/contact': 'Contact',
@@ -67,6 +70,8 @@ const EXACT = {
     'Former Quezon City barangay and city officials with documented cases from court (Sandiganbayan/SC/RTC) and Ombudsman orders, cited.',
   '/government/impeachment-court':
     'The 2026 Senate impeachment court record: the 15-4-1 verdict on VP Sara Duterte, how each senator voted, and which senator seats are on the 2028 ballot. No endorsements.',
+  '/government/council-measures':
+    'Searchable index of Quezon City Council ordinances and resolutions per councilor, with official PDF links and CSV download, from qccouncil.quezoncity.gov.ph.',
   '/departments':
     'Quezon City department directory: 68 offices with official logos where published, categories, mandates, office hours, and contacts from quezoncity.gov.ph.',
   '/health-centers':
@@ -84,13 +89,17 @@ const EXACT = {
   '/bir':
     'BIR in Quezon City: RDO finder for all 142 barangays (RDO 28/38/39/40), tax deadlines, TRAIN calculators, forms, zonal values, and collections data.',
   '/budget':
-    'Quezon City FY2027 budget transparency: NEP vs House Bill amounts, hearings, COA audit record, and procurement — from the BetterGov.ph Budget API.',
+    'Quezon City FY2027 budget transparency: NEP vs House Bill amounts, Senate and bicam conference stage, hearings, COA audit record, and procurement — from the BetterGov.ph Budget API.',
   '/letter':
     'Write to your Quezon City representative about FY2027 DPWH projects: explanation, documents, and accountability — on the budget portal.',
   '/procurement':
     'Quezon City procurement contracts from PhilGEPS: awards searchable and downloadable as CSV, free for public reuse with attribution.',
   '/statistics':
     'Quezon City statistics: PSA census population series, barangay counts, budget figures, and BIR collections from official sources.',
+  '/data-sources':
+    'Where every dataset on Better Quezon City comes from and when it was last synced: snapshot dates for LGU content, council, barangays, zonal values, PSA counts, plus the live Budget API and PhilGEPS sources.',
+  '/search':
+    'Search Better Quezon City: service guides, news, departments, barangays, officials, council measures and every portal section from one static index.',
   '/public-notices':
     'Quezon City public notices and legislative issuances with computed deadline status, consistency checks, and PhilGEPS cross-references.',
   '/news':

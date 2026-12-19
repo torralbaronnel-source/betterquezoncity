@@ -689,3 +689,122 @@ export async function getAwardeeAggregate(
   if (!hit) return null;
   return { count: hit.count ?? 0, total: hit.total ?? 0 };
 }
+
+/* ------------------------------ Bicam (FY2027) ------------------------------ */
+
+/**
+ * Bicameral conference decisions from the BetterGov Budget API
+ * (/api/v1/bicam/2027). Only approved decisions are public; a line without a
+ * decision carries its starting (House bill) amount, and amounts may still
+ * change until the conference report is signed and both chambers ratify it.
+ * Versions are compared, never added.
+ */
+const BICAM_API = 'https://budget.bettergov.ph/api/v1/bicam/2027';
+
+export interface BicamTotals {
+  nep_php: number;
+  house_php: number;
+  senate_php: number;
+  bicam_php: number;
+}
+
+export interface BicamSummary {
+  /** API notice, verbatim (reconciliation state of the conference). */
+  notice: string;
+  lastDecisionAt: string | null;
+  decidedLines: number;
+  programmed: BicamTotals;
+  unprogrammed: BicamTotals;
+  departments: Array<{
+    id: string;
+    name: string;
+    programmed: boolean;
+    bicam_php: number;
+    bicam_minus_house_php: number;
+    bicam_minus_senate_php: number;
+    decided: number;
+  }>;
+}
+
+interface BicamSummaryPayload {
+  totals: { programmed: BicamTotals; unprogrammed: BicamTotals };
+  decided?: { lines: number; last_decision_at: string | null };
+  departments: Array<{
+    id: string;
+    name: string;
+    programmed: boolean;
+    bicam_php: number;
+    bicam_minus_house_php: number;
+    bicam_minus_senate_php: number;
+    decided: number;
+  }>;
+}
+
+export async function getBicamSummary(): Promise<BicamSummary> {
+  const res = await fetch(BICAM_API, { headers: { accept: 'application/json' } });
+  if (!res.ok) throw new Error(`Budget API ${res.status} for bicam`);
+  const env = (await res.json()) as { meta?: Meta; data: BicamSummaryPayload };
+  return {
+    notice: env.meta?.notice ?? '',
+    lastDecisionAt: env.data.decided?.last_decision_at ?? null,
+    decidedLines: env.data.decided?.lines ?? 0,
+    programmed: env.data.totals.programmed,
+    unprogrammed: env.data.totals.unprogrammed,
+    departments: env.data.departments.map((d) => ({
+      id: d.id,
+      name: d.name,
+      programmed: d.programmed,
+      bicam_php: d.bicam_php,
+      bicam_minus_house_php: d.bicam_minus_house_php,
+      bicam_minus_senate_php: d.bicam_minus_senate_php,
+      decided: d.decided,
+    })),
+  };
+}
+
+/** One decided bicam line naming Quezon City. */
+export interface BicamQcLine {
+  id: string;
+  kind: string;
+  title: string | null;
+  headings?: string[];
+  office: string | null;
+  region: string | null;
+  nep_php: number | null;
+  house_php: number | null;
+  senate_php: number | null;
+  bicam_php: number | null;
+  decided_at: string | null;
+  departmentId: string;
+}
+
+/** Departments whose lines can name Quezon City (same set the budget portal
+ * uses: DPWH, Health for HFEP, Agriculture for FMR/NIA). */
+const BICAM_QC_DEPARTMENTS = [
+  'department-of-public-works-and-highways',
+  'department-of-health',
+  'department-of-agriculture',
+] as const;
+
+/**
+ * Approved (decided) bicam lines naming Quezon City. All-or-nothing on
+ * purpose: a dropped department request must surface as an error, not as
+ * "no QC line decided".
+ */
+export async function getBicamQcLines(): Promise<BicamQcLine[]> {
+  const batches = await Promise.all(
+    BICAM_QC_DEPARTMENTS.map(async (dept) => {
+      const params = new URLSearchParams({ decided: 'true', q: 'Quezon City', limit: '500' });
+      const res = await fetch(`${BICAM_API}/departments/${dept}?${params}`, {
+        headers: { accept: 'application/json' },
+      });
+      if (!res.ok) throw new Error(`Budget API ${res.status} for bicam ${dept}`);
+      const env = (await res.json()) as { data?: { rows?: Omit<BicamQcLine, 'departmentId'>[] } };
+      if (!Array.isArray(env.data?.rows)) {
+        throw new Error(`Bicam department ${dept} did not return a rows array`);
+      }
+      return env.data.rows.map((r) => ({ ...r, departmentId: dept }));
+    }),
+  );
+  return batches.flat();
+}

@@ -47,17 +47,23 @@ export function SearchPage() {
 
   const results = useMemo(() => {
     const nq = norm(q).trim();
-    if (!nq || !index.data) return [];
+    const parts = nq.split(/\s+/).filter(Boolean);
+    if (!parts.length || !index.data) return [];
     const scored: Array<IndexRow & { score: number }> = [];
     for (const r of index.data.rows) {
       const t = norm(r.t);
-      const x = norm(r.x ?? '');
+      const hay = `${t} ${norm(r.k)} ${norm(r.x ?? '')}`;
+      // Every word must appear somewhere (title, kind or extra), in any order.
+      if (!parts.every((p) => hay.includes(p))) continue;
       let score = 0;
-      if (t === nq) score = 4;
-      else if (t.startsWith(nq)) score = 3;
-      else if (t.includes(nq)) score = 2;
-      else if (x.includes(nq)) score = 1;
-      if (score) scored.push({ ...r, score });
+      if (t === nq) score = 6;
+      else if (t.startsWith(nq)) score = 5;
+      else if (t.includes(nq)) score = 4;
+      for (const p of parts) {
+        if (t.includes(p)) score += 2;
+        else score += 1;
+      }
+      scored.push({ ...r, score });
     }
     scored.sort((a, b) => b.score - a.score || a.t.localeCompare(b.t));
     return scored;

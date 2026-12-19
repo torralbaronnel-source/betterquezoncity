@@ -47,15 +47,15 @@ export function CouncilMeasuresPage() {
 
   const filtered = useMemo(() => {
     const rows = state.data?.rows ?? [];
-    const q = query.trim().toLowerCase();
+    const parts = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return rows.filter(
       (r) =>
         (type === 'All' || r.type === type) &&
         (author === 'All' || r.councilor === author) &&
-        (!q ||
-          r.number.toLowerCase().includes(q) ||
-          r.title.toLowerCase().includes(q) ||
-          r.councilor.toLowerCase().includes(q)),
+        (!parts.length ||
+          parts.every((p) =>
+            `${r.number} ${r.title} ${r.councilor} ${r.type} ${r.district}`.toLowerCase().includes(p),
+          )),
     );
   }, [state.data, query, type, author]);
 

@@ -13,7 +13,10 @@ const BirPage = lazy(() => import('./pages/Bir').then((m) => ({ default: m.BirPa
 const Budget = lazy(() => import('./pages/Budget').then((m) => ({ default: m.Budget })));
 const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
 const DepartmentsPage = lazy(() => import('./pages/Departments').then((m) => ({ default: m.DepartmentsPage })));
+const DataSourcesPage = lazy(() => import('./pages/DataSources').then((m) => ({ default: m.DataSourcesPage })));
+const SearchPage = lazy(() => import('./pages/Search').then((m) => ({ default: m.SearchPage })));
 const CouncilorDetail = lazy(() => import('./pages/CouncilorDetail').then((m) => ({ default: m.CouncilorDetail })));
+const CouncilMeasuresPage = lazy(() => import('./pages/CouncilMeasures').then((m) => ({ default: m.CouncilMeasuresPage })));
 const BarangaysPage = lazy(() => import('./pages/Barangays').then((m) => ({ default: m.BarangaysPage })));
 const BarangayDetailPage = lazy(() => import('./pages/Barangays').then((m) => ({ default: m.BarangayDetailPage })));
 const ViceMayorPage = lazy(() => import('./pages/CouncilProfiles').then((m) => ({ default: m.ViceMayorPage })));
@@ -137,6 +140,7 @@ export function App() {
           <Route path="services/:slug" element={<ArticleDetail kind="guide" />} />
           <Route path="government" element={<Government />} />
           <Route path="government/councilor/:slug" element={<CouncilorDetail />} />
+          <Route path="government/council-measures" element={<CouncilMeasuresPage />} />
           <Route path="government/vice-mayor" element={<ViceMayorPage />} />
           <Route path="government/city-secretary" element={<CitySecretaryPage />} />
           <Route path="government/official/:slug" element={<OfficialDetailPage />} />
@@ -153,6 +157,8 @@ export function App() {
           <Route path="budget" element={<Budget />} />
           <Route path="procurement" element={<Procurement />} />
           <Route path="statistics" element={<Statistics />} />
+          <Route path="data-sources" element={<DataSourcesPage />} />
+          <Route path="search" element={<SearchPage />} />
           <Route path="public-notices" element={<PublicNoticesPage />} />
           <Route path="news" element={<NewsPage />} />
           <Route path="news/:slug" element={<ArticleDetail kind="news" />} />

@@ -5,8 +5,8 @@ const load = (f) => JSON.parse(readFileSync(`public/qc-data/${f}.json`, 'utf8'))
 // '/letter' is omitted on purpose: it JS-redirects to the budget portal's
 // letter pages (external), so it is not indexable content on this domain.
 const staticPaths = ['/', '/services', '/government', '/government/vice-mayor', '/government/city-secretary',
-  '/government/elections', '/government/former-officials', '/government/impeachment-court', '/government/barangays', '/departments',
-  '/health-centers', '/pwd-verification', '/bir', '/budget', '/procurement', '/statistics', '/public-notices', '/news',
+  '/government/elections', '/government/former-officials', '/government/impeachment-court', '/government/council-measures', '/government/barangays', '/departments',
+  '/health-centers', '/pwd-verification', '/bir', '/budget', '/procurement', '/statistics', '/data-sources', '/search', '/public-notices', '/news',
   '/contact', '/feedback', '/faq', '/terms', '/privacy', '/accessibility', '/sitemap'];
 const slugs = (items, prefix) => items.filter((x) => x && x.slug).map((x) => `${prefix}/${x.slug}`);
 // Mirror detail pages (departments, generic pages, programs) are included

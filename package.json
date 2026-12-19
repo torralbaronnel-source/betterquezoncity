@@ -12,8 +12,8 @@
     "preview": "vite preview",
     "sync:qc": "node scripts/sync-qc-content.mjs",
     "sync:council": "node scripts/sync-qc-council.mjs",
-    "predev": "node scripts/generate-sitemap.mjs && node scripts/generate-slim-qc-data.mjs",
-    "prebuild": "node scripts/generate-sitemap.mjs && node scripts/generate-slim-qc-data.mjs",
+    "predev": "node scripts/generate-sitemap.mjs && node scripts/generate-slim-qc-data.mjs && node scripts/generate-data-manifest.mjs && node scripts/generate-search-index.mjs",
+    "prebuild": "node scripts/generate-sitemap.mjs && node scripts/generate-slim-qc-data.mjs && node scripts/generate-data-manifest.mjs && node scripts/generate-search-index.mjs",
     "postbuild": "node scripts/prerender.mjs"
   },
   "dependencies": {

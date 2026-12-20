@@ -167,6 +167,11 @@ export function OfficialDetailPage() {
     );
   }
 
+  // The servant profiles are the mayor, vice mayor, district councilors, and
+  // the two ex-officio council members (Liga ng mga Barangay and SK
+  // Federation presidents) — only the latter two are ex officio.
+  const isExOfficio = /liga ng mga barangay|sk federation/i.test((person.text ?? '').slice(0, 220));
+
   return (
     <div className="page">
       <article className="container narrow">
@@ -215,7 +220,7 @@ export function OfficialDetailPage() {
           />
         ) : (
           <SalaryInfo
-            label="City Councilor (ex-officio member)"
+            label={isExOfficio ? 'City Councilor (ex-officio member)' : 'City Councilor'}
             entry={COUNCILOR_SALARY}
             legalBasis="LGC Sec. 458(b) prescribes SG 27 for sangguniang panlungsod members in highly urbanized cities."
           />

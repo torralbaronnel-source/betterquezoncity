@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactElement } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { GUIDE_EDITORIAL, type GuideStep } from '../data/guideEditorial';
 import { ServiceCard } from '../components/ServiceCard';
@@ -333,9 +333,11 @@ function GuideBody({ guide }: { guide: QcGuide }) {
           </>
         )}
         {parsed?.extras.map(
-          (ex) =>
+          (ex, exIndex) =>
             ex.items.length > 0 && (
-              <div key={ex.title}>
+              // Heading text repeats on some pages (e.g. "DISTRICT 1" twice in
+              // the markets guide), so the index is part of the key.
+              <div key={`${ex.title}-${exIndex}`}>
                 <h3>{ex.title}</h3>
                 <ul className="rules-list">
                   {ex.items.map((item, ii) => (
@@ -366,16 +368,16 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
   const backLabel = kind === 'guide' ? 'All service guides' : 'All city news';
 
   // Portal-owned guides (scripts/portal-guides.json): rendered by dedicated
-  // portal pages instead of the LGU guide body.
+  // portal pages instead of the LGU guide body. Object.hasOwn because a plain
+  // lookup would return prototype members for slugs like "__proto__".
+  const portalGuides: Record<string, ReactElement> = {
+    'medical-assistance': <MedicalAssistancePage />,
+    'doh-maifip-medical-assistance': <MaifipGuide />,
+    'dswd-aics-medical-assistance': <AicsGuide />,
+    'pcso-medical-assistance-program': <PcsoGuide />,
+  };
   const portalGuide =
-    kind === 'guide'
-      ? {
-          'medical-assistance': <MedicalAssistancePage />,
-          'doh-maifip-medical-assistance': <MaifipGuide />,
-          'dswd-aics-medical-assistance': <AicsGuide />,
-          'pcso-medical-assistance-program': <PcsoGuide />,
-        }[slug]
-      : undefined;
+    kind === 'guide' && Object.hasOwn(portalGuides, slug) ? portalGuides[slug] : undefined;
 
   // Per-article SEO (registered values override the generic route prefix in
   // applySeo; prerendered shells carry the same values in static HTML).

@@ -15,6 +15,9 @@ import { formatDate } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 
 const PAGE_SIZE = 20;
+// The Meilisearch index returns at most 1,000 hits (verified live: offset 1000
+// returns 0 hits), so pagination beyond this is unreachable.
+const INDEX_MAX_HITS = 1000;
 
 const SORT_LABELS: Record<ProcurementSort, string> = {
   'date-desc': 'Newest awards first',
@@ -262,7 +265,8 @@ export function Procurement() {
   const effectiveTotal = filtering
     ? (search.data?.estimatedTotal ?? 0)
     : (aggregate.data?.count ?? search.data?.estimatedTotal ?? 0);
-  const totalPages = Math.max(1, Math.ceil(effectiveTotal / PAGE_SIZE));
+  const indexCapped = effectiveTotal > INDEX_MAX_HITS;
+  const totalPages = Math.max(1, Math.ceil(Math.min(effectiveTotal, INDEX_MAX_HITS) / PAGE_SIZE));
   const hits = search.data?.hits ?? [];
 
   const clearFilters = () => {
@@ -404,6 +408,9 @@ export function Procurement() {
                 ? `${search.data.estimatedTotal.toLocaleString('en-PH')} estimated matches`
                 : `${effectiveTotal.toLocaleString('en-PH')} contracts`}{' '}
               · Page {page + 1} of {totalPages.toLocaleString('en-PH')}
+              {indexCapped && (
+                <> · the index shows the first 1,000 results; refine the filters to reach the rest</>
+              )}
               {filtering && (
                 <>
                   {' '}·{' '}

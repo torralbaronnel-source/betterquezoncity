@@ -19,10 +19,7 @@ import {
 } from '../lib/birTax';
 import { loadZonalPayload, type QcZonalRow } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
-
-function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^+\d]/g, '')}`;
-}
+import { telHref } from '../lib/url';
 
 function normalizeSearch(s: string): string {
   return s

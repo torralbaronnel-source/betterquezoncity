@@ -13,7 +13,7 @@ interface RouteMeta {
 }
 
 const DEFAULT_META: RouteMeta = {
-  title: 'Better Quezon City — Services, Government, Budget & Transparency',
+  title: 'Better Quezon City: Services, Barangays, Officials & Budget',
   description:
     'Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free, independent portal.',
 };
@@ -81,6 +81,47 @@ const EXACT: Record<string, string> = {
     'Accessibility statement for Better Quezon City: accessibility features of the portal, how to report barriers, and contact routes for assistance.',
   '/sitemap':
     'Sitemap of Better Quezon City: every section and page of the portal — services, government directory, barangays, budget, statistics, and hotlines.',
+};
+
+/**
+ * Search-intent titles for static routes: the primary keyword and the place
+ * come first, the brand last. Descriptions stay in EXACT above. Keep this map
+ * IDENTICAL to the TITLES map in scripts/prerender.mjs (prerendered shells);
+ * LABELS below is only the fallback label source.
+ */
+const TITLES: Record<string, string> = {
+  '/services': 'Quezon City Services & Guides | Better Quezon City',
+  '/government': 'Quezon City Government: Officials & Council | Better Quezon City',
+  '/government/barangays': 'Quezon City Barangays: Officials, Contacts, Population',
+  '/government/vice-mayor': 'Quezon City Vice Mayor: Profile & Public Records | Better Quezon City',
+  '/government/city-secretary': 'QC City Secretary: Profile & Public Records | Better Quezon City',
+  '/government/elections': 'Quezon City 2025 Election Results: Full Record | Better Quezon City',
+  '/government/former-officials': 'Quezon City Former Officials: Documented Cases | Better Quezon City',
+  '/government/impeachment-court': 'Sara Duterte Impeachment Verdict: 2026 Senate Votes',
+  '/government/council-measures': 'QC Council Ordinances & Resolutions Search | Better Quezon City',
+  '/departments': 'Quezon City Departments & Offices Directory | Better Quezon City',
+  '/health-centers': 'Quezon City Health Centers: Addresses & Contacts | Better Quezon City',
+  '/services/medical-assistance': 'Medical Assistance in Quezon City: Where to Go First',
+  '/services/doh-maifip-medical-assistance': 'DOH MAIFIP: Medical Assistance at the Hospital | Better Quezon City',
+  '/services/dswd-aics-medical-assistance': 'DSWD AICS Medical Assistance Guide | Better Quezon City',
+  '/services/pcso-medical-assistance-program': 'PCSO Medical Assistance (MAP): Online Guide | Better Quezon City',
+  '/pwd-verification': 'PWD ID Verification (DOH) | Better Quezon City',
+  '/bir': 'BIR Quezon City: RDO Finder, Deadlines, Tax Tools',
+  '/budget': 'Quezon City FY2027 Budget: Transparency & Audit | Better Quezon City',
+  '/letter': 'Write a Letter to Your QC Representative | Better Quezon City',
+  '/procurement': 'Quezon City Procurement Contracts (PhilGEPS) | Better Quezon City',
+  '/statistics': 'Quezon City Statistics: Population, Barangays, Budget',
+  '/data-sources': 'Data Sources & Freshness | Better Quezon City',
+  '/search': 'Search Quezon City Services, Barangays & Officials',
+  '/public-notices': 'Quezon City Public Notices & Issuances | Better Quezon City',
+  '/news': 'Quezon City Government News & Advisories | Better Quezon City',
+  '/contact': 'Quezon City Hall Contact Number & Hotlines | Better Quezon City',
+  '/feedback': 'Send a Correction or Dataset | Better Quezon City',
+  '/faq': 'FAQ | Better Quezon City',
+  '/terms': 'Terms of Use | Better Quezon City',
+  '/privacy': 'Privacy Policy | Better Quezon City',
+  '/accessibility': 'Accessibility | Better Quezon City',
+  '/sitemap': 'Sitemap: All Pages | Better Quezon City',
 };
 
 const PREFIX: Array<{ re: RegExp; description: string; title: string }> = [
@@ -192,6 +233,9 @@ export function applySeo(pathname: string): void {
   let meta: RouteMeta;
   let image: string | null = null;
   let type = 'website';
+  // Unknown paths render the 404 page but the static host still serves them the
+  // root shell with HTTP 200 (soft 404) — keep them out of the index.
+  let robots = 'index, follow, max-image-preview:large';
   let canonicalUrl = `${SITE}${path === '/' ? '/' : path}`;
   // Detail pages register their own item title/description/image (guides,
   // news, barangays, officials, mirrors) — see setPageSeo. Mirror pages
@@ -211,16 +255,18 @@ export function applySeo(pathname: string): void {
   } else if (path in EXACT) {
     meta = {
       title:
-        path === '/'
-          ? DEFAULT_META.title
-          : `${titleCaseLabel(path)} | Better Quezon City`,
+        TITLES[path] ??
+        (path === '/' ? DEFAULT_META.title : `${titleCaseLabel(path)} | Better Quezon City`),
       description: EXACT[path],
     };
   } else {
     const hit = PREFIX.find((p) => p.re.test(path));
-    meta = hit
-      ? { title: `${hit.title} | Better Quezon City`, description: hit.description }
-      : DEFAULT_META;
+    if (hit) {
+      meta = { title: `${hit.title} | Better Quezon City`, description: hit.description };
+    } else {
+      meta = DEFAULT_META;
+      robots = 'noindex, follow';
+    }
   }
   const imageUrl = !image
     ? `${SITE}/og-image.png`
@@ -229,6 +275,7 @@ export function applySeo(pathname: string): void {
       : `${SITE}${image.startsWith('/') ? image : `/${image}`}`;
   document.title = meta.title;
   upsertMeta('name', 'description', meta.description);
+  upsertMeta('name', 'robots', robots);
   upsertMeta('property', 'og:title', meta.title);
   upsertMeta('property', 'og:description', meta.description);
   upsertMeta('property', 'og:url', `${SITE}${path === '/' ? '/' : path}`);

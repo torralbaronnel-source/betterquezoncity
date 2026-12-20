@@ -1855,6 +1855,16 @@ a.card:hover {
   color: var(--primary);
 }
 
+/* Alternative application channels (e.g. on-site vs online), each its own list. */
+.guide-channel {
+  margin: 1.5rem 0;
+}
+
+.guide-channel h4 {
+  margin: 0 0 0.35rem;
+  color: var(--primary);
+}
+
 /* Numbered guide process steps (grouped items share one step number). */
 .guide-steps {
   list-style: none;

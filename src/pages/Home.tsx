@@ -131,10 +131,10 @@ export function Home() {
       <section className="hero">
         <div className="container">
           <p className="eyebrow">Quezon City · Metro Manila · NCR</p>
-          <h1>Welcome to Better Quezon City</h1>
+          <h1>Quezon City services, records, and budget in one place</h1>
           <p className="hero-sub">
-            Access government services, information, and resources for the people of Quezon City — the
-            most populous city in Metro Manila.
+            Find city services, all 142 barangays, officials, public records, and budget data for Quezon
+            City — the most populous city in Metro Manila — with the official source linked on every page.
           </p>
           <div className="hero-stats">
             {HERO_STATS.map((s) => (

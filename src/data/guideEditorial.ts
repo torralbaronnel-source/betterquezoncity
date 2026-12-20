@@ -11,13 +11,34 @@
  * items can be done together / in any order within that step. Only mark
  * grouping where the source process itself allows it (e.g. several fields
  * or uploads on one form); never guess parallelism.
+ *
+ * Use `channels` instead of `steps` when the process offers alternative
+ * application routes (e.g. on-site vs online): each channel gets its own
+ * heading and its own numbered list, so the routes are never read as one
+ * sequence that must all be done. `links` lists the direct official pages
+ * (application portal, source guide) rendered with the guide.
  */
 export type GuideStep = string | { text: string; withPrevious?: boolean };
+
+/** One of several alternative application routes (e.g. on-site vs online). */
+export interface GuideChannel {
+  title: string;
+  note?: string;
+  steps: GuideStep[];
+}
+
+/** A direct official link shown with the guide (application portal, source page). */
+export interface GuideLink {
+  label: string;
+  url: string;
+}
 
 export interface GuideEditorial {
   what: string;
   bring?: string[];
   steps?: GuideStep[];
+  channels?: GuideChannel[];
+  links?: GuideLink[];
   tips?: string[];
   feesNote?: string;
   whereNote?: string;
@@ -50,23 +71,42 @@ export const GUIDE_EDITORIAL: Record<string, GuideEditorial> = {
       'Office of the City Administrator – QCID Team: qcidteam@quezoncity.gov.ph, (02) 8988-4242 local 8210. On-site: ground floor, Civic Center Building A, QC Hall compound.',
   },
   'how-do-i-get-medical-assistance-non-covid': {
-    what: 'Medical assistance for QC residents who own a QCitizen ID: help with medicines and medical supplies, or medical laboratory/hospital bills through partner facilities. Two channels: on-site at District Action Centers, or online through QC E-Services (SSDD).',
+    what: 'Medical assistance for QC residents who own a QCitizen ID: help with medicines and medical supplies, or medical laboratory/hospital bills through partner facilities. There are two channels — on-site at a District Action Center, or online through QC E-Services (SSDD). Choose one; you do not need to do both, and either channel ends in an assessment.',
     bring: [
-      'For medicines and medical supplies: original or certified true copy of the medical certificate (outpatient) or clinical abstract (confined patient) with the attending doctor’s complete name, signature, and license number (issued within the last 3 months); the patient’s latest original prescription with the same doctor details; original/certified barangay certificate of indigency (3–6 months validity); one photocopy of any valid government ID of the patient, representative, or claimant (QCitizen ID preferred).',
-      'For medical laboratories: same medical certificate/clinical abstract; latest laboratory request with price quotation and doctor details; indigency certificate; ID photocopy.',
-      'For an authorized representative: representative’s QCID or valid ID, plus an authorization letter stating the relationship with the patient.',
+      'Medicines and medical supplies: original or certified true copy of the medical certificate (outpatient) or clinical abstract (confined patient), with the attending doctor’s complete name, signature, and license number (issued within the last 3 months).',
+      'Medicines and medical supplies: the patient’s latest original prescription, with the same doctor details.',
+      'Medical laboratories: the same medical certificate/clinical abstract, plus the latest laboratory request with price quotation and doctor details.',
+      'Both kinds of assistance: original or certified barangay certificate of indigency (3–6 months validity).',
+      'Both kinds of assistance: one photocopy of any valid government ID of the patient, representative, or claimant (QCitizen ID preferred).',
+      'Authorized representative: the representative’s QCID or valid ID, plus an authorization letter stating the relationship with the patient.',
     ],
-    steps: [
-      'On-site channel: visit the Information Desk at the nearest District Action Center.',
-      'Present the requirements documents.',
-      { text: 'Undergo the intake interview on the same visit; the application is assessed on-site.', withPrevious: true },
-      'Online channel: log in to (or create an account on) the QC E-Services portal using the patient’s or representative’s registered email.',
-      'Open SSDD → “Financial Assistance – Medical Assistance Program” → “Apply for a Service” → choose “Medical Assistance Program”.',
-      'Set an appointment schedule and submit; then wait for confirmation of the assessment/interview appointment.',
-      'On the appointment day, bring a screenshot/copy of the appointment together with the complete requirements.',
+    channels: [
+      {
+        title: 'On-site at a District Action Center',
+        note: 'Walk-in; the application is assessed on the same visit.',
+        steps: [
+          'Go to the Information Desk at the nearest District Action Center.',
+          'Present the requirements documents.',
+          'Undergo the intake interview; the application is assessed on-site.',
+        ],
+      },
+      {
+        title: 'Online through QC E-Services',
+        note: 'Use the patient’s or representative’s registered email; keep the appointment confirmation for the visit.',
+        steps: [
+          'Log in to (or create an account on) QC E-Services.',
+          'Open SSDD → “Financial Assistance – Medical Assistance Program” → “Apply for a Service” → choose “Medical Assistance Program”.',
+          'Set an appointment schedule and submit.',
+          'Wait for confirmation of the assessment/interview appointment.',
+          'On the appointment day, bring a screenshot/copy of the appointment together with the complete requirements.',
+        ],
+      },
+    ],
+    links: [
+      { label: 'QC E-Services (official online application)', url: 'https://qceservices.quezoncity.gov.ph/' },
+      { label: 'Official QC guide: Medical Assistance (Non-COVID)', url: 'https://quezoncity.gov.ph/qcitizen-guides/how-do-i-get-medical-assistance-non-covid/' },
     ],
     tips: [
-      'Validity windows: medical certificate/clinical abstract and prescription must be issued within the last 3 months; indigency certificate must be within 3–6 months validity.',
       'Assistance may be released as a Mercury Drug gift certificate or as medical bill assistance at healthcare facilities with existing agreements: Quezon City General Hospital, Lung Center of the Philippines, National Children’s Hospital, National Kidney and Transplant Institute, Philippine Heart Center, East Avenue Medical Center, Philippine Children’s Medical Center, Quirino Memorial Medical Center, and St. Luke’s Medical Center.',
     ],
     whereNote:

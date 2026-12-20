@@ -11,7 +11,7 @@
     <meta name="google-site-verification" content="P2JaZfAcJiaQp7agggeH0b697TkLZqP79ZwFlLKEZWA" />
     <link rel="canonical" href="https://betterquezoncity.org/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Better Quezon City — Services, Government, Budget &amp; Transparency" />
+    <meta property="og:title" content="Better Quezon City: Services, Barangays, Officials &amp; Budget" />
     <meta
       property="og:description"
       content="Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free, independent portal."
@@ -23,7 +23,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Better Quezon City — Services, Government, Budget &amp; Transparency" />
+    <meta name="twitter:title" content="Better Quezon City: Services, Barangays, Officials &amp; Budget" />
     <meta
       name="twitter:description"
       content="Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free, independent portal."
@@ -33,24 +33,45 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Better Quezon City",
-        "url": "https://betterquezoncity.org/",
-        "description": "Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free, independent portal.",
-        "inLanguage": "en-PH",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Better Quezon City",
-          "url": "https://betterquezoncity.org/",
-          "sameAs": ["https://github.com/torralbaronnel-source/betterquezoncity"]
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://betterquezoncity.org/#website",
+            "name": "Better Quezon City",
+            "url": "https://betterquezoncity.org/",
+            "description": "Quezon City services, 142-barangay and department directory, SK officials, FY2027 budget transparency, and hotlines — free, independent portal.",
+            "inLanguage": "en-PH",
+            "publisher": { "@id": "https://betterquezoncity.org/#organization" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://betterquezoncity.org/search?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://betterquezoncity.org/#organization",
+            "name": "Better Quezon City",
+            "url": "https://betterquezoncity.org/",
+            "logo": "https://betterquezoncity.org/og-image.png",
+            "sameAs": ["https://github.com/torralbaronnel-source/betterquezoncity"],
+            "areaServed": {
+              "@type": "City",
+              "name": "Quezon City",
+              "containedInPlace": { "@type": "AdministrativeArea", "name": "Metro Manila, Philippines" }
+            }
+          }
+        ]
       }
     </script>
     <meta name="theme-color" content="#0f172a" />
     <link rel="preconnect" href="https://budget.bettergov.ph" crossorigin />
     <link rel="preload" href="/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/atkinson-700.woff2" as="font" type="font/woff2" crossorigin />
-    <title>Better Quezon City — Services, Government, Budget &amp; Transparency</title>
+    <title>Better Quezon City: Services, Barangays, Officials &amp; Budget</title>
   </head>
   <body>
     <div id="root">
@@ -103,10 +124,10 @@
           <section class="hero">
             <div class="container">
               <p class="eyebrow">Quezon City · Metro Manila · NCR</p>
-              <h1>Welcome to Better Quezon City</h1>
+              <h1>Quezon City services, records, and budget in one place</h1>
               <p class="hero-sub">
-                Access government services, information, and resources for the people of Quezon City — the
-                most populous city in Metro Manila.
+                Find city services, all 142 barangays, officials, public records, and budget data for Quezon
+                City — the most populous city in Metro Manila — with the official source linked on every page.
               </p>
               <div class="hero-stats">
                 <div class="hero-stat">

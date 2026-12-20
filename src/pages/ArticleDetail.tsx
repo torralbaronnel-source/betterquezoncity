@@ -187,19 +187,11 @@ function parseGuideSections(html: string): ParsedGuide {
 }
 
 /**
- * Guide body: this portal's structured rendering first (at-a-glance summary,
- * what to prepare, process, fees/where, notes), full LGU text collapsed below
- * as the source. Editorial overrides (guideEditorial.ts) take precedence over
- * auto-extracted lists.
+ * Numbered process list: items marked withPrevious share the previous step
+ * number (can be done together / in any order within that step). Used both
+ * for the single process and for each alternative channel.
  */
-function GuideBody({ guide }: { guide: QcGuide }) {
-  const override = GUIDE_EDITORIAL[guide.slug];
-  const parsed = useMemo(() => (override ? null : parseGuideSections(guide.html || '')), [guide.html, override]);
-  const what = override?.what ?? parsed?.summary ?? guide.excerpt;
-  const bring = override?.bring ?? parsed?.requirements ?? [];
-  const steps: GuideStep[] = override?.steps ?? parsed?.steps ?? [];
-  // Group steps: items marked withPrevious share the previous step number
-  // (can be done together / in any order within that step).
+function StepList({ steps }: { steps: GuideStep[] }) {
   const stepGroups: string[][] = [];
   for (const s of steps) {
     const item = typeof s === 'string' ? { text: s } : s;
@@ -209,6 +201,46 @@ function GuideBody({ guide }: { guide: QcGuide }) {
       stepGroups.push([item.text]);
     }
   }
+  return (
+    <ol className="guide-steps">
+      {stepGroups.map((group, gi) => (
+        <li key={gi} className="guide-step">
+          <span className="step-num" aria-hidden="true">{gi + 1}</span>
+          <div>
+            {group.length > 1 && (
+              <strong>Step {gi + 1} — puwedeng gawin nang sabay-sabay:</strong>
+            )}
+            {group.length === 1 ? (
+              <span>{group[0]}</span>
+            ) : (
+              <ul className="rules-list">
+                {group.map((t, ti) => (
+                  <li key={`${gi}-${ti}`}>{t}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * Guide body: this portal's structured rendering first (at-a-glance summary,
+ * what to prepare, process, fees/where, notes), full LGU text collapsed below
+ * as the source. Editorial overrides (guideEditorial.ts) take precedence over
+ * auto-extracted lists. Alternative channels render as separate numbered
+ * lists so they are never read as one required sequence.
+ */
+function GuideBody({ guide }: { guide: QcGuide }) {
+  const override = GUIDE_EDITORIAL[guide.slug];
+  const parsed = useMemo(() => (override ? null : parseGuideSections(guide.html || '')), [guide.html, override]);
+  const what = override?.what ?? parsed?.summary ?? guide.excerpt;
+  const bring = override?.bring ?? parsed?.requirements ?? [];
+  const steps: GuideStep[] = override?.steps ?? parsed?.steps ?? [];
+  const channels = override?.channels ?? [];
+  const links = override?.links ?? [];
   const tips = override?.tips ?? parsed?.notes ?? [];
   const fees = override?.feesNote ?? (parsed && parsed.fees.length ? parsed.fees.join(' ') : null);
   const whereLines: string[] = override?.whereNote
@@ -235,34 +267,39 @@ function GuideBody({ guide }: { guide: QcGuide }) {
             </ul>
           </>
         )}
-        {stepGroups.length > 0 && (
+        {(channels.length > 0 || steps.length > 0) && (
           <>
             <h3>Proseso (steps)</h3>
             <p className="stat-note">
-              Naka-number ang steps ayon sa pagkakasunod-sunod. Ang mga item na pinagsama sa ilalim ng
-              isang number ay puwedeng gawin nang sabay-sabay / kahit anong order sa loob ng step na iyon.
+              {channels.length > 0
+                ? 'Pumili ng isang paraan lamang. May sariling step number ang bawat paraan sa ibaba.'
+                : 'Naka-number ang steps ayon sa pagkakasunod-sunod. Ang mga item na pinagsama sa ilalim ng isang number ay puwedeng gawin nang sabay-sabay / kahit anong order sa loob ng step na iyon.'}
             </p>
-            <ol className="guide-steps">
-              {stepGroups.map((group, gi) => (
-                <li key={gi} className="guide-step">
-                  <span className="step-num" aria-hidden="true">{gi + 1}</span>
-                  <div>
-                    {group.length > 1 && (
-                      <strong>Step {gi + 1} — puwedeng gawin nang sabay-sabay:</strong>
-                    )}
-                    {group.length === 1 ? (
-                      <span>{group[0]}</span>
-                    ) : (
-                      <ul className="rules-list">
-                        {group.map((t, ti) => (
-                          <li key={`${gi}-${ti}`}>{t}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
+            {channels.length > 0 ? (
+              channels.map((c) => (
+                <div key={c.title} className="guide-channel">
+                  <h4>{c.title}</h4>
+                  {c.note && <p className="stat-note">{c.note}</p>}
+                  <StepList steps={c.steps} />
+                </div>
+              ))
+            ) : (
+              <StepList steps={steps} />
+            )}
+          </>
+        )}
+        {links.length > 0 && (
+          <>
+            <h3>Opisyal na links</h3>
+            <ul className="rules-list">
+              {links.map((l) => (
+                <li key={l.url}>
+                  <a href={safeHref(l.url)} target="_blank" rel="noreferrer">
+                    {l.label} <IconExternal size={14} />
+                  </a>
                 </li>
               ))}
-            </ol>
+            </ul>
           </>
         )}
         {fees && (

@@ -117,6 +117,43 @@ const EXACT = {
     'Sitemap of Better Quezon City: every section and page of the portal — services, government directory, barangays, budget, statistics, and hotlines.',
 };
 
+/* Search-intent titles for static routes. KEEP IDENTICAL to the TITLES map
+   in src/lib/seo.ts (runtime meta); LABELS above stays the breadcrumb source. */
+const TITLES = {
+  '/services': 'Quezon City Services & Guides | Better Quezon City',
+  '/government': 'Quezon City Government: Officials & Council | Better Quezon City',
+  '/government/barangays': 'Quezon City Barangays: Officials, Contacts, Population',
+  '/government/vice-mayor': 'Quezon City Vice Mayor: Profile & Public Records | Better Quezon City',
+  '/government/city-secretary': 'QC City Secretary: Profile & Public Records | Better Quezon City',
+  '/government/elections': 'Quezon City 2025 Election Results: Full Record | Better Quezon City',
+  '/government/former-officials': 'Quezon City Former Officials: Documented Cases | Better Quezon City',
+  '/government/impeachment-court': 'Sara Duterte Impeachment Verdict: 2026 Senate Votes',
+  '/government/council-measures': 'QC Council Ordinances & Resolutions Search | Better Quezon City',
+  '/departments': 'Quezon City Departments & Offices Directory | Better Quezon City',
+  '/health-centers': 'Quezon City Health Centers: Addresses & Contacts | Better Quezon City',
+  '/services/medical-assistance': 'Medical Assistance in Quezon City: Where to Go First',
+  '/services/doh-maifip-medical-assistance': 'DOH MAIFIP: Medical Assistance at the Hospital | Better Quezon City',
+  '/services/dswd-aics-medical-assistance': 'DSWD AICS Medical Assistance Guide | Better Quezon City',
+  '/services/pcso-medical-assistance-program': 'PCSO Medical Assistance (MAP): Online Guide | Better Quezon City',
+  '/pwd-verification': 'PWD ID Verification (DOH) | Better Quezon City',
+  '/bir': 'BIR Quezon City: RDO Finder, Deadlines, Tax Tools',
+  '/budget': 'Quezon City FY2027 Budget: Transparency & Audit | Better Quezon City',
+  '/letter': 'Write a Letter to Your QC Representative | Better Quezon City',
+  '/procurement': 'Quezon City Procurement Contracts (PhilGEPS) | Better Quezon City',
+  '/statistics': 'Quezon City Statistics: Population, Barangays, Budget',
+  '/data-sources': 'Data Sources & Freshness | Better Quezon City',
+  '/search': 'Search Quezon City Services, Barangays & Officials',
+  '/public-notices': 'Quezon City Public Notices & Issuances | Better Quezon City',
+  '/news': 'Quezon City Government News & Advisories | Better Quezon City',
+  '/contact': 'Quezon City Hall Contact Number & Hotlines | Better Quezon City',
+  '/feedback': 'Send a Correction or Dataset | Better Quezon City',
+  '/faq': 'FAQ | Better Quezon City',
+  '/terms': 'Terms of Use | Better Quezon City',
+  '/privacy': 'Privacy Policy | Better Quezon City',
+  '/accessibility': 'Accessibility | Better Quezon City',
+  '/sitemap': 'Sitemap: All Pages | Better Quezon City',
+};
+
 const PREFIX = [
   { re: /^\/services\//, title: 'Service Guide', description: 'Quezon City service guide: requirements, step-by-step process, fees, and issuing office in plain language.' },
   { re: /^\/government\/barangay\//, title: 'Barangay Profile', description: 'Quezon City barangay profile: Punong Barangay, kagawads, SK officials, contacts, and PSA population.' },
@@ -158,7 +195,11 @@ function cap(text, max) {
 
 function seoTitle(itemTitle) {
   const suffix = ' | Better Quezon City';
-  return `${cap(itemTitle, 72 - suffix.length)}${suffix}`;
+  // Only brand short titles: truncating a long title mid-phrase produced
+  // duplicate SERP titles for different LGU guides (the distinguishing words
+  // were the ones cut off). For long titles keep the full distinctive text.
+  const title = cleanText(itemTitle);
+  return title.length <= 72 - suffix.length ? `${title}${suffix}` : cap(title, 72);
 }
 
 function absImage(img) {
@@ -254,7 +295,7 @@ function metaFor(path) {
 
   if (path in EXACT) {
     return {
-      title: `${LABELS[path]} | Better Quezon City`,
+      title: TITLES[path] ?? `${LABELS[path]} | Better Quezon City`,
       description: EXACT[path],
       ld: path === '/' ? [] : crumbs(LABELS[path]),
     };

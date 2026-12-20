@@ -9,11 +9,7 @@ import { downloadCsv } from '../lib/csv';
 import { formatDate, loadBarangaysPayload, loadPsa2024Payload, type QcBarangay } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 import { applySeo, setPageSeo } from '../lib/seo';
-import { safeHref } from '../lib/url';
-
-function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^+\d]/g, '')}`;
-}
+import { safeHref, telHref } from '../lib/url';
 
 function cleanName(s: string): string {
   return s.replace(/&nbsp;?/gi, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();

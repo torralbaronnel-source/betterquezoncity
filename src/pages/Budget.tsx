@@ -20,6 +20,7 @@ import {
 } from '../lib/api';
 import { downloadCsv } from '../lib/csv';
 import { BARANGAY_DISTRICT, DISTRICT_LABELS } from '../data/qc-districts';
+import { BARANGAY_NAMES } from '../data/bir-rdos';
 import { formatDate, loadIssuancesPayload } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 import { safeHref } from '../lib/url';
@@ -86,6 +87,7 @@ function HearingsSection() {
   const [extra, setExtra] = useState<HearingMatch[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [done, setDone] = useState(false);
+  const [apiCapped, setApiCapped] = useState(false);
   const [moreError, setMoreError] = useState<string | null>(null);
   const items = [...(first.data?.items ?? []), ...extra];
 
@@ -94,8 +96,13 @@ function HearingsSection() {
     setMoreError(null);
     try {
       const r = await searchHearings('Quezon City', 10 + extra.length, 10);
-      setExtra((prev) => [...prev, ...r.items]);
-      if (r.items.length < 10) setDone(true);
+      // The hearings search API ignores offset and repeats page 1, so stop as
+      // soon as a request returns nothing new instead of duplicating cards.
+      const seen = new Set(items.map((h) => `${h.videoId}-${h.topicIndex}`));
+      const fresh = r.items.filter((h) => !seen.has(`${h.videoId}-${h.topicIndex}`));
+      if (fresh.length > 0) setExtra((prev) => [...prev, ...fresh]);
+      else setApiCapped(true);
+      if (r.items.length < 10 || fresh.length === 0) setDone(true);
     } catch (e) {
       // Transient failure: keep the button and offer a retry (never silently finish).
       setMoreError(e instanceof Error ? e.message : 'Loading more matches failed.');
@@ -176,6 +183,12 @@ function HearingsSection() {
               )}
             </p>
           )}
+          {apiCapped && (
+            <p className="stat-note">
+              Ang hearings search API ay hindi nagsusuporta ng offset - ito na ang lahat ng
+              available na matches; buksan ang full deliberation record sa bawat card para sa iba pa.
+            </p>
+          )}
         </>
       )}
     </section>
@@ -192,14 +205,35 @@ function slugifyBarangay(raw: string): string {
     .replace(/^-|-$/g, '');
 }
 
+// Display name -> district. Official slugs are sometimes truncated or spelled
+// differently from the title text ("bagba" for Bagbag, "old-capital-site" for
+// "Old Capitol Site"), so resolve through the published barangay names too.
+const BARANGAY_BY_NAME = new Map<string, number>();
+for (const [slug, display] of Object.entries(BARANGAY_NAMES)) {
+  const district = BARANGAY_DISTRICT[slug];
+  if (district != null) BARANGAY_BY_NAME.set(slugifyBarangay(display), district);
+}
+
 function barangayFromTitle(title: string): { name: string; district: number | null } {
-  const m = title.match(/Barangay\s+([^,]+?)(?:,|$)/i);
-  if (!m) return { name: 'Not stated in title', district: null };
-  const name = m[1].trim().replace(/\s+/g, ' ');
-  const slug = slugifyBarangay(name);
-  const noParen = slugifyBarangay(name.replace(/\([^)]*\)/g, ''));
-  const district = BARANGAY_DISTRICT[slug] ?? BARANGAY_DISTRICT[noParen] ?? null;
-  return { name, district };
+  // One title can name several "Barangay ..." places ("(Barangay Hall
+  // Compound), Barangay Balingasa"): keep all, prefer one that resolves to a
+  // known barangay, and fall back to the last named.
+  const candidates = [...title.matchAll(/Barangay\s+([^,()]+)/gi)]
+    .map((m) => m[1].trim().replace(/\s+/g, ' '))
+    .filter((name) => name.length > 0);
+  if (candidates.length === 0) return { name: 'Not stated in title', district: null };
+  for (const name of candidates) {
+    const slug = slugifyBarangay(name);
+    const noParen = slugifyBarangay(name.replace(/\([^)]*\)/g, ''));
+    const district =
+      BARANGAY_BY_NAME.get(slug) ??
+      BARANGAY_BY_NAME.get(noParen) ??
+      BARANGAY_DISTRICT[slug] ??
+      BARANGAY_DISTRICT[noParen] ??
+      null;
+    if (district != null) return { name, district };
+  }
+  return { name: candidates[candidates.length - 1], district: null };
 }
 
 /**

@@ -3,10 +3,7 @@ import { Link } from 'react-router-dom';
 import { IconExternal, IconPhone, IconPin, IconSearch } from '../components/icons';
 import { formatDate, loadHealthCentersPayload } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
-
-function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^+\d]/g, '')}`;
-}
+import { telHref } from '../lib/url';
 
 function mapsUrl(name: string, address: string | null): string {
   const q = encodeURIComponent(`${name} ${address ?? ''} Quezon City`.trim());

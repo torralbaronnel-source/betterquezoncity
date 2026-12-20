@@ -55,7 +55,7 @@ function MeasureList({ title, items }: { title: string; items: Councilor['ordina
   const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return (
     <section aria-labelledby={`measures-${id}`}>
-      <h2 id={`measures-${title}`} className="page-h2">{title}</h2>
+      <h2 id={`measures-${id}`} className="page-h2">{title}</h2>
       <ul className="measure-list">
         {items.map((m) => (
           <li key={m.url}>

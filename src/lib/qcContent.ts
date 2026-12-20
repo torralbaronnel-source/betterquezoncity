@@ -440,7 +440,13 @@ export function pageSectionLabel(path: string): string {
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
-  const d = new Date(iso);
+  // Date-only values (YYYY-MM-DD) are calendar dates, not instants: parse and
+  // format them in UTC, or viewers west of UTC see the previous day.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso.trim());
+  const d = new Date(dateOnly ? `${iso.trim()}T00:00:00Z` : iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium' }).format(d);
+  return new Intl.DateTimeFormat('en-PH', {
+    dateStyle: 'medium',
+    ...(dateOnly ? { timeZone: 'UTC' } : {}),
+  }).format(d);
 }

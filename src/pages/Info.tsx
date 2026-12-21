@@ -260,6 +260,10 @@ function SitemapContent() {
   return (
     <>
       <h2>Pages on this portal</h2>
+      <p className="stat-note">
+        Machine-readable sitemap para sa search engines:{' '}
+        <a href="/sitemap.xml">sitemap.xml</a> (may lastmod ang mga na-sync na pahina).
+      </p>
       <ul className="sitemap-list">
         {internal.map((p) => (
           <li key={p.to}>

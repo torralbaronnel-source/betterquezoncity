@@ -49,6 +49,26 @@ for (const file of ['qc-departments', 'qc-pages', 'qc-programs']) {
     if (item.path && lm) lastmodByPath.set(`/inside${item.path.replace(/\/$/, '')}`, lm);
   }
 }
+// Payloads without per-item dates: the snapshot's fetchedAt is the last time
+// the data actually changed, so it is a truthful page lastmod.
+const council = load('qc-council');
+const councilLm = lastmodOf(council.fetchedAt);
+if (councilLm) {
+  lastmodByPath.set('/government/vice-mayor', councilLm);
+  lastmodByPath.set('/government/city-secretary', councilLm);
+  for (const c of council.councilors ?? []) {
+    if (c.slug) lastmodByPath.set(`/government/councilor/${c.slug}`, councilLm);
+  }
+}
+const barangaysLm = lastmodOf(load('qc-barangays').fetchedAt);
+if (barangaysLm) {
+  lastmodByPath.set('/government/barangays', barangaysLm);
+  for (const b of load('qc-barangays').items ?? []) {
+    if (b.slug) lastmodByPath.set(`/government/barangay/${b.slug}`, barangaysLm);
+  }
+}
+const healthLm = lastmodOf(load('qc-health-centers').fetchedAt);
+if (healthLm) lastmodByPath.set('/health-centers', healthLm);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...[...new Set(paths)].map((p) => {

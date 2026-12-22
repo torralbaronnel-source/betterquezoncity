@@ -4,6 +4,7 @@ import {
   formatCompactPhp,
   formatPhp,
   getAwardeeAggregate,
+  getQcAwardeeLeaderboard,
   getQcProcurementAggregate,
   getRelatedAwards,
   searchProcurement,
@@ -222,6 +223,7 @@ function ContractDialog({
 
 export function Procurement() {
   const aggregate = useAsync(getQcProcurementAggregate);
+  const leaderboard = useAsync(getQcAwardeeLeaderboard);
   const [draftQ, setDraftQ] = useState('');
   const [appliedQ, setAppliedQ] = useState('');
   const [category, setCategory] = useState('');
@@ -377,6 +379,36 @@ export function Procurement() {
               Clear awardee filter
             </button>
           </p>
+        )}
+
+        {leaderboard.data && leaderboard.data.length > 0 && (
+          <details className="proc-leaderboard">
+            <summary>
+              Top awardees ng QC Government (bilang ng awards, hindi peso)
+            </summary>
+            <p className="stat-note">
+              Ang awardee na may pinakamaraming award sa PhilGEPS para sa CITY OF QUEZON. I-click ang
+              pangalan para makita ang lahat ng kontrata nito. Hindi ito patunay ng anuman - para sa
+              detalye ng bawat kontrata, buksan ang listahan sa ibaba o ang PhilGEPS record.
+            </p>
+            <ol className="proc-leaderboard-list">
+              {leaderboard.data.slice(0, 20).map((a) => (
+                <li key={a.name}>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => {
+                      setAwardee(a.name);
+                      setPage(0);
+                    }}
+                  >
+                    {a.name}
+                  </button>{' '}
+                  <span className="stat-note">({a.count.toLocaleString('en-PH')} awards)</span>
+                </li>
+              ))}
+            </ol>
+          </details>
         )}
 
         {search.loading && (

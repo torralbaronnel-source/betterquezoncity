@@ -621,6 +621,26 @@ export async function getQcProcurementAggregate(): Promise<ProcurementAggregate>
 }
 
 /**
+ * Awardees with the most QC Government awards, from the index's awardee_name
+ * facet distribution (capped by the index's maxValuesPerFacet). Counts are
+ * awards, not pesos; each name can be filtered in the main search.
+ */
+export async function getQcAwardeeLeaderboard(): Promise<{ name: string; count: number }[]> {
+  const raw = await meiliSearch<{
+    facetDistribution?: { awardee_name?: Record<string, number> };
+  }>('philgeps', {
+    q: '',
+    limit: 0,
+    filter: [`organization_name = "${meiliEscape(QC_ORG)}"`],
+    facets: ['awardee_name'],
+  });
+  const dist = raw.facetDistribution?.awardee_name ?? {};
+  return Object.entries(dist)
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+/**
  * Other award rows published under the exact same notice_title (e.g. one
  * procurement awarded as several lots/district contracts). The dataset has
  * no item-level breakdown (no quantity/unit-price fields anywhere in the

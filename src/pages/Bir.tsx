@@ -20,6 +20,7 @@ import {
 import { loadZonalPayload, type QcZonalRow } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 import { telHref } from '../lib/url';
+import { buildIcs, downloadIcs } from '../lib/ics';
 
 function normalizeSearch(s: string): string {
   return s
@@ -247,7 +248,27 @@ function DeadlineCalendar() {
         <button type="button" className="btn btn-outline" onClick={() => setShown((s) => s + 15)}>
           Magpakita pa ng deadlines
         </button>
-      )}
+      )}{' '}
+      <button
+        type="button"
+        className="btn btn-outline"
+        onClick={() =>
+          downloadIcs(
+            'better-quezon-city-bir-deadlines.ics',
+            buildIcs(
+              filtered.map((d) => ({
+                uid: `bir-${d.form.replace(/\W+/g, '')}-${d.standardIso}`,
+                date: d.date,
+                summary: `${d.form}: ${d.title}`,
+                description: `${d.who}. Standard date: ${d.standardIso}${d.moved ? ' (moved to the next working day)' : ''}. Verify with the BIR Tax Reminder: https://www.bir.gov.ph/Tax-Reminder`,
+              })),
+              'BIR deadlines — Better Quezon City',
+            ),
+          )
+        }
+      >
+        I-download ang calendar (.ics)
+      </button>
       <p className="stat-note">
         Ang Property/ONETT taxes ay per-transaction (hal. capital gains tax sa loob ng 30 araw mula sa benta;
         estate tax sa loob ng isang taon mula sa pagkamatay) — tingnan ang eONETT guide sa ibaba. Ang

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { HOTLINES, MAINTAINER_EMAIL, MAINTAINER_URL, OFFICIAL_LINKS } from '../data/qc';
 import { getUsdPhp, getWeather } from '../lib/live';
+import { NAV_LABELS_TL, useLang } from '../lib/lang';
 import { useAsync } from '../lib/useAsync';
 import {
   IconChart,
@@ -146,6 +147,7 @@ function ManilaClock() {
 function UtilityBar() {
   const weather = useAsync(getWeather);
   const rate = useAsync(getUsdPhp);
+  const { lang, setLang } = useLang();
   return (
     <div className="utility-bar" aria-label="Quezon City quick info">
       <span className="utility-item utility-clock">
@@ -157,6 +159,25 @@ function UtilityBar() {
       <span className="utility-item utility-rate utility-hide-sm">
         {rate.data ? `1 USD = ₱${rate.data.rate.toFixed(2)}` : '1 USD = ₱--'}
       </span>
+      <span className="utility-item lang-toggle" role="group" aria-label="Language / Wika">
+        <button
+          type="button"
+          className="lang-btn"
+          aria-pressed={lang === 'en'}
+          onClick={() => setLang('en')}
+        >
+          EN
+        </button>
+        <span aria-hidden="true">/</span>
+        <button
+          type="button"
+          className="lang-btn"
+          aria-pressed={lang === 'tl'}
+          onClick={() => setLang('tl')}
+        >
+          TL
+        </button>
+      </span>
     </div>
   );
 }
@@ -166,6 +187,10 @@ export function Layout() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const location = useLocation();
+  const { lang } = useLang();
+  // Only the top-level labels switch language; dropdown items and page
+  // content keep their source language (LGU text is published as-is).
+  const navLabel = (label: string) => (lang === 'tl' ? (NAV_LABELS_TL[label] ?? label) : label);
 
   useEffect(() => {
     setOpenMenu(null);
@@ -285,7 +310,7 @@ export function Layout() {
                         aria-expanded={openMenu === item.label}
                         onClick={() => toggleMenu(item.label)}
                       >
-                        {item.label}
+                        {navLabel(item.label)}
                         <IconChevronDown size={16} className={openMenu === item.label ? 'chev open' : 'chev'} />
                       </button>
                       <div className={openMenu === item.label ? 'dropdown open' : 'dropdown'}>
@@ -318,7 +343,7 @@ export function Layout() {
                       className={isActive(item) ? 'nav-link active' : 'nav-link'}
                       onClick={() => setOpen(false)}
                     >
-                      {item.label}
+                      {navLabel(item.label)}
                     </Link>
                   )}
                 </li>

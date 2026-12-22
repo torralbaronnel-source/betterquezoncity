@@ -4,6 +4,7 @@ import { IconExternal, IconPhone, IconPin, IconSearch } from '../components/icon
 import { formatDate, loadHealthCentersPayload } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
 import { telHref } from '../lib/url';
+import { useLang } from '../lib/lang';
 
 function mapsUrl(name: string, address: string | null): string {
   const q = encodeURIComponent(`${name} ${address ?? ''} Quezon City`.trim());
@@ -11,6 +12,7 @@ function mapsUrl(name: string, address: string | null): string {
 }
 
 export function HealthCentersPage() {
+  const { t } = useLang();
   const data = useAsync(loadHealthCentersPayload);
   const [query, setQuery] = useState('');
   const items = data.data?.items ?? [];
@@ -28,26 +30,32 @@ export function HealthCentersPage() {
   return (
     <div className="page">
       <div className="container">
-        <p className="eyebrow eyebrow-dark">Services · Health</p>
-        <h1>Health Centers Directory</h1>
+        <p className="eyebrow eyebrow-dark">{t('Services · Health', 'Serbisyo · Kalusugan')}</p>
+        <h1>{t('Health Centers Directory', 'Direktoryo ng Health Center')}</h1>
         <p className="page-lede">
           <span className="lede-slot" style={{ minWidth: '4ch' }}>{items.length > 0 ? `${items.length} ` : ''}</span>
-          city health centers synced from quezoncity.gov.ph (snapshot synced{' '}
-          <span className="lede-slot" style={{ minWidth: '11ch' }}>{data.data ? formatDate(data.data.fetchedAt) : '…'}</span>) —
-          an LGU-published directory; cross-check facility licensing in the DOH{' '}
+          {t(
+            'city health centers synced from quezoncity.gov.ph (snapshot synced',
+            'health center ng lungsod, naka-sync mula sa quezoncity.gov.ph (huling sync',
+          )}{' '}
+          <span className="lede-slot" style={{ minWidth: '11ch' }}>{data.data ? formatDate(data.data.fetchedAt) : '…'}</span>
+          {t(
+            ') — an LGU-published directory; cross-check facility licensing in the DOH',
+            ') — direktoryong inilathala ng LGU; i-cross-check ang lisensya ng pasilidad sa DOH',
+          )}{' '}
           <a href="https://nhfr.doh.gov.ph/" target="_blank" rel="noreferrer">
             National Health Facility Registry <IconExternal size={14} />
           </a>
-          . See also the{' '}
+          . {t('See also the', 'Tingnan din ang')}{' '}
           <Link to="/services/government-owned-hospitals-in-quezon-city">
-            government-owned hospitals guide
+            {t('government-owned hospitals guide', 'gabay sa mga ospital ng pamahalaan')}
           </Link>{' '}
-          and <Link to="/services?category=Health">all health guides</Link>.
+          {t('and', 'at')} <Link to="/services?category=Health">{t('all health guides', 'lahat ng gabay sa kalusugan')}</Link>.
         </p>
 
         <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
           <label className="visually-hidden" htmlFor="health-center-search">
-            Search health centers
+            {t('Search health centers', 'Maghanap ng health center')}
           </label>
           <span className="finder-icon finder-icon-dark" aria-hidden="true">
             <IconSearch size={20} />
@@ -56,24 +64,24 @@ export function HealthCentersPage() {
             id="health-center-search"
             className="input toolbar-input"
             type="search"
-            placeholder="Search by center or barangay — try “Socorro”"
+            placeholder={t('Search by center or barangay — try “Socorro”', 'Maghanap ayon sa center o barangay — subukan ang “Socorro”')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </form>
 
         {data.loading && (
-          <div className="skeleton" aria-busy="true" aria-label="Loading health centers">
-            <span className="visually-hidden">Loading health centers…</span>
+          <div className="skeleton" aria-busy="true" aria-label={t('Loading health centers', 'Naglo-load ng health center')}>
+            <span className="visually-hidden">{t('Loading health centers…', 'Naglo-load ng health center…')}</span>
           </div>
         )}
         {data.error && (
           <div className="alert-error" role="alert">
             <p>
-              <strong>Health centers directory unavailable right now.</strong> {data.error}
+              <strong>{t('Health centers directory unavailable right now.', 'Pansamantalang hindi available ang direktoryo ng health center.')}</strong> {data.error}
             </p>
             <button type="button" className="btn btn-primary" onClick={data.retry}>
-              Try again
+              {t('Try again', 'Subukan muli')}
             </button>
           </div>
         )}
@@ -81,14 +89,14 @@ export function HealthCentersPage() {
         {data.data && (
           <>
             <p className="result-count" aria-live="polite">
-              {filtered.length} {filtered.length === 1 ? 'center' : 'centers'} found
-              {query.trim() ? ` for “${query.trim()}”` : ''}
+              {t(`${filtered.length} ${filtered.length === 1 ? 'center' : 'centers'} found`, `${filtered.length} center ang nakita`)}
+              {query.trim() ? t(` for “${query.trim()}”`, ` para sa “${query.trim()}”`) : ''}
             </p>
             {filtered.length > 0 ? (
               <div className="cards">
                 {filtered.map((c) => (
                   <article key={c.slug} className="card">
-                    <p className="card-office">Health Center</p>
+                    <p className="card-office">{t('Health Center', 'Health Center')}</p>
                     <h3>{c.name}</h3>
                     <p className="card-desc">
                       {c.address ?? c.text}
@@ -108,10 +116,10 @@ export function HealthCentersPage() {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <IconPin size={16} /> Get directions
+                        <IconPin size={16} /> {t('Get directions', 'Hanapin ang daan')}
                       </a>
                       <a className="card-link" href={c.url} target="_blank" rel="noreferrer">
-                        Official page <IconExternal size={14} />
+                        {t('Official page', 'Opisyal na page')} <IconExternal size={14} />
                       </a>
                     </div>
                   </article>
@@ -119,10 +127,10 @@ export function HealthCentersPage() {
               </div>
             ) : (
               <div className="empty-state">
-                <h2>Walang health centers na tumugma sa search</h2>
-                <p>Try a barangay name or a shorter keyword.</p>
+                <h2>{t('No health centers matched your search', 'Walang health center na tumugma sa search')}</h2>
+                <p>{t('Try a barangay name or a shorter keyword.', 'Subukan ang pangalan ng barangay o mas maikling salita.')}</p>
                 <button type="button" className="btn btn-primary" onClick={() => setQuery('')}>
-                  Clear search
+                  {t('Clear search', 'Alisin ang search')}
                 </button>
               </div>
             )}
@@ -130,8 +138,8 @@ export function HealthCentersPage() {
         )}
 
         <p className="stat-note">
-          Addresses and numbers are as published by the city. For emergencies call <strong>911</strong>{' '}
-          or QC Helpline <strong>122</strong>.
+          {t('Addresses and numbers are as published by the city. For emergencies call', 'Ang mga address at numero ay ayon sa inilathala ng lungsod. Sa emergency tumawag sa')}{' '}
+          <strong>911</strong> {t('or QC Helpline', 'o QC Helpline')} <strong>122</strong>.
         </p>
       </div>
     </div>

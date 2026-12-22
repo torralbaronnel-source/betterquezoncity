@@ -13,6 +13,7 @@ import {
   type QcNewsItem,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
+import { useLang } from '../lib/lang';
 import { applySeo, setPageSeo } from '../lib/seo';
 import { safeHref } from '../lib/url';
 import { MedicalAssistancePage } from './MedicalAssistance';
@@ -234,6 +235,7 @@ function StepList({ steps }: { steps: GuideStep[] }) {
  * lists so they are never read as one required sequence.
  */
 function GuideBody({ guide }: { guide: QcGuide }) {
+  const { t } = useLang();
   const override = GUIDE_EDITORIAL[guide.slug];
   const parsed = useMemo(() => (override ? null : parseGuideSections(guide.html || '')), [guide.html, override]);
   const what = override?.what ?? parsed?.summary ?? guide.excerpt;
@@ -349,7 +351,7 @@ function GuideBody({ guide }: { guide: QcGuide }) {
         )}
       </section>
       <details style={{ marginTop: '1.5rem' }}>
-        <summary>Full LGU guide text (source)</summary>
+        <summary>{t('Full LGU guide text (source)', 'Buong text ng LGU guide (source)')}</summary>
         {guide.html ? (
           <div className="qc-content" dangerouslySetInnerHTML={{ __html: rewriteQcHtmlLinks(guide.html) }} />
         ) : (
@@ -363,9 +365,11 @@ function GuideBody({ guide }: { guide: QcGuide }) {
 export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
   const { slug = '' } = useParams();
   const { pathname } = useLocation();
+  const { t } = useLang();
   const state = useAsync(() => loadArticle(kind, slug), [kind, slug]);
   const backTo = kind === 'guide' ? '/services' : '/news';
-  const backLabel = kind === 'guide' ? 'All service guides' : 'All city news';
+  const backLabel =
+    kind === 'guide' ? t('All service guides', 'Lahat ng gabay') : t('All city news', 'Lahat ng balita');
 
   // Portal-owned guides (scripts/portal-guides.json): rendered by dedicated
   // portal pages instead of the LGU guide body. Object.hasOwn because a plain
@@ -415,25 +419,28 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
     return (
       <div className="page">
         <div className="container narrow">
-          <p className="eyebrow eyebrow-dark">Not in the snapshot</p>
-          <h1>We don&apos;t have this page here yet</h1>
+          <p className="eyebrow eyebrow-dark">{t('Not in the snapshot', 'Wala sa snapshot')}</p>
+          <h1>{t("We don't have this page here yet", 'Wala pa ang pahinang ito dito')}</h1>
           <p className="page-lede">
             {state.error
-              ? `Loading failed: ${state.error}`
-              : `This ${kind === 'guide' ? 'guide' : 'article'} is not in the portal's current sync from quezoncity.gov.ph.`}{' '}
-            Browse what we have, or check the official site.
+              ? t(`Loading failed: ${state.error}`, `Nabigo ang pag-load: ${state.error}`)
+              : t(
+                  `This ${kind === 'guide' ? 'guide' : 'article'} is not in the portal's current sync from quezoncity.gov.ph.`,
+                  `Wala ang ${kind === 'guide' ? 'gabay' : 'artikulo'} na ito sa kasalukuyang sync ng portal mula sa quezoncity.gov.ph.`,
+                )}{' '}
+            {t('Browse what we have, or check the official site.', 'Tingnan ang meron kami, o bisitahin ang opisyal na site.')}
           </p>
           <div className="btn-row">
             {state.error && (
               <button type="button" className="btn btn-primary" onClick={state.retry}>
-                Try again
+                {t('Try again', 'Subukan muli')}
               </button>
             )}
             <Link to={backTo} className="btn btn-outline">
               <IconArrowRight size={18} /> {backLabel}
             </Link>
             <a className="btn btn-outline" href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">
-              Official QC site <IconExternal size={18} />
+              {t('Official QC site', 'Opisyal na QC site')} <IconExternal size={18} />
             </a>
           </div>
         </div>

@@ -8,27 +8,35 @@ import {
   IconPin,
 } from '../components/icons';
 import { HOTLINES, MAINTAINER_EMAIL, OFFICIAL_LINKS } from '../data/qc';
+import { useLang } from '../lib/lang';
 
 export function Contact() {
+  const { t } = useLang();
   return (
     <div className="page">
       <div className="container">
-        <p className="eyebrow eyebrow-dark">Contact</p>
-        <h1>Contact Quezon City Government</h1>
+        <p className="eyebrow eyebrow-dark">{t('Contact', 'Kontak')}</p>
+        <h1>{t('Contact Quezon City Government', 'Kontakin ang Quezon City Government')}</h1>
         <p className="page-lede">
-          Reach city offices directly by phone or email. This portal does not collect messages — for
-          official transactions and concerns, use the channels below.
+          {t(
+            'Reach city offices directly by phone or email. This portal does not collect messages — for official transactions and concerns, use the channels below.',
+            'Direktang makipag-ugnayan sa mga opisina ng lungsod sa telepono o email. Hindi tumatanggap ng mensahe ang portal na ito — para sa opisyal na transaksyon at usapin, gamitin ang mga channel sa ibaba.',
+          )}
         </p>
 
         <div className="cards">
           <article className="card">
             <span className="card-icon" aria-hidden="true"><IconPhone size={24} /></span>
-            <h3>City Hall Trunkline</h3>
+            <h3>{t('City Hall Trunkline', 'Trunkline ng City Hall')}</h3>
             <p className="card-desc">
               <a href="tel:+63289884242">(02) 8988-4242</a>
             </p>
             <p className="card-desc">
-              <IconClock size={16} /> Open to the public daily, 7:00 AM – 5:00 PM (official contact page)
+              <IconClock size={16} />{' '}
+              {t(
+                'Open to the public daily, 7:00 AM – 5:00 PM (official contact page)',
+                'Bukas sa publiko araw-araw, 7:00 AM – 5:00 PM (ayon sa opisyal na contact page)',
+              )}
             </p>
             <a className="card-link" href={`mailto:ContactUs@quezoncity.gov.ph`}>
               <IconMail size={16} /> ContactUs@quezoncity.gov.ph
@@ -39,11 +47,13 @@ export function Contact() {
             <span className="card-icon" aria-hidden="true"><IconPhone size={24} /></span>
             <h3>QC Helpline 122 (24/7)</h3>
             <p className="card-desc">
-              Dial <strong>1</strong> for emergencies (police, fire, disaster, medical, traffic) or{' '}
-              <strong>2</strong> for public assistance and city service concerns.
+              {t('Dial', 'I-dial ang')} <strong>1</strong>{' '}
+              {t('for emergencies (police, fire, disaster, medical, traffic) or', 'para sa emergency (pulis, sunog, sakuna, medikal, trapiko) o')}{' '}
+              <strong>2</strong>{' '}
+              {t('for public assistance and city service concerns.', 'para sa tulong publiko at usapin sa serbisyo ng lungsod.')}
             </p>
             <a className="card-link" href="tel:122">
-              <IconPhone size={16} /> Call 122
+              <IconPhone size={16} /> {t('Call 122', 'Tumawag sa 122')}
             </a>
             <a className="card-link" href="mailto:helpdesk@quezoncity.gov.ph">
               <IconMail size={16} /> helpdesk@quezoncity.gov.ph
@@ -52,7 +62,7 @@ export function Contact() {
 
           <article className="card">
             <span className="card-icon" aria-hidden="true"><IconMail size={24} /></span>
-            <h3>Mayor&apos;s Office</h3>
+            <h3>{t("Mayor's Office", 'Opisina ng Alkalde')}</h3>
             <p className="card-desc">
               <a href="tel:+63289884242">(02) 8988-4242 loc. 8300</a>
             </p>
@@ -65,8 +75,10 @@ export function Contact() {
             <span className="card-icon" aria-hidden="true"><IconPin size={24} /></span>
             <h3>Quezon City Hall</h3>
             <p className="card-desc">
-              Quezon City Hall Compound, Diliman, Quezon City. The Citizen Services Department (122
-              helpline) is at Civic Center Building D, Mayaman St., City Hall Compound.
+              {t(
+                'Quezon City Hall Compound, Diliman, Quezon City. The Citizen Services Department (122 helpline) is at Civic Center Building D, Mayaman St., City Hall Compound.',
+                'Quezon City Hall Compound, Diliman, Quezon City. Ang Citizen Services Department (122 helpline) ay sa Civic Center Building D, Mayaman St., City Hall Compound.',
+              )}
             </p>
             <a
               className="card-link"
@@ -74,12 +86,12 @@ export function Contact() {
               target="_blank"
               rel="noreferrer"
             >
-              Open in Google Maps <IconExternal size={16} />
+              {t('Open in Google Maps', 'Buksan sa Google Maps')} <IconExternal size={16} />
             </a>
           </article>
         </div>
 
-        <h2 id="hotlines" className="page-h2">Emergency &amp; City Hotlines</h2>
+        <h2 id="hotlines" className="page-h2">{t('Emergency & City Hotlines', 'Mga Hotline sa Emergency at Serbisyo')}</h2>
         <ul className="hotline-rows">
           {HOTLINES.map((h) => (
             <li key={h.label}>
@@ -94,31 +106,32 @@ export function Contact() {
           ))}
         </ul>
 
-        <h2 className="page-h2">Official Channels</h2>
+        <h2 className="page-h2">{t('Official Channels', 'Mga Opisyal na Channel')}</h2>
         <div className="btn-row">
           <Link className="btn btn-primary" to="/inside/contact-us/">
-            Contact Us page <IconArrowRight size={18} />
+            {t('Contact Us page', 'Contact Us page')} <IconArrowRight size={18} />
           </Link>
           <Link className="btn btn-outline" to="/departments">
-            Department Directory <IconArrowRight size={18} />
+            {t('Department Directory', 'Direktoryo ng Departamento')} <IconArrowRight size={18} />
           </Link>
           <a className="btn btn-outline" href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">
             QC E-Services <IconExternal size={18} />
           </a>
         </div>
 
-        <h2 className="page-h2">Portal Feedback</h2>
+        <h2 className="page-h2">{t('Portal Feedback', 'Feedback sa Portal')}</h2>
         <p className="page-lede">
-          Found wrong or outdated information on this portal, a broken page, or a public dataset
-          or record that should be added? Send it through the community forms — each submission
-          is checked against its cited public source before anything changes.
+          {t(
+            'Found wrong or outdated information on this portal, a broken page, or a public dataset or record that should be added? Send it through the community forms — each submission is checked against its cited public source before anything changes.',
+            'May maling o lumang impormasyon sa portal, sirang page, o pampublikong dataset o rekord na dapat idagdag? Ipadala sa pamamagitan ng community forms — sinusuri ang bawat isinusumite laban sa binanggit na pampublikong source bago magbago ang anuman.',
+          )}
         </p>
         <div className="btn-row">
           <Link className="btn btn-primary" to="/feedback">
-            Send a correction or dataset <IconArrowRight size={18} />
+            {t('Send a correction or dataset', 'Magpadala ng koreksyon o dataset')} <IconArrowRight size={18} />
           </Link>
           <a className="btn btn-outline" href={`mailto:${MAINTAINER_EMAIL}`}>
-            <IconMail size={18} /> Email the maintainer (confidential)
+            <IconMail size={18} /> {t('Email the maintainer (confidential)', 'I-email ang maintainer (kumpidensyal)')}
           </a>
         </div>
       </div>

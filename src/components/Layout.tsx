@@ -126,6 +126,7 @@ const NAV: NavEntry[] = [
 ];
 
 function ManilaClock() {
+  const { t } = useLang();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -141,15 +142,19 @@ function ManilaClock() {
     second: '2-digit',
     hour12: true,
   }).format(now);
-  return <span aria-label={`Quezon City time: ${formatted}`}>{formatted} PHT</span>;
+  return (
+    <span aria-label={t(`Quezon City time: ${formatted}`, `Oras sa Quezon City: ${formatted}`)}>
+      {formatted} PHT
+    </span>
+  );
 }
 
 function UtilityBar() {
   const weather = useAsync(getWeather);
   const rate = useAsync(getUsdPhp);
-  const { lang, setLang } = useLang();
+  const { lang, setLang, t } = useLang();
   return (
-    <div className="utility-bar" aria-label="Quezon City quick info">
+    <div className="utility-bar" aria-label={t('Quezon City quick info', 'Mabilisang impormasyon ng Quezon City')}>
       <span className="utility-item utility-clock">
         <ManilaClock />
       </span>
@@ -187,7 +192,7 @@ export function Layout() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const location = useLocation();
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   // Only the top-level labels switch language; dropdown items and page
   // content keep their source language (LGU text is published as-is).
   const navLabel = (label: string) => (lang === 'tl' ? (NAV_LABELS_TL[label] ?? label) : label);
@@ -225,15 +230,15 @@ export function Layout() {
   return (
     <div className="site">
       <a className="skip-link" href="#main">
-        Skip to main content
+        {t('Skip to main content', 'Lumaktaw sa pangunahing nilalaman')}
       </a>
 
       <div className="hotline-bar">
         <div className="container hotline-inner">
           <span className="hotline-title">
-            <IconPhone size={16} /> Emergency
+            <IconPhone size={16} /> {t('Emergency', 'Emergency')}
           </span>
-          <div className="ticker" aria-label="Emergency hotlines">
+          <div className="ticker" aria-label={t('Emergency hotlines', 'Mga hotline sa emergency')}>
             <div className="ticker-track">
               {[0, 1].map((copy) => (
                 <ul key={copy} className="hotline-list" aria-hidden={copy === 1}>
@@ -257,7 +262,7 @@ export function Layout() {
 
       <header className="site-header">
         <div className="container header-inner">
-          <Link to="/" className="brand" aria-label="Better Quezon City — home">
+          <Link to="/" className="brand" aria-label={t('Better Quezon City — home', 'Better Quezon City — simula')}>
             <img
               className="brand-logo"
               src="/qc-media/site/betterquezoncity-emblem.webp"
@@ -276,7 +281,7 @@ export function Layout() {
             className="menu-btn"
             aria-expanded={open}
             aria-controls="main-nav"
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label={open ? t('Close menu', 'Isara ang menu') : t('Open menu', 'Buksan ang menu')}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <IconClose /> : <IconMenu />}
@@ -286,7 +291,7 @@ export function Layout() {
           id="main-nav"
           ref={navRef}
           className={open ? 'main-nav open' : 'main-nav'}
-          aria-label="Sections"
+          aria-label={t('Sections', 'Mga seksyon')}
         >
           <div className="container">
             <ul>
@@ -376,21 +381,23 @@ export function Layout() {
               </span>
             </div>
             <p>
-              Empowering the people of Quezon City with transparent access to services, programs, and
-              public funds.
+              {t(
+                'Empowering the people of Quezon City with transparent access to services, programs, and public funds.',
+                'Binibigyang-kapangyarihan ang mga taga-Quezon City sa malinaw na pag-access sa serbisyo, programa, at pampublikong pondo.',
+              )}
             </p>
             <p className="footer-note">
-              An independent community portal — not an official Quezon City Government website. Public
-              information is sourced from official portals and the BetterGov.ph Budget API. Free for
-              public use — no account, no paywall; reuse data with attribution to the source named
-              on each page.
+              {t(
+                'An independent community portal — not an official Quezon City Government website. Public information is sourced from official portals and the BetterGov.ph Budget API. Free for public use — no account, no paywall; reuse data with attribution to the source named on each page.',
+                'Malayang community portal ito — hindi opisyal na website ng Quezon City Government. Ang pampublikong impormasyon ay mula sa mga opisyal na portal at sa BetterGov.ph Budget API. Libre para sa lahat — walang account, walang bayad; magamit muli ang data kalakip ang pagbanggit sa source na nakasaad sa bawat pahina.',
+              )}
             </p>
             <div className="footer-socials">
               <a
                 href="https://www.facebook.com/profile.php?id=61597757647128"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Better Quezon City on Facebook"
+                aria-label={t('Better Quezon City on Facebook', 'Better Quezon City sa Facebook')}
               >
                 <IconFacebook size={20} />
               </a>
@@ -398,41 +405,41 @@ export function Layout() {
                 href="https://github.com/torralbaronnel-source/betterquezoncity"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Source code on GitHub"
+                aria-label={t('Source code on GitHub', 'Source code sa GitHub')}
               >
                 <span aria-hidden="true" className="footer-soc-code">&lt;/&gt;</span>
               </a>
-              <a href={`mailto:${MAINTAINER_EMAIL}`} aria-label="Email the maintainer">
+              <a href={`mailto:${MAINTAINER_EMAIL}`} aria-label={t('Email the maintainer', 'I-email ang maintainer')}>
                 <IconMail size={20} />
               </a>
               <a
                 href="https://budget.bettergov.ph"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="BetterGov Budget Portal (national)"
+                aria-label={t('BetterGov Budget Portal (national)', 'BetterGov Budget Portal (nasyonal)')}
               >
                 <IconChart size={20} />
               </a>
             </div>
           </div>
-          <nav aria-label="Quick links">
-            <p className="footer-heading">Quick Links</p>
+          <nav aria-label={t('Quick links', 'Mabilisang link')}>
+            <p className="footer-heading">{t('Quick Links', 'Mabilisang Link')}</p>
             <ul>
-              <li><Link to="/services">Services</Link></li>
-              <li><Link to="/government">Government</Link></li>
-              <li><Link to="/government/barangays">Barangay Directory</Link></li>
-              <li><Link to="/health-centers">Health Centers</Link></li>
-              <li><Link to="/services/medical-assistance">Medical Assistance</Link></li>
-              <li><Link to="/pwd-verification">PWD ID Verification</Link></li>
-              <li><Link to="/budget">Budget &amp; Transparency</Link></li>
-              <li><Link to="/procurement">Procurement Contracts</Link></li>
-              <li><Link to="/statistics">Statistics</Link></li>
+              <li><Link to="/services">{t('Services', 'Serbisyo')}</Link></li>
+              <li><Link to="/government">{t('Government', 'Pamahalaan')}</Link></li>
+              <li><Link to="/government/barangays">{t('Barangay Directory', 'Direktoryo ng Barangay')}</Link></li>
+              <li><Link to="/health-centers">{t('Health Centers', 'Mga Health Center')}</Link></li>
+              <li><Link to="/services/medical-assistance">{t('Medical Assistance', 'Tulong Medikal')}</Link></li>
+              <li><Link to="/pwd-verification">{t('PWD ID Verification', 'Beripikasyon ng PWD ID')}</Link></li>
+              <li><Link to="/budget">{t('Budget & Transparency', 'Budget at Transparency')}</Link></li>
+              <li><Link to="/procurement">{t('Procurement Contracts', 'Mga Kontrata sa Procurement')}</Link></li>
+              <li><Link to="/statistics">{t('Statistics', 'Estadistika')}</Link></li>
               <li><Link to="/sitemap">Sitemap</Link></li>
-              <li><Link to="/feedback">Send a Correction</Link></li>
+              <li><Link to="/feedback">{t('Send a Correction', 'Magpadala ng Koreksyon')}</Link></li>
             </ul>
           </nav>
-          <nav aria-label="Official resources">
-            <p className="footer-heading">Resources</p>
+          <nav aria-label={t('Official resources', 'Mga opisyal na pinagkukunan')}>
+            <p className="footer-heading">{t('Resources', 'Mga Pinagkukunan')}</p>
             <ul>
               <li><a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">Quezon City Government <IconExternal size={14} /></a></li>
               <li><a href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">QC E-Services <IconExternal size={14} /></a></li>
@@ -449,7 +456,7 @@ export function Layout() {
           </nav>
           <div className="footer-rail">
             <p className="footer-cost">
-              Cost to the People of Quezon City = <strong>₱0</strong>
+              {t('Cost to the People of Quezon City', 'Gastos sa mga taga-Quezon City')} = <strong>₱0</strong>
             </p>
             <Link className="footer-pill" to="/feedback">
               <IconMail size={16} /> Tumulong sa portal
@@ -460,7 +467,7 @@ export function Layout() {
               target="_blank"
               rel="noreferrer"
             >
-              <span aria-hidden="true" className="footer-soc-code">&lt;/&gt;</span> Contribute code with us
+              <span aria-hidden="true" className="footer-soc-code">&lt;/&gt;</span> {t('Contribute code with us', 'Mag-ambag ng code')}
             </a>
             <a
               className="footer-partner"
@@ -475,13 +482,19 @@ export function Layout() {
         </div>
         <div className="container footer-bottom">
           <span>
-            © {year} BetterQuezonCity.org · MIT License · All public information sourced from official
-            government portals.
+            © {year} BetterQuezonCity.org · MIT License ·{' '}
+            {t(
+              'All public information sourced from official government portals.',
+              'Lahat ng pampublikong impormasyon ay mula sa opisyal na portal ng pamahalaan.',
+            )}
           </span>
           <span className="footer-bottom-links">
-            <Link to="/faq">FAQ</Link> · <Link to="/terms">Terms of Use</Link> ·{' '}
-            <Link to="/privacy">Privacy Policy</Link> · <Link to="/accessibility">Accessibility</Link> ·{' '}
-            <a href={MAINTAINER_URL} target="_blank" rel="noreferrer">Maintained by torralbaronnel-source</a>
+            <Link to="/faq">FAQ</Link> · <Link to="/terms">{t('Terms of Use', 'Mga Tuntunin')}</Link> ·{' '}
+            <Link to="/privacy">{t('Privacy Policy', 'Patakaran sa Privacy')}</Link> ·{' '}
+            <Link to="/accessibility">Accessibility</Link> ·{' '}
+            <a href={MAINTAINER_URL} target="_blank" rel="noreferrer">
+              {t('Maintained by', 'Pinapanatili ni')} torralbaronnel-source
+            </a>
           </span>
         </div>
       </footer>

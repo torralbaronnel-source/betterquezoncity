@@ -10,12 +10,14 @@ import { formatDate, loadBarangaysPayload, loadPsa2024Payload, type QcBarangay }
 import { useAsync } from '../lib/useAsync';
 import { applySeo, setPageSeo } from '../lib/seo';
 import { safeHref, telHref } from '../lib/url';
+import { useLang } from '../lib/lang';
 
 function cleanName(s: string): string {
   return s.replace(/&nbsp;?/gi, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 export function BarangaysPage() {
+  const { t } = useLang();
   const data = useAsync(loadBarangaysPayload);
   const psa = useAsync(loadPsa2024Payload);
   const [query, setQuery] = useState('');
@@ -34,20 +36,25 @@ export function BarangaysPage() {
   return (
     <div className="page">
       <div className="container">
-        <p className="eyebrow eyebrow-dark">Government</p>
-        <h1>Barangay Directory</h1>
+        <p className="eyebrow eyebrow-dark">{t('Government', 'Pamahalaan')}</p>
+        <h1>{t('Barangay Directory', 'Direktoryo ng Barangay')}</h1>
         <p className="page-lede">
           <span className="lede-slot" style={{ minWidth: '4ch' }}>{items.length > 0 ? `${items.length} ` : ''}</span>
-          official Quezon City barangay profiles synced from quezoncity.gov.ph (snapshot synced{' '}
-          <span className="lede-slot" style={{ minWidth: '11ch' }}>{data.data ? formatDate(data.data.fetchedAt) : '…'}</span>): Punong Barangay, councilors, SK
-          chairperson, contacts, and population — searchable inside this portal.
+          {t(
+            'official Quezon City barangay profiles synced from quezoncity.gov.ph (snapshot synced',
+            'opisyal na profile ng barangay ng Quezon City, naka-sync mula sa quezoncity.gov.ph (huling sync',
+          )}{' '}
+          <span className="lede-slot" style={{ minWidth: '11ch' }}>{data.data ? formatDate(data.data.fetchedAt) : '…'}</span>
+          {t(
+            '): Punong Barangay, councilors, SK chairperson, contacts, and population — searchable inside this portal.',
+            '): Punong Barangay, konsehal, SK chairperson, kontak, at populasyon — hinahanap sa loob ng portal.',
+          )}
         </p>
         <p className="stat-note">
-          Population and household counts are from the barangay registry (RBI) as published by the
-          city — not PSA census figures, so they may differ from Philippine Statistics Authority
-          census counts. This directory lists incumbent officials (2023 BSKE winners) as published
-          by the city; defeated candidates are not included — see the Elections page for the
-          barangay-level record and where complete canvass records may be requested.
+          {t(
+            'Population and household counts are from the barangay registry (RBI) as published by the city — not PSA census figures, so they may differ from Philippine Statistics Authority census counts. This directory lists incumbent officials (2023 BSKE winners) as published by the city; defeated candidates are not included — see the Elections page for the barangay-level record and where complete canvass records may be requested.',
+            'Ang populasyon at bilang ng sambahayan ay mula sa barangay registry (RBI) na inilathala ng lungsod — hindi PSA census figures, kaya maaaring magkaiba sa bilang ng Philippine Statistics Authority. Nakalista rito ang mga nanunungkulan (nanalo sa 2023 BSKE) ayon sa inilathala ng lungsod; wala ang mga natalong kandidato — tingnan ang Elections page para sa rekord sa antas ng barangay at kung saan makakahiling ng kumpletong canvass records.',
+          )}
         </p>
 
         {/* Always rendered (disabled until PSA data arrives) so the search
@@ -66,13 +73,16 @@ export function BarangaysPage() {
               );
             }}
           >
-            Download barangay PSA 2024 population (CSV) — free for public reuse with attribution to PSA
+            {t(
+              'Download barangay PSA 2024 population (CSV) — free for public reuse with attribution to PSA',
+              'I-download ang populasyon ng barangay (PSA 2024, CSV) — libreng gamitin muli kalakip ang pagbanggit sa PSA',
+            )}
           </button>
         </p>
 
         <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
           <label className="visually-hidden" htmlFor="barangay-search">
-            Search barangays
+            {t('Search barangays', 'Maghanap ng barangay')}
           </label>
           <span className="finder-icon finder-icon-dark" aria-hidden="true">
             <IconSearch size={20} />
@@ -81,24 +91,27 @@ export function BarangaysPage() {
             id="barangay-search"
             className="input toolbar-input"
             type="search"
-            placeholder="Search by barangay, punong barangay, or address — try “Sikatuna”"
+            placeholder={t(
+              'Search by barangay, punong barangay, or address — try “Sikatuna”',
+              'Maghanap ayon sa barangay, punong barangay, o address — subukan ang “Sikatuna”',
+            )}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </form>
 
         {data.loading && (
-          <div className="skeleton" aria-busy="true" aria-label="Loading barangay directory">
-            <span className="visually-hidden">Loading barangay directory…</span>
+          <div className="skeleton" aria-busy="true" aria-label={t('Loading barangay directory', 'Naglo-load ng direktoryo ng barangay')}>
+            <span className="visually-hidden">{t('Loading barangay directory…', 'Naglo-load ng direktoryo ng barangay…')}</span>
           </div>
         )}
         {data.error && (
           <div className="alert-error" role="alert">
             <p>
-              <strong>Barangay directory unavailable right now.</strong> {data.error}
+              <strong>{t('Barangay directory unavailable right now.', 'Pansamantalang hindi available ang direktoryo ng barangay.')}</strong> {data.error}
             </p>
             <button type="button" className="btn btn-primary" onClick={data.retry}>
-              Try again
+              {t('Try again', 'Subukan muli')}
             </button>
           </div>
         )}
@@ -106,8 +119,8 @@ export function BarangaysPage() {
         {data.data && (
           <>
             <p className="result-count" aria-live="polite">
-              {filtered.length} {filtered.length === 1 ? 'barangay' : 'barangays'} found
-              {query.trim() ? ` for “${query.trim()}”` : ''}
+              {t(`${filtered.length} ${filtered.length === 1 ? 'barangay' : 'barangays'} found`, `${filtered.length} barangay ang nakita`)}
+              {query.trim() ? t(` for “${query.trim()}”`, ` para sa “${query.trim()}”`) : ''}
             </p>
             {filtered.length > 0 ? (
               <div className="cards">
@@ -133,22 +146,22 @@ export function BarangaysPage() {
                       {b.phone ?? b.address ?? b.intro ?? ''}
                       <span className="stat-note">
                         <br />
-                        PB honorarium up to {formatPhp(BARANGAY_HONORARIA_MAX.punongBarangay.step1)}
-                        /mo (SG {BARANGAY_HONORARIA_MAX.punongBarangay.grade} max)
+                        {t('PB honorarium up to', 'Honorarium ng PB hanggang')} {formatPhp(BARANGAY_HONORARIA_MAX.punongBarangay.step1)}
+                        {t('/mo (SG', '/buwan (SG')} {BARANGAY_HONORARIA_MAX.punongBarangay.grade} {t('max)', 'max)')}
                       </span>
                     </p>
                     <Link className="card-link" to={`/government/barangay/${b.slug}`}>
-                      View profile <IconArrowRight size={16} />
+                      {t('View profile', 'Tingnan ang profile')} <IconArrowRight size={16} />
                     </Link>
                   </article>
                 ))}
               </div>
             ) : (
               <div className="empty-state">
-                <h2>Walang barangays na tumugma sa search</h2>
-                <p>Try a shorter keyword.</p>
+                <h2>{t('No barangays matched your search', 'Walang barangay na tumugma sa search')}</h2>
+                <p>{t('Try a shorter keyword.', 'Subukan ang mas maikling salita.')}</p>
                 <button type="button" className="btn btn-primary" onClick={() => setQuery('')}>
-                  Clear search
+                  {t('Clear search', 'Alisin ang search')}
                 </button>
               </div>
             )}
@@ -172,6 +185,7 @@ function FactCard({ label, value }: { label: string; value: string | null }) {
 export function BarangayDetailPage() {
   const { slug = '' } = useParams();
   const { pathname } = useLocation();
+  const { t } = useLang();
   const data = useAsync(loadBarangaysPayload);
   const psaData = useAsync(loadPsa2024Payload);
   const barangay: QcBarangay | undefined = data.data?.items.find((b) => b.slug === slug);
@@ -210,16 +224,16 @@ export function BarangayDetailPage() {
     return (
       <div className="page">
         <div className="container narrow">
-          <p className="eyebrow eyebrow-dark">Barangay Directory</p>
-          <h1>Barangay hindi nakita</h1>
+          <p className="eyebrow eyebrow-dark">{t('Barangay Directory', 'Direktoryo ng Barangay')}</p>
+          <h1>{t('Barangay not found', 'Barangay hindi nakita')}</h1>
           <p className="page-lede">
             {data.error
-              ? `Loading failed: ${data.error}`
-              : 'This barangay is not in the portal’s current sync snapshot.'}
+              ? t(`Loading failed: ${data.error}`, `Nabigo ang pag-load: ${data.error}`)
+              : t('This barangay is not in the portal’s current sync snapshot.', 'Wala ang barangay na ito sa kasalukuyang sync snapshot ng portal.')}
           </p>
           <div className="btn-row">
             <Link to="/government/barangays" className="btn btn-outline">
-              <IconArrowRight size={18} /> All barangays
+              <IconArrowRight size={18} /> {t('All barangays', 'Lahat ng barangay')}
             </Link>
           </div>
         </div>
@@ -239,17 +253,17 @@ export function BarangayDetailPage() {
       <div className="container narrow">
         <p>
           <Link to="/government/barangays" className="back-link">
-            ← All barangays
+            ← {t('All barangays', 'Lahat ng barangay')}
           </Link>
         </p>
-        <p className="eyebrow eyebrow-dark">Barangay Directory</p>
+        <p className="eyebrow eyebrow-dark">{t('Barangay Directory', 'Direktoryo ng Barangay')}</p>
         <h1>{b.name}</h1>
         <p className="article-meta">
-          Synced from{' '}
+          {t('Synced from', 'Naka-sync mula sa')}{' '}
           <a href={safeHref(b.url)} target="_blank" rel="noreferrer">
             quezoncity.gov.ph <IconExternal size={14} />
           </a>{' '}
-          · snapshot synced {formatDate(data.data?.fetchedAt)}
+          · {t('snapshot synced', 'huling sync ng snapshot')} {formatDate(data.data?.fetchedAt)}
         </p>
 
         {b.image && (
@@ -268,19 +282,21 @@ export function BarangayDetailPage() {
 
         <section aria-labelledby="barangay-officials-heading">
           <h2 id="barangay-officials-heading" className="page-h2">
-            Barangay Officials
+            {t('Barangay Officials', 'Mga Opisyal ng Barangay')}
           </h2>
           <div className="cards">
             <FactCard label="Punong Barangay" value={b.punongBarangay} />
             <FactCard label="SK Chairperson" value={b.skChairperson} />
           </div>
           <p className="stat-note">
-            Incumbents below are the 2023 BSKE winners as published on the LGU barangay profile
-            (the 2026 BSKE was postponed to 2028 under RA 12326, so 2023 winners remain in office).
+            {t(
+              'Incumbents below are the 2023 BSKE winners as published on the LGU barangay profile (the 2026 BSKE was postponed to 2028 under RA 12326, so 2023 winners remain in office).',
+              'Ang mga nakalista sa ibaba ay ang mga nanalo sa 2023 BSKE ayon sa profile ng barangay sa LGU (naurong sa 2028 ang 2026 BSKE sa ilalim ng RA 12326, kaya nananatili sa pwesto ang mga nanalo noong 2023).',
+            )}
             <br />
             <em>Sa simpleng salita: ito ang mga nakaupong opisyal ng barangay ngayon.</em>
           </p>
-          <h3>Sangguniang Barangay — Kagawad</h3>
+          <h3>{t('Sangguniang Barangay', 'Sangguniang Barangay')} — Kagawad</h3>
           {cleanedCouncilors.length > 0 ? (
             <ol className="measure-list">
               {cleanedCouncilors.map((name) => (
@@ -320,14 +336,13 @@ export function BarangayDetailPage() {
             </>
           ) : (
             <p className="stat-note">
-              SK Kagawad names for this barangay are <strong>not published</strong> on the LGU
-              barangay profile page checked (Dec 2026) — only the SK Chairperson (card above) is
-              listed there. BetterGov Statistics (PSA OpenSTAT) and OpenHalalan were also checked
-              (Dec 2026): neither contains an SK roster — PSA statistics only in the first, and
-              national/local election winners only in the second. The full SK winners&apos; list
-              is in COMELEC canvass records for the 2023 BSKE; confirm at the barangay hall or
-              COMELEC-QC. See also the{' '}
-              <Link to="/government/elections">Elections page</Link> barangay-level record.{' '}
+              {t('SK Kagawad names for this barangay are', 'Ang mga pangalan ng SK Kagawad ng barangay na ito ay')}{' '}
+              <strong>{t('not published', 'hindi naka-publish')}</strong>{' '}
+              {t(
+                'on the LGU barangay profile page checked (Dec 2026) — only the SK Chairperson (card above) is listed there. BetterGov Statistics (PSA OpenSTAT) and OpenHalalan were also checked (Dec 2026): neither contains an SK roster — PSA statistics only in the first, and national/local election winners only in the second. The full SK winners’ list is in COMELEC canvass records for the 2023 BSKE; confirm at the barangay hall or COMELEC-QC. See also the',
+                'sa profile page ng barangay sa LGU na sinuri (Disyembre 2026) — ang SK Chairperson lang (card sa itaas) ang nakalista doon. Sinuri rin ang BetterGov Statistics (PSA OpenSTAT) at OpenHalalan (Disyembre 2026): wala sa alinman ang SK roster — PSA statistics lang sa una, at national/local election winners lang sa pangalawa. Nasa COMELEC canvass records ng 2023 BSKE ang kumpletong listahan ng nanalong SK; kumpirmahin sa barangay hall o COMELEC-QC. Tingnan din ang rekord sa antas ng barangay sa',
+              )}{' '}
+              <Link to="/government/elections">Elections page</Link>.{' '}
               <em>Sa simpleng salita: hindi namin ilalagay ang pangalan kung wala sa public record
               na na-check namin.</em>
             </p>
@@ -335,64 +350,67 @@ export function BarangayDetailPage() {
         </section>
 
         <p className="stat-note">
-          Honoraria (prescribed maxima, 2026 schedule): Punong Barangay up to{' '}
-          {formatPhp(BARANGAY_HONORARIA_MAX.punongBarangay.step1)}/month (SG{' '}
-          {BARANGAY_HONORARIA_MAX.punongBarangay.grade} Step 1); Kagawad up to{' '}
-          {formatPhp(BARANGAY_HONORARIA_MAX.kagawad.step1)}/month (SG{' '}
-          {BARANGAY_HONORARIA_MAX.kagawad.grade} Step 1); SK Chairperson up to{' '}
-          {formatPhp(BARANGAY_HONORARIA_MAX.skChairperson.step1)}/month (SG{' '}
-          {BARANGAY_HONORARIA_MAX.skChairperson.grade} Step 1, pro-rated by attendance). Actual
-          amounts are set by barangay appropriation ordinances within these ceilings (LGC Sec. 393
-          floors: ₱1,000 Punong Barangay / ₱600 Kagawad).
+          {t('Honoraria (prescribed maxima, 2026 schedule): Punong Barangay up to', 'Honoraria (itinakdang maximum, 2026): Punong Barangay hanggang')}{' '}
+          {formatPhp(BARANGAY_HONORARIA_MAX.punongBarangay.step1)}{t('/month (SG', '/buwan (SG')}{' '}
+          {BARANGAY_HONORARIA_MAX.punongBarangay.grade} {t('Step 1); Kagawad up to', 'Step 1); Kagawad hanggang')}{' '}
+          {formatPhp(BARANGAY_HONORARIA_MAX.kagawad.step1)}{t('/month (SG', '/buwan (SG')}{' '}
+          {BARANGAY_HONORARIA_MAX.kagawad.grade} {t('Step 1); SK Chairperson up to', 'Step 1); SK Chairperson hanggang')}{' '}
+          {formatPhp(BARANGAY_HONORARIA_MAX.skChairperson.step1)}{t('/month (SG', '/buwan (SG')}{' '}
+          {BARANGAY_HONORARIA_MAX.skChairperson.grade}{' '}
+          {t(
+            'Step 1, pro-rated by attendance). Actual amounts are set by barangay appropriation ordinances within these ceilings (LGC Sec. 393 floors: ₱1,000 Punong Barangay / ₱600 Kagawad).',
+            'Step 1, pro-rated ayon sa attendance). Ang aktwal na halaga ay itinatakda ng appropriation ordinance ng barangay sa loob ng ceiling na ito (pinakamababa sa LGC Sec. 393: ₱1,000 Punong Barangay / ₱600 Kagawad).',
+          )}
         </p>
 
         <div className="cards">
-          <FactCard label="Population (RBI)" value={b.population} />
-          <FactCard label="Households (RBI)" value={b.households} />
+          <FactCard label={t('Population (RBI)', 'Populasyon (RBI)')} value={b.population} />
+          <FactCard label={t('Households (RBI)', 'Sambahayan (RBI)')} value={b.households} />
           {(() => {
             const psaRow = psaData.data?.items.find((r) => r.slug === b.slug);
             return psaRow ? (
               <>
                 <FactCard
-                  label="Population (PSA 2024)"
+                  label={t('Population (PSA 2024)', 'Populasyon (PSA 2024)')}
                   value={psaRow.totalPopulation.toLocaleString('en-PH')}
                 />
                 <FactCard
-                  label="Households (PSA 2024)"
+                  label={t('Households (PSA 2024)', 'Sambahayan (PSA 2024)')}
                   value={psaRow.households.toLocaleString('en-PH')}
                 />
               </>
             ) : null;
           })()}
-          <FactCard label="Average Household Size" value={b.averageHouseholdSize} />
+          <FactCard label={t('Average Household Size', 'Karaniwang Laki ng Sambahayan')} value={b.averageHouseholdSize} />
           {b.registeredVoters?.length > 0 && (
-            <FactCard label="Registered Voters" value={b.registeredVoters.join(' · ')} />
+            <FactCard label={t('Registered Voters', 'Nakarehistrong Botante')} value={b.registeredVoters.join(' · ')} />
           )}
           <FactCard
-            label="Punong Barangay Honorarium (max)"
-            value={`${formatPhp(BARANGAY_HONORARIA_MAX.punongBarangay.step1)} /month · SG ${BARANGAY_HONORARIA_MAX.punongBarangay.grade}`}
+            label={t('Punong Barangay Honorarium (max)', 'Honorarium ng Punong Barangay (max)')}
+            value={`${formatPhp(BARANGAY_HONORARIA_MAX.punongBarangay.step1)} /${t('month', 'buwan')} · SG ${BARANGAY_HONORARIA_MAX.punongBarangay.grade}`}
           />
           <FactCard
-            label="Kagawad Honorarium (max)"
-            value={`${formatPhp(BARANGAY_HONORARIA_MAX.kagawad.step1)} /month · SG ${BARANGAY_HONORARIA_MAX.kagawad.grade}`}
+            label={t('Kagawad Honorarium (max)', 'Honorarium ng Kagawad (max)')}
+            value={`${formatPhp(BARANGAY_HONORARIA_MAX.kagawad.step1)} /${t('month', 'buwan')} · SG ${BARANGAY_HONORARIA_MAX.kagawad.grade}`}
           />
           <FactCard
-            label="SK Chairperson Honorarium (max)"
-            value={`${formatPhp(BARANGAY_HONORARIA_MAX.skChairperson.step1)} /month · SG ${BARANGAY_HONORARIA_MAX.skChairperson.grade}`}
+            label={t('SK Chairperson Honorarium (max)', 'Honorarium ng SK Chairperson (max)')}
+            value={`${formatPhp(BARANGAY_HONORARIA_MAX.skChairperson.step1)} /${t('month', 'buwan')} · SG ${BARANGAY_HONORARIA_MAX.skChairperson.grade}`}
           />
         </div>
 
         <p className="stat-note">
-          PSA 2024 = census count as of 01 July 2024 (PSA OpenSTAT, 2024 POPCEN by barangay — an
-          independent national count). RBI = barangay registry as published by the LGU. The two
-          differ because source and reference date differ; neither replaces the other.{' '}
+          {t(
+            'PSA 2024 = census count as of 01 July 2024 (PSA OpenSTAT, 2024 POPCEN by barangay — an independent national count). RBI = barangay registry as published by the LGU. The two differ because source and reference date differ; neither replaces the other.',
+            'PSA 2024 = bilang ng census noong 01 Hulyo 2024 (PSA OpenSTAT, 2024 POPCEN per barangay — independiyenteng national count). RBI = barangay registry ayon sa inilathala ng LGU. Nagkaiba ang dalawa dahil magkaiba ang source at petsa ng sanggunian; hindi pinapalitan ng isa ang isa.',
+          )}{' '}
           <em>Sa simpleng salita: census = bilang ng PSA; RBI = listahan ng barangay.</em>
         </p>
 
         {issues.length > 0 && (
           <section aria-labelledby="barangay-issues-heading">
             <h2 id="barangay-issues-heading" className="page-h2">
-              Public record &amp; issues (barangay officials)
+              {t('Public record & issues (barangay officials)', 'Pampublikong rekord at isyu (mga opisyal ng barangay)')}
             </h2>
             {issues.map((iss) => (
               <article key={iss.title} className="card" style={{ marginBottom: '1rem' }}>
@@ -418,17 +436,17 @@ export function BarangayDetailPage() {
           </section>
         )}
 
-        <h2 className="page-h2">Contact</h2>
+        <h2 className="page-h2">{t('Contact', 'Kontak')}</h2>
         <div className="cards">
           {b.address && (
             <article className="card">
-              <p className="card-office">Address</p>
+              <p className="card-office">{t('Address', 'Address')}</p>
               <p className="card-desc">{b.address}</p>
             </article>
           )}
           {b.phone && (
             <article className="card">
-              <p className="card-office">Contact number</p>
+              <p className="card-office">{t('Contact number', 'Numero ng kontak')}</p>
               <p className="card-desc">
                 <a href={telHref(b.phone)}>
                   <IconPhone size={16} /> {b.phone}
@@ -449,18 +467,19 @@ export function BarangayDetailPage() {
         </div>
 
         <p className="stat-note">
-          SALN: barangay officials file their Statements of Assets, Liabilities and Net Worth with
-          the Ombudsman (Deputy Ombudsman for Luzon). Copies may be requested under Ombudsman
-          Memorandum Circular No. 3 (2025) — see{' '}
+          {t(
+            'SALN: barangay officials file their Statements of Assets, Liabilities and Net Worth with the Ombudsman (Deputy Ombudsman for Luzon). Copies may be requested under Ombudsman Memorandum Circular No. 3 (2025) — see',
+            'SALN: ang mga opisyal ng barangay ang nagsusumite ng Statement of Assets, Liabilities and Net Worth sa Ombudsman (Deputy Ombudsman for Luzon). Makakahiling ng kopya sa ilalim ng Ombudsman Memorandum Circular No. 3 (2025) — tingnan ang',
+          )}{' '}
           <a href="https://www.ombudsman.gov.ph/?page_id=128060" target="_blank" rel="noreferrer">
-            how to request a SALN copy <IconExternal size={14} />
+            {t('how to request a SALN copy', 'paano humingi ng kopya ng SALN')} <IconExternal size={14} />
           </a>
           .
         </p>
         <p className="stat-note">
-          Always confirm details on the{' '}
+          {t('Always confirm details on the', 'Laging i-kumpirma ang detalye sa')}{' '}
           <a href={safeHref(b.url)} target="_blank" rel="noreferrer">
-            official barangay page <IconExternal size={14} />
+            {t('official barangay page', 'opisyal na page ng barangay')} <IconExternal size={14} />
           </a>
           .
         </p>

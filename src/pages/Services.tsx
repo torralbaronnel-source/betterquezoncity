@@ -10,8 +10,10 @@ import {
   loadGuidesPayload,
 } from '../lib/qcContent';
 import { useAsync } from '../lib/useAsync';
+import { useLang } from '../lib/lang';
 
 export function Services() {
+  const { t } = useLang();
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [category, setCategory] = useState<string>(params.get('category') ?? 'All');
@@ -65,14 +67,18 @@ export function Services() {
     <div className="page">
       <div className="container">
         <p className="eyebrow eyebrow-dark">Services</p>
-        <h1>City Services &amp; Guides</h1>
+        <h1>{t('City Services & Guides', 'Mga Serbisyo at Gabay ng Lungsod')}</h1>
         <p className="page-lede">
           <span className="lede-slot" style={{ minWidth: '4ch' }}>{guidesData.data ? `${guides.length} ` : ''}</span>
-          official Quezon City guides live right here — requirements, steps, and offices synced from
-          quezoncity.gov.ph (snapshot synced{' '}
-          <span className="lede-slot" style={{ minWidth: '11ch' }}>{syncedDate}</span>). These are LGU-published instructions mirrored for readability (not
-          independently verified — confirm on the source page before transacting). Read the full
-          guide without leaving the portal; the official source is linked on every guide.
+          {t(
+            'official Quezon City guides live right here — requirements, steps, and offices synced from quezoncity.gov.ph (snapshot synced',
+            'opisyal na gabay ng Quezon City, nasa iisang lugar — mga requirement, hakbang, at opisina, naka-sync mula sa quezoncity.gov.ph (huling sync',
+          )}{' '}
+          <span className="lede-slot" style={{ minWidth: '11ch' }}>{syncedDate}</span>
+          {t(
+            '). These are LGU-published instructions mirrored for readability (not independently verified — confirm on the source page before transacting). Read the full guide without leaving the portal; the official source is linked on every guide.',
+            '). Mga instruksyong inilathala ng LGU, naka-mirror para mas madaling basahin (hindi independiyenteng na-verify — kumpirmahin sa source page bago mag-transaksyon). Mababasa ang buong gabay nang hindi lumalabas ng portal; may link sa opisyal na source ang bawat gabay.',
+          )}
         </p>
 
         {guides.length > 0 && <ServiceWizard guides={guides} />}
@@ -88,7 +94,10 @@ export function Services() {
             id="services-filter"
             className="input toolbar-input"
             type="search"
-            placeholder="Search guides — try “medical assistance”, “tax”, or “QCitizen ID”"
+            placeholder={t(
+              'Search guides — try “medical assistance”, “tax”, or “QCitizen ID”',
+              'Maghanap ng gabay — subukan ang “medical assistance”, “tax”, o “QCitizen ID”',
+            )}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -130,7 +139,7 @@ export function Services() {
                 aria-pressed={category === 'All'}
                 onClick={() => setCategory('All')}
               >
-                All ({guides.length})
+                {t('All', 'Lahat')} ({guides.length})
               </button>
               {categories.map((c) => (
                 <button
@@ -146,9 +155,9 @@ export function Services() {
             </div>
 
             <p className="result-count" aria-live="polite">
-              {filtered.length} {filtered.length === 1 ? 'guide' : 'guides'} found
-              {category !== 'All' ? ` in ${category}` : ''}
-              {query.trim() ? ` for “${query.trim()}”` : ''}
+              {t(`${filtered.length} ${filtered.length === 1 ? 'guide' : 'guides'} found`, `${filtered.length} gabay ang nakita`)}
+              {category !== 'All' ? t(` in ${category}`, ` sa ${category}`) : ''}
+              {query.trim() ? t(` for “${query.trim()}”`, ` para sa “${query.trim()}”`) : ''}
             </p>
 
             {filtered.length > 0 ? (
@@ -159,8 +168,8 @@ export function Services() {
               </div>
             ) : (
               <div className="empty-state">
-                <h2>Walang guides na tumugma sa search</h2>
-                <p>Try a shorter keyword or a different category above.</p>
+                <h2>{t('No guides matched your search', 'Walang gabay na tumugma sa search')}</h2>
+                <p>{t('Try a shorter keyword or a different category above.', 'Subukan ang mas maikling salita o ibang category sa itaas.')}</p>
                 <button
                   type="button"
                   className="btn btn-primary"
@@ -169,12 +178,12 @@ export function Services() {
                     setCategory('All');
                   }}
                 >
-                  Clear filters
+                  {t('Clear filters', 'Alisin ang filter')}
                 </button>
                 <p className="section-foot">
-                  Still can&apos;t find it?{' '}
+                  {t("Still can't find it?", 'Wala pa rin?')}{' '}
                   <a href={OFFICIAL_LINKS.guides} target="_blank" rel="noreferrer">
-                    Browse the official QCitizen Guides <IconExternal size={14} />
+                    {t('Browse the official QCitizen Guides', 'Tingnan ang opisyal na QCitizen Guides')} <IconExternal size={14} />
                   </a>
                 </p>
               </div>

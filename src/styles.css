@@ -1855,6 +1855,102 @@ a.card:hover {
   color: var(--primary);
 }
 
+/* EN/TL language toggle in the utility bar */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.lang-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 0.15rem 0.35rem;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.lang-btn[aria-pressed='true'] {
+  opacity: 1;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.lang-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Procurement awardee leaderboard */
+.proc-leaderboard {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  margin: 0 0 1rem;
+  background: var(--card);
+}
+
+.proc-leaderboard summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.proc-leaderboard-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  columns: 2;
+  column-gap: 2rem;
+  font-size: 0.95rem;
+}
+
+.proc-leaderboard-list li {
+  break-inside: avoid;
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 640px) {
+  .proc-leaderboard-list {
+    columns: 1;
+  }
+}
+
+/* "Ano ang kailangan mo?" wizard on /services */
+.wizard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 1.25rem;
+  margin: 0 0 1.5rem;
+}
+
+.wizard-title {
+  margin: 0 0 0.35rem;
+  color: var(--primary);
+  font-size: 1.25rem;
+}
+
+.wizard-subhead {
+  margin: 1rem 0 0.5rem;
+  color: var(--primary);
+  font-size: 1.05rem;
+}
+
+.wizard-results {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.wizard-results a {
+  color: var(--secondary);
+}
+
 /* Alternative application channels (e.g. on-site vs online), each its own list. */
 .guide-channel {
   margin: 1.5rem 0;

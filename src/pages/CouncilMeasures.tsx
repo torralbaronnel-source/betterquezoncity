@@ -62,6 +62,26 @@ export function CouncilMeasuresPage() {
   const ordinanceCount = state.data?.rows.filter((r) => r.type === 'Ordinance').length ?? 0;
   const resolutionCount = state.data?.rows.filter((r) => r.type === 'Resolution').length ?? 0;
 
+  // Tracker summary: listed measures per councilor and per district. Counts
+  // describe what the council listing publishes, not real-world activity.
+  const stats = useMemo(() => {
+    const rows = state.data?.rows ?? [];
+    const byCouncilor = new Map<string, { o: number; r: number }>();
+    const byDistrict = new Map<string, number>();
+    for (const row of rows) {
+      const c = byCouncilor.get(row.councilor) ?? { o: 0, r: 0 };
+      if (row.type === 'Ordinance') c.o += 1;
+      else c.r += 1;
+      byCouncilor.set(row.councilor, c);
+      byDistrict.set(row.district, (byDistrict.get(row.district) ?? 0) + 1);
+    }
+    const top = [...byCouncilor.entries()]
+      .sort((a, b) => b[1].o + b[1].r - (a[1].o + a[1].r))
+      .slice(0, 10);
+    const districts = [...byDistrict.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    return { top, districts };
+  }, [state.data]);
+
   return (
     <div className="page">
       <div className="container">
@@ -100,6 +120,47 @@ export function CouncilMeasuresPage() {
 
         {state.data && (
           <>
+            <details className="chart-card" style={{ marginBottom: '1rem' }}>
+              <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
+                Sa bilang: {ordinanceCount + resolutionCount} measures · {ordinanceCount} ordinances ·{' '}
+                {resolutionCount} resolutions · {state.data.councilors.length} councilors
+              </summary>
+              <p className="stat-note">
+                Bilang ng measures na nakalista sa council site sa ilalim ng bawat councilor. Hindi ito
+                sukatan ng aktibidad o kalidad ng trabaho — ang published listing lang ang basehan.
+              </p>
+              <div className="table-wrap">
+                <table className="data-table">
+                  <caption>Top 10 councilors by listed measures</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Councilor</th>
+                      <th scope="col">Ordinances</th>
+                      <th scope="col">Resolutions</th>
+                      <th scope="col">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stats.top.map(([name, c]) => (
+                      <tr key={name}>
+                        <td>
+                          <button type="button" className="link-btn" onClick={() => setAuthor(name)}>
+                            {name}
+                          </button>
+                        </td>
+                        <td>{c.o}</td>
+                        <td>{c.r}</td>
+                        <td>{c.o + c.r}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="stat-note">
+                Per district: {stats.districts.map(([d, n]) => `${d} (${n})`).join(' · ')}
+              </p>
+            </details>
+
             <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
               <label className="visually-hidden" htmlFor="measures-filter">
                 Search council measures

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ServiceCard } from '../components/ServiceCard';
+import { ServiceWizard } from '../components/ServiceWizard';
 import { IconExternal, IconSearch } from '../components/icons';
 import { OFFICIAL_LINKS } from '../data/qc';
 import {
@@ -73,6 +74,8 @@ export function Services() {
           independently verified — confirm on the source page before transacting). Read the full
           guide without leaving the portal; the official source is linked on every guide.
         </p>
+
+        {guides.length > 0 && <ServiceWizard guides={guides} />}
 
         <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
           <label className="visually-hidden" htmlFor="services-filter">

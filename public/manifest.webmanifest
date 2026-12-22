@@ -1,0 +1,21 @@
+{
+  "name": "Better Quezon City",
+  "short_name": "BetterQC",
+  "description": "Independent Quezon City transparency portal: services, 142 barangays, officials, budget, and hotlines.",
+  "lang": "en-PH",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Services", "url": "/services" },
+    { "name": "Barangays", "url": "/government/barangays" },
+    { "name": "Health Centers", "url": "/health-centers" },
+    { "name": "Emergency & Contacts", "url": "/contact" }
+  ]
+}

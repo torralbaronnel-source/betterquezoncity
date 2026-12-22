@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { HOTLINES, MAINTAINER_EMAIL, MAINTAINER_URL, OFFICIAL_LINKS } from '../data/qc';
 import { getUsdPhp, getWeather } from '../lib/live';
-import { NAV_LABELS_TL, useLang } from '../lib/lang';
+import { NAV_LABELS_TL, TL_ENABLED, useLang } from '../lib/lang';
 import { useAsync } from '../lib/useAsync';
 import {
   IconChart,
@@ -149,10 +149,36 @@ function ManilaClock() {
   );
 }
 
+/**
+ * EN/TL switch. Lives in the utility bar on desktop and in the mobile menu
+ * (the utility bar is hidden below 860px, so phones need their own copy).
+ */
+function LangToggle() {
+  const { lang, setLang } = useLang();
+  return (
+    <span className="lang-toggle" role="group" aria-label="Language / Wika">
+      <button type="button" className="lang-btn" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
+        EN
+      </button>
+      <span aria-hidden="true">/</span>
+      <button
+        type="button"
+        className="lang-btn"
+        aria-pressed={lang === 'tl'}
+        disabled={!TL_ENABLED}
+        title={TL_ENABLED ? undefined : 'Pansamantalang hindi available ang Tagalog (hinuhubog pa)'}
+        onClick={() => setLang('tl')}
+      >
+        TL
+      </button>
+    </span>
+  );
+}
+
 function UtilityBar() {
   const weather = useAsync(getWeather);
   const rate = useAsync(getUsdPhp);
-  const { lang, setLang, t } = useLang();
+  const { t } = useLang();
   return (
     <div className="utility-bar" aria-label={t('Quezon City quick info', 'Mabilisang impormasyon ng Quezon City')}>
       <span className="utility-item utility-clock">
@@ -164,25 +190,7 @@ function UtilityBar() {
       <span className="utility-item utility-rate utility-hide-sm">
         {rate.data ? `1 USD = ₱${rate.data.rate.toFixed(2)}` : '1 USD = ₱--'}
       </span>
-      <span className="utility-item lang-toggle" role="group" aria-label="Language / Wika">
-        <button
-          type="button"
-          className="lang-btn"
-          aria-pressed={lang === 'en'}
-          onClick={() => setLang('en')}
-        >
-          EN
-        </button>
-        <span aria-hidden="true">/</span>
-        <button
-          type="button"
-          className="lang-btn"
-          aria-pressed={lang === 'tl'}
-          onClick={() => setLang('tl')}
-        >
-          TL
-        </button>
-      </span>
+      <LangToggle />
     </div>
   );
 }
@@ -354,6 +362,9 @@ export function Layout() {
                 </li>
               ))}
             </ul>
+            <div className="lang-in-nav">
+              <LangToggle />
+            </div>
           </div>
         </nav>
       </header>

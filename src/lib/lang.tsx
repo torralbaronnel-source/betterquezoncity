@@ -17,22 +17,34 @@ interface LangValue {
 const LangContext = createContext<LangValue | null>(null);
 const STORAGE_KEY = 'bqc-lang';
 
+/**
+ * Tagalog is incomplete (page-by-page translation in progress), so it is
+ * switched off for now: English is the only active language. Flip this to
+ * true to re-enable the TL button - nothing else needs to change.
+ */
+export const TL_ENABLED = false;
+
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
+    if (!TL_ENABLED) return 'en';
     try {
       return localStorage.getItem(STORAGE_KEY) === 'tl' ? 'tl' : 'en';
     } catch {
       return 'en';
     }
   });
-  const setLang = useCallback((next: Lang) => {
-    setLangState(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Storage unavailable (private mode): the choice lasts for this visit.
-    }
-  }, []);
+  const setLang = useCallback(
+    (next: Lang) => {
+      if (next === 'tl' && !TL_ENABLED) return;
+      setLangState(next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // Storage unavailable (private mode): the choice lasts for this visit.
+      }
+    },
+    [],
+  );
   const value = useMemo<LangValue>(
     () => ({ lang, setLang, t: (en, tl) => (lang === 'tl' ? tl : en) }),
     [lang, setLang],

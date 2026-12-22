@@ -1855,11 +1855,23 @@ a.card:hover {
   color: var(--primary);
 }
 
-/* EN/TL language toggle in the utility bar */
+/* EN/TL language toggle (utility bar on desktop, mobile menu below 860px) */
 .lang-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+.lang-in-nav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .main-nav.open .lang-in-nav {
+    display: flex;
+    padding: 0.75rem 1rem 1rem;
+    color: var(--secondary);
+  }
 }
 
 .lang-btn {
@@ -1878,6 +1890,11 @@ a.card:hover {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.lang-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 
 .lang-btn:focus-visible {

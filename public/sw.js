@@ -59,10 +59,10 @@ async function networkFirstShell(request) {
   const cache = await caches.open(SHELL_CACHE);
   try {
     const res = await fetch(request);
-    if (res.ok) cache.put('/', res.clone());
+    if (res.ok) cache.put(request, res.clone());
     return res;
   } catch {
-    return (await cache.match('/')) || Response.error();
+    return (await cache.match(request)) || (await cache.match('/')) || Response.error();
   }
 }
 

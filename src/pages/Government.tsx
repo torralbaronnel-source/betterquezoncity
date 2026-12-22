@@ -25,6 +25,7 @@ import {
 } from '../lib/qcCouncil';
 import { loadServantsPayload, rewriteQcHtmlLinks } from '../lib/qcContent';
 import { applySeo, setPageSeo } from '../lib/seo';
+import { useLang } from '../lib/lang';
 
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
@@ -34,14 +35,15 @@ function truncate(s: string, max: number): string {
 
 /** Public-servant profiles beyond the council directory: the two ex-officio council chairs, identified by the role line in their official profile text. (Mayor and Vice Mayor are linked from the leadership cards above.) */
 function OfficialsSection() {
+  const { t } = useLang();
   const servants = useAsync(loadServantsPayload);
 
   if (servants.loading) {
     return (
       <>
-        <h2 id="city-officials" className="page-h2">Other City Officials</h2>
-        <div className="skeleton" aria-busy="true" aria-label="Loading city officials">
-          <span className="visually-hidden">Loading city officials…</span>
+        <h2 id="city-officials" className="page-h2">{t('Other City Officials', 'Iba Pang Opisyal ng Lungsod')}</h2>
+        <div className="skeleton" aria-busy="true" aria-label={t('Loading city officials', 'Naglo-load ng mga opisyal ng lungsod')}>
+          <span className="visually-hidden">{t('Loading city officials…', 'Naglo-load ng mga opisyal ng lungsod…')}</span>
         </div>
       </>
     );
@@ -50,13 +52,13 @@ function OfficialsSection() {
   if (servants.error || !servants.data) {
     return (
       <>
-        <h2 id="city-officials" className="page-h2">Other City Officials</h2>
+        <h2 id="city-officials" className="page-h2">{t('Other City Officials', 'Iba Pang Opisyal ng Lungsod')}</h2>
         <div className="alert-error" role="alert">
           <p>
-            <strong>City officials directory unavailable right now.</strong> {servants.error}
+            <strong>{t('City officials directory unavailable right now.', 'Pansamantalang hindi available ang direktoryo ng mga opisyal.')}</strong> {servants.error}
           </p>
           <button type="button" className="btn btn-primary" onClick={servants.retry}>
-            Try again
+            {t('Try again', 'Subukan muli')}
           </button>
         </div>
       </>
@@ -69,18 +71,18 @@ function OfficialsSection() {
   if (others.length === 0) {
     return (
       <>
-        <h2 id="city-officials" className="page-h2">Other City Officials</h2>
-        <p className="stat-note">No additional officials beyond the council directory above.</p>
+        <h2 id="city-officials" className="page-h2">{t('Other City Officials', 'Iba Pang Opisyal ng Lungsod')}</h2>
+        <p className="stat-note">{t('No additional officials beyond the council directory above.', 'Walang iba pang opisyal bukod sa direktoryo ng konseho sa itaas.')}</p>
       </>
     );
   }
 
   return (
     <>
-      <h2 id="city-officials" className="page-h2">Other City Officials</h2>
+      <h2 id="city-officials" className="page-h2">{t('Other City Officials', 'Iba Pang Opisyal ng Lungsod')}</h2>
       <p className="page-lede">
-        Public-servant profiles synced from quezoncity.gov.ph, beyond the council directory above
-        (synced {formatDate(servants.data.fetchedAt)}).
+        {t('Public-servant profiles synced from quezoncity.gov.ph, beyond the council directory above', 'Mga profile ng pampublikong opisyal, naka-sync mula sa quezoncity.gov.ph, bukod sa direktoryo ng konseho sa itaas')}
+        {' '}({t('synced', 'huling sync')} {formatDate(servants.data.fetchedAt)}).
       </p>
       <div className="cards">
         {others.map((s) => (
@@ -115,6 +117,7 @@ function OfficialsSection() {
 export function OfficialDetailPage() {
   const { slug = '' } = useParams();
   const { pathname } = useLocation();
+  const { t } = useLang();
   const servants = useAsync(loadServantsPayload);
   const person = servants.data?.items.find((s) => s.slug === slug);
 
@@ -133,8 +136,8 @@ export function OfficialDetailPage() {
     return (
       <div className="page">
         <div className="container narrow">
-          <div className="skeleton" aria-busy="true" aria-label="Loading official profile">
-            <span className="visually-hidden">Loading…</span>
+          <div className="skeleton" aria-busy="true" aria-label={t('Loading official profile', 'Naglo-load ng profile ng opisyal')}>
+            <span className="visually-hidden">{t('Loading…', 'Naglo-load…')}</span>
           </div>
         </div>
       </div>
@@ -145,21 +148,21 @@ export function OfficialDetailPage() {
     return (
       <div className="page">
         <div className="container narrow">
-          <p className="eyebrow eyebrow-dark">City Officials</p>
-          <h1>Profile hindi nakita</h1>
+          <p className="eyebrow eyebrow-dark">{t('City Officials', 'Mga Opisyal ng Lungsod')}</p>
+          <h1>{t('Profile not found', 'Profile hindi nakita')}</h1>
           <p className="page-lede">
             {servants.error
-              ? `Loading failed: ${servants.error}`
-              : 'This official profile is not in the portal’s current sync snapshot.'}
+              ? t(`Loading failed: ${servants.error}`, `Nabigo ang pag-load: ${servants.error}`)
+              : t('This official profile is not in the portal’s current sync snapshot.', 'Wala ang profile na ito sa kasalukuyang sync snapshot ng portal.')}
           </p>
           <div className="btn-row">
             {servants.error && (
               <button type="button" className="btn btn-primary" onClick={servants.retry}>
-                Try again
+                {t('Try again', 'Subukan muli')}
               </button>
             )}
             <Link to="/government#city-officials" className="btn btn-outline">
-              <IconArrowRight size={18} /> Other city officials
+              <IconArrowRight size={18} /> {t('Other city officials', 'Iba pang opisyal ng lungsod')}
             </Link>
           </div>
         </div>
@@ -177,10 +180,10 @@ export function OfficialDetailPage() {
       <article className="container narrow">
         <p>
           <Link to="/government#city-officials" className="back-link">
-            ← Other city officials
+            ← {t('Other city officials', 'Iba pang opisyal ng lungsod')}
           </Link>
         </p>
-        <p className="eyebrow eyebrow-dark">City Official</p>
+        <p className="eyebrow eyebrow-dark">{t('City Official', 'Opisyal ng Lungsod')}</p>
         <h1>{person.name}</h1>
         <p className="article-meta">
           Synced from{' '}
@@ -256,6 +259,7 @@ export function OfficialDetailPage() {
 }
 
 export function Government() {
+  const { t } = useLang();
   const councilData = useAsync(loadCouncilPayload);
   const councilors = councilData.data?.councilors ?? [];
   const vmName = councilData.data?.viceMayor?.name ?? 'Gian Carlo G. Sotto';
@@ -266,32 +270,33 @@ export function Government() {
   return (
     <div className="page">
       <div className="container">
-        <p className="eyebrow eyebrow-dark">Government</p>
-        <h1>Quezon City Government</h1>
+        <p className="eyebrow eyebrow-dark">{t('Government', 'Pamahalaan')}</p>
+        <h1>{t('Quezon City Government', 'Pamahalaan ng Quezon City')}</h1>
         <p className="page-lede">
-          Elected officials and public servants of Quezon City — the city leadership here, the full
-          Sangguniang Panlungsod directory synced inside this portal, and Quezon City&apos;s
-          representatives in Congress. Always confirm details on{' '}
+          {t(
+            "Elected officials and public servants of Quezon City — the city leadership here, the full Sangguniang Panlungsod directory synced inside this portal, and Quezon City's representatives in Congress. Always confirm details on",
+            'Mga halal na opisyal at kawani ng Quezon City — ang pamunuan ng lungsod dito, ang buong direktoryo ng Sangguniang Panlungsod na naka-sync sa portal, at ang mga representante ng Quezon City sa Kongreso. Laging i-kumpirma ang detalye sa',
+          )}{' '}
           <a href="https://quezoncity.gov.ph" target="_blank" rel="noreferrer">quezoncity.gov.ph</a>.
         </p>
 
-        <h2 className="page-h2">City Leadership</h2>
+        <h2 className="page-h2">{t('City Leadership', 'Pamunuan ng Lungsod')}</h2>
         <div className="cards two-cards">
           <article className="card leader-card">
             <img className="avatar-img" src="/qc-media/site/mayor-joy-belmonte.webp" alt="Mayor Joy Belmonte" width={56} height={56} loading="lazy" decoding="async" />
             <div>
-              <p className="card-office">City Mayor</p>
+              <p className="card-office">{t('City Mayor', 'Alkalde ng Lungsod')}</p>
               <h3>Hon. Ma. Josefina &ldquo;Joy&rdquo; G. Belmonte</h3>
               <p className="card-desc">
-                11th elected mayor of Quezon City since 1939, serving since 2019.
+                {t('11th elected mayor of Quezon City since 1939, serving since 2019.', 'Ika-11 na halal na alkalde ng Quezon City mula 1939, nanunungkulan mula 2019.')}
               </p>
               <p className="stat-note">
-                Monthly salary: SG {MAYOR_SALARY.grade} · {formatPhp(MAYOR_SALARY.step1)}–
+                {t('Monthly salary:', 'Buwanang sahod:')} SG {MAYOR_SALARY.grade} · {formatPhp(MAYOR_SALARY.step1)}–
                 {formatPhp(MAYOR_SALARY.step8)}
               </p>
               <p className="leader-links">
                 <Link to="/government/official/mayor-joy-belmonte">
-                  View profile <IconArrowRight size={16} />
+                  {t('View profile', 'Tingnan ang profile')} <IconArrowRight size={16} />
                 </Link>
                 <a href="tel:+63289884242">
                   <IconPhone size={16} /> (02) 8988-4242 loc. 8300
@@ -309,18 +314,18 @@ export function Government() {
               <span className="avatar" aria-hidden="true">GS</span>
             )}
             <div>
-              <p className="card-office">Vice Mayor</p>
+              <p className="card-office">{t('Vice Mayor', 'Bise Alkalde')}</p>
               <h3>Hon. {vmName}</h3>
               <p className="card-desc">
-                Presiding officer of the Sangguniang Panlungsod (City Council).
+                {t('Presiding officer of the Sangguniang Panlungsod (City Council).', 'Punong tagapangasiwa ng Sangguniang Panlungsod (City Council).')}
               </p>
               <p className="stat-note">
-                Monthly salary: SG {VICE_MAYOR_SALARY.grade} · {formatPhp(VICE_MAYOR_SALARY.step1)}–
+                {t('Monthly salary:', 'Buwanang sahod:')} SG {VICE_MAYOR_SALARY.grade} · {formatPhp(VICE_MAYOR_SALARY.step1)}–
                 {formatPhp(VICE_MAYOR_SALARY.step8)}
               </p>
               <p className="leader-links">
                 <Link to="/government/vice-mayor">
-                  View profile <IconArrowRight size={16} />
+                  {t('View profile', 'Tingnan ang profile')} <IconArrowRight size={16} />
                 </Link>
                 <a href={OFFICIAL_LINKS.cityCouncil} target="_blank" rel="noreferrer">
                   City Council <IconExternal size={16} />
@@ -332,9 +337,10 @@ export function Government() {
 
         <h2 id="city-council" className="page-h2">City Council (Sangguniang Panlungsod)</h2>
         <p className="page-lede">
-          All {groups.reduce((n, g) => n + g.members.length, 0)} councilors by district — committees,
-          contacts, and listed measures copied inside this portal from the official council site
-          (directory synced {councilData.data ? formatDate(councilData.data.fetchedAt) : '…'} from{' '}
+          {t('All', 'Lahat ng')} {groups.reduce((n, g) => n + g.members.length, 0)}{' '}
+          {t('councilors by district — committees, contacts, and listed measures copied inside this portal from the official council site (directory synced', 'konsehal ayon sa distrito — mga komite, kontak, at mga nakalista na measure, kinopya sa portal mula sa opisyal na site ng konseho (huling sync ng direktoryo')}{' '}
+          {councilData.data ? formatDate(councilData.data.fetchedAt) : '…'}{' '}
+          {t('from', 'mula sa')}{' '}
           <a href="https://qccouncil.quezoncity.gov.ph/councilors" target="_blank" rel="noreferrer">
             qccouncil.quezoncity.gov.ph/councilors <IconExternal size={14} />
           </a>
@@ -342,17 +348,17 @@ export function Government() {
         </p>
 
         {councilData.loading && (
-          <div className="skeleton" aria-busy="true" aria-label="Loading council directory">
-            <span className="visually-hidden">Loading council directory…</span>
+          <div className="skeleton" aria-busy="true" aria-label={t('Loading council directory', 'Naglo-load ng direktoryo ng konseho')}>
+            <span className="visually-hidden">{t('Loading council directory…', 'Naglo-load ng direktoryo ng konseho…')}</span>
           </div>
         )}
         {councilData.error && (
           <div className="alert-error" role="alert">
             <p>
-              <strong>Council directory unavailable right now.</strong> {councilData.error}
+              <strong>{t('Council directory unavailable right now.', 'Pansamantalang hindi available ang direktoryo ng konseho.')}</strong> {councilData.error}
             </p>
             <button type="button" className="btn btn-primary" onClick={councilData.retry}>
-              Try again
+              {t('Try again', 'Subukan muli')}
             </button>
           </div>
         )}
@@ -360,7 +366,7 @@ export function Government() {
         {groups.map((group) => (
           <section key={group.district} aria-labelledby={`council-${group.district.replace(/\s/g, '-').toLowerCase()}`}>
             <h3 id={`council-${group.district.replace(/\s/g, '-').toLowerCase()}`} className="page-h2" style={{ marginTop: '1.75rem' }}>
-              {group.district} <span className="stat-note">· {group.members.length} councilors</span>
+              {group.district} <span className="stat-note">· {group.members.length} {t('councilors', 'konsehal')}</span>
             </h3>
             <div className="cards">
               {group.members.map((c) => (
@@ -515,37 +521,37 @@ export function Government() {
           </Link>
         </p>
 
-        <h2 className="page-h2">Official Directory</h2>
+        <h2 className="page-h2">{t('Official Directory', 'Opisyal na Direktoryo')}</h2>
         <div className="cards">
           <Link className="card link-card" to="/government/barangays">
             <span className="card-office">142 barangays</span>
-            <h3>Barangay Directory</h3>
-            <p>Punong Barangay, councilors, SK chairperson, contacts, and population per barangay — searchable inside this portal.</p>
+            <h3>{t('Barangay Directory', 'Direktoryo ng Barangay')}</h3>
+            <p>{t('Punong Barangay, councilors, SK chairperson, contacts, and population per barangay — searchable inside this portal.', 'Punong Barangay, konsehal, SK chairperson, kontak, at populasyon ng bawat barangay — hinahanap sa loob ng portal.')}</p>
           </Link>
           <Link className="card link-card" to="/health-centers">
-            <span className="card-office">Health</span>
-            <h3>Health Centers Directory</h3>
-            <p>City health centers with addresses, contact numbers, and directions.</p>
+            <span className="card-office">{t('Health', 'Kalusugan')}</span>
+            <h3>{t('Health Centers Directory', 'Direktoryo ng Health Center')}</h3>
+            <p>{t('City health centers with addresses, contact numbers, and directions.', 'Mga health center ng lungsod na may address, numero ng kontak, at direksyon.')}</p>
           </Link>
           <Link className="card link-card" to="/departments">
-            <span className="card-office">Departments</span>
-            <h3>Department Directory</h3>
-            <p>Offices, divisions, contact numbers, and citizen charters.</p>
+            <span className="card-office">{t('Departments', 'Mga Departamento')}</span>
+            <h3>{t('Department Directory', 'Direktoryo ng Departamento')}</h3>
+            <p>{t('Offices, divisions, contact numbers, and citizen charters.', 'Mga opisina, dibisyon, numero ng kontak, at citizen charter.')}</p>
           </Link>
           <Link className="card link-card" to="/inside/qc-organizational-chart/">
-            <span className="card-office">Structure</span>
-            <h3>Organizational Chart</h3>
-            <p>How the city government is organized.</p>
+            <span className="card-office">{t('Structure', 'Istruktura')}</span>
+            <h3>{t('Organizational Chart', 'Organizational Chart')}</h3>
+            <p>{t('How the city government is organized.', 'Paano nakaayos ang pamahalaang lungsod.')}</p>
           </Link>
           <Link className="card link-card" to="/inside/quezon-city-government-directory/">
-            <span className="card-office">Directory</span>
-            <h3>Government Directory</h3>
-            <p>Full directory of city government offices.</p>
+            <span className="card-office">{t('Directory', 'Direktoryo')}</span>
+            <h3>{t('Government Directory', 'Direktoryo ng Pamahalaan')}</h3>
+            <p>{t('Full directory of city government offices.', 'Kumpletong direktoryo ng mga opisina ng pamahalaang lungsod.')}</p>
           </Link>
           <a className="card link-card" href={OFFICIAL_LINKS.eServices} target="_blank" rel="noreferrer">
-            <span className="card-office">Online</span>
+            <span className="card-office">{t('Online', 'Online')}</span>
             <h3>QC E-Services</h3>
-            <p>Online transactions with the city government.</p>
+            <p>{t('Online transactions with the city government.', 'Mga online na transaksyon sa pamahalaang lungsod.')}</p>
           </a>
         </div>
       </div>

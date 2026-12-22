@@ -197,6 +197,14 @@ export function IconMail(props: IconProps) {
   );
 }
 
+export function IconFacebook(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </Svg>
+  );
+}
+
 export function IconChart(props: IconProps) {
   return (
     <Svg {...props}>

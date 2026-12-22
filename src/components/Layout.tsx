@@ -8,6 +8,7 @@ import {
   IconChevronDown,
   IconClose,
   IconExternal,
+  IconFacebook,
   IconMail,
   IconMenu,
   IconPhone,
@@ -360,6 +361,14 @@ export function Layout() {
               on each page.
             </p>
             <div className="footer-socials">
+              <a
+                href="https://www.facebook.com/profile.php?id=61597757647128"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Better Quezon City on Facebook"
+              >
+                <IconFacebook size={20} />
+              </a>
               <a
                 href="https://github.com/torralbaronnel-source/betterquezoncity"
                 target="_blank"

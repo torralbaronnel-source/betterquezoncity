@@ -1892,6 +1892,11 @@ a.card:hover {
   text-underline-offset: 4px;
 }
 
+.lang-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
 .lang-btn:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;

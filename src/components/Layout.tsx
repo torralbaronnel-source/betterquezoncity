@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { HOTLINES, MAINTAINER_EMAIL, MAINTAINER_URL, OFFICIAL_LINKS } from '../data/qc';
 import { getUsdPhp, getWeather } from '../lib/live';
-import { NAV_LABELS_TL, useLang } from '../lib/lang';
+import { NAV_LABELS_TL, TL_ENABLED, useLang } from '../lib/lang';
 import { useAsync } from '../lib/useAsync';
 import {
   IconChart,
@@ -161,7 +161,14 @@ function LangToggle() {
         EN
       </button>
       <span aria-hidden="true">/</span>
-      <button type="button" className="lang-btn" aria-pressed={lang === 'tl'} onClick={() => setLang('tl')}>
+      <button
+        type="button"
+        className="lang-btn"
+        aria-pressed={lang === 'tl'}
+        disabled={!TL_ENABLED}
+        title={TL_ENABLED ? undefined : 'Pansamantalang hindi available ang Tagalog (hinuhubog pa)'}
+        onClick={() => setLang('tl')}
+      >
         TL
       </button>
     </span>

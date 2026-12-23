@@ -18,6 +18,7 @@ import { applySeo, setPageSeo } from '../lib/seo';
 import { safeHref } from '../lib/url';
 import { MedicalAssistancePage } from './MedicalAssistance';
 import { AicsGuide, MaifipGuide, PcsoGuide } from './MedicalProgramGuides';
+import { SafeSpacesGuide } from './SafeSpacesGuide';
 
 type ArticleItem = QcGuide | QcNewsItem;
 
@@ -379,15 +380,18 @@ export function ArticleDetail({ kind }: { kind: 'guide' | 'news' }) {
     'doh-maifip-medical-assistance': <MaifipGuide />,
     'dswd-aics-medical-assistance': <AicsGuide />,
     'pcso-medical-assistance-program': <PcsoGuide />,
+    'anti-bastos-law-ra-11313': <SafeSpacesGuide />,
   };
   const portalGuide =
     kind === 'guide' && Object.hasOwn(portalGuides, slug) ? portalGuides[slug] : undefined;
 
   // Per-article SEO (registered values override the generic route prefix in
   // applySeo; prerendered shells carry the same values in static HTML).
+  // Portal-owned guides register too: otherwise navigating to them replaced
+  // their prerendered title with the generic "Service Guide" prefix.
   useEffect(() => {
     const item = state.data?.item;
-    if (!item || portalGuide) return;
+    if (!item) return;
     setPageSeo(pathname, {
       title: item.title,
       description:

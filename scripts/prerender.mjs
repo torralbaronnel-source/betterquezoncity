@@ -452,6 +452,16 @@ const paths = [...sitemap.matchAll(/<loc>(https:\/\/betterquezoncity\.org[^<]*)<
   m[1].replace(SITE, '') || '/',
 );
 
+// Mirror pages are no longer in the sitemap (they canonicalize to
+// quezoncity.gov.ph and were spending the crawl budget), but they still get
+// their own shell so raw/no-JS fetches carry the LGU canonical, not the home
+// page's self-canonical.
+for (const f of ['qc-departments', 'qc-pages', 'qc-programs']) {
+  for (const item of loadPayload(f).items ?? []) {
+    if (item?.path && item.path !== '/departments/') paths.push(`/inside${item.path.replace(/\/$/, '')}`);
+  }
+}
+
 let written = 0;
 for (const rawPath of paths) {
   const path = rawPath === '' ? '/' : rawPath;

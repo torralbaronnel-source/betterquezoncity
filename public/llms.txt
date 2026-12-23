@@ -19,6 +19,7 @@ Key facts: 142 barangays; 68 city departments/offices in the directory; QC Helpl
 ## Services
 
 - [Service Guides](https://betterquezoncity.org/services): QCitizen ID, medical assistance, scholarships, business permits, payment centers, QC iReport, and other QC services as structured step-by-step guides (each guide at /services/<slug>); full LGU text is included as a labeled source section.
+- [Anti-Bastos Law guide (RA 11313, Safe Spaces Act)](https://betterquezoncity.org/services/anti-bastos-law-ra-11313): what the law covers (streets and public spaces, online, workplace, school), where to report (WCPD, barangay/BCPC, PNP Anti-Cybercrime Group), what to prepare, penalties, and deadlines to file, summarized from the official law text with section references.
 - [BIR Taxes & RDO Finder](https://betterquezoncity.org/bir): Revenue District Office for all 142 barangays (RDO 28 Novaliches, 38 North QC, 39 South QC, 40 Cubao), tax deadlines, TRAIN calculators, forms, zonal values, and BIR collections data.
 
 ## Budget, procurement, and notices

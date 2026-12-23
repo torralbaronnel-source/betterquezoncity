@@ -193,6 +193,29 @@ const WIZARD: WizardCategory[] = [
     ],
   },
   {
+    id: 'kaligtasan',
+    label: 'Kaligtasan at karapatan',
+    emoji: '🛡️',
+    needs: [
+      {
+        label: 'Na-harass sa daan, online, o sa trabaho/eskwelahan',
+        slugs: [
+          'anti-bastos-law-ra-11313',
+          'how-to-file-a-complaint-in-qc-ireport',
+          'how-to-report-discourteous-qc-government-employees',
+        ],
+      },
+      {
+        label: 'Reklamo laban sa abuso ng pulis o enforcer',
+        slugs: [
+          'how-to-file-a-case-in-peoples-law-enforcement-board-pleb',
+          'how-to-settle-and-contest-traffic-violations',
+          'how-to-request-for-free-legal-advice',
+        ],
+      },
+    ],
+  },
+  {
     id: 'komunidad',
     label: 'Komunidad, reklamo, at kabataan',
     emoji: '🏘️',

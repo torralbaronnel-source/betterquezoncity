@@ -190,6 +190,27 @@
         </p>
       </div>
     </noscript>
+    <script>
+      // Stale-shell guard: a cached index.html can point at a CSS file a newer
+      // deploy replaced; static hosts then answer with the SPA fallback HTML,
+      // which yields no usable stylesheet and the page renders unstyled.
+      // Reload once (guarded) to fetch the current shell.
+      window.addEventListener('load', function () {
+        try {
+          var links = document.querySelectorAll('link[rel="stylesheet"]');
+          var hasRules = false;
+          for (var i = 0; i < document.styleSheets.length; i++) {
+            try {
+              if (document.styleSheets[i].cssRules.length > 0) hasRules = true;
+            } catch (e) {}
+          }
+          if (links.length > 0 && !hasRules && !sessionStorage.getItem('bqc-css-reload')) {
+            sessionStorage.setItem('bqc-css-reload', '1');
+            location.reload();
+          }
+        } catch (e) {}
+      });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

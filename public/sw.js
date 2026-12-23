@@ -12,7 +12,7 @@
  *
  * Bump CACHE_VERSION on every behavior change: activate() deletes old caches.
  */
-const CACHE_VERSION = 'bqc-v2';
+const CACHE_VERSION = 'bqc-v3';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
@@ -72,7 +72,9 @@ async function cacheFirst(request, cacheName) {
 async function networkFirstShell(request) {
   const cache = await caches.open(SHELL_CACHE);
   try {
-    const res = await fetch(request);
+    // no-store: bypass the browser HTTP cache too, so a stale cached
+    // index.html (pointing at removed asset hashes) can never come back.
+    const res = await fetch(request, { cache: 'no-store' });
     if (res.ok) cache.put(request, res.clone());
     return res;
   } catch {

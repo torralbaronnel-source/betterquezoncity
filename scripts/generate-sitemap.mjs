@@ -9,14 +9,13 @@ const staticPaths = ['/', '/services', '/government', '/government/vice-mayor', 
   '/health-centers', '/pwd-verification', '/bir', '/budget', '/procurement', '/statistics', '/data-sources', '/search', '/public-notices', '/news',
   '/contact', '/feedback', '/faq', '/terms', '/privacy', '/accessibility', '/sitemap'];
 const slugs = (items, prefix) => items.filter((x) => x && x.slug).map((x) => `${prefix}/${x.slug}`);
-// Mirror detail pages (departments, generic pages, programs) are included
-// so deep LGU content pages are discoverable on this portal; they render
-// with "LGU-published" labels. Official profile pages (qc-servants) are
-// this portal's own content and are included as /government/official/<slug>.
-const mirrorPaths = (items) =>
-  items
-    .filter((x) => x && x.path && x.path !== '/departments/')
-    .map((x) => `/inside${x.path.replace(/\/$/, '')}`);
+// Mirror detail pages (/inside/..., departments, generic pages, programs) are
+// deliberately NOT in the sitemap: they canonicalize to quezoncity.gov.ph, so
+// Google will never index them on this domain, yet 524 of them were consuming
+// the crawl budget of a new site (Search Console: hundreds of own pages stuck
+// in "Discovered - currently not indexed"). They stay reachable through
+// internal links and are still prerendered; only the sitemap is focused on
+// this portal's own, indexable pages.
 const paths = [
   ...staticPaths,
   ...slugs(load('qc-guides').items, '/services'),
@@ -24,13 +23,10 @@ const paths = [
   ...slugs(load('qc-servants').items, '/government/official'),
   ...slugs(load('qc-barangays').items, '/government/barangay'),
   ...slugs(load('qc-news').items, '/news'),
-  ...mirrorPaths(load('qc-departments').items),
-  ...mirrorPaths(load('qc-pages').items),
-  ...mirrorPaths(load('qc-programs').items),
 ];
 // <lastmod> from synced-data dates where the payload carries them, so
-// crawlers can prioritize recently changed guides/news/mirrors. Invalid or
-// missing dates are omitted rather than emitted.
+// crawlers can prioritize recently changed pages. Invalid or missing dates
+// are omitted rather than emitted.
 const lastmodOf = (iso) => {
   if (!iso || typeof iso !== 'string') return null;
   const d = new Date(iso);
@@ -41,12 +37,6 @@ for (const [file, prefix] of [['qc-guides', '/services'], ['qc-news', '/news'], 
   for (const item of load(file).items ?? []) {
     const lm = lastmodOf(item.modified) || lastmodOf(item.published) || lastmodOf(item.date);
     if (item.slug && lm) lastmodByPath.set(`${prefix}/${item.slug}`, lm);
-  }
-}
-for (const file of ['qc-departments', 'qc-pages', 'qc-programs']) {
-  for (const item of load(file).items ?? []) {
-    const lm = lastmodOf(item.modified) || lastmodOf(item.published);
-    if (item.path && lm) lastmodByPath.set(`/inside${item.path.replace(/\/$/, '')}`, lm);
   }
 }
 // Payloads without per-item dates: the snapshot's fetchedAt is the last time

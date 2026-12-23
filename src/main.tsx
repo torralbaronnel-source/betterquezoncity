@@ -19,8 +19,12 @@ createRoot(document.getElementById('root')!).render(
 // lazy import ("Something did not load"). Vite fires vite:preloadError for
 // exactly that: reload once to pick up the new shell. Guarded so a real,
 // persistent failure does not reload in a loop.
-window.addEventListener('vite:preloadError', (event) => {
-  event.preventDefault();
+//
+// Do NOT preventDefault() here: Vite only rethrows the load failure when the
+// event is not canceled. Swallowing it made the import resolve to undefined,
+// which React then reported as "Cannot read properties of undefined (reading
+// 'default')" instead of the real fetch error.
+window.addEventListener('vite:preloadError', () => {
   const KEY = 'bqc-chunk-reload-at';
   const last = Number(sessionStorage.getItem(KEY) ?? 0);
   if (Date.now() - last > 10_000) {

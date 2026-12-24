@@ -1,12 +1,13 @@
 /**
- * Lightweight live helpers (weather, USD/PHP, peso formatting) split out of
- * api.ts so the initial bundle (Layout renders on every page) does not drag
- * the budget-scope/procurement/hearings client code into the homepage chunk.
+ * Lightweight helpers (weather, USD/PHP, peso formatting) split out of api.ts
+ * so the initial bundle (Layout renders on every page) does not drag the
+ * budget-scope/procurement/hearings client code into the homepage chunk.
  * api.ts re-exports these for existing imports.
  *
- * getWeather/getUsdPhp are memoised with a TTL: Layout's UtilityBar and the
- * Home WeatherMap section both ask for weather, and page navigations remount
- * Layout — without the cache each ask was a fresh cross-origin round trip.
+ * Weather and USD/PHP are read from daily-synced local snapshots
+ * (/qc-data/weather-qc.json, /qc-data/forex-usd-php.json) so we don't hit
+ * external APIs per visitor. A live-fetch fallback is kept only for local dev
+ * before the first sync.
  */
 
 export interface WeatherDay {
@@ -54,6 +55,13 @@ interface OpenMeteoResponse {
 }
 
 async function fetchWeather(): Promise<WeatherNow> {
+  // Prefer the daily-synced local snapshot (no per-visitor external call).
+  try {
+    const snap = await fetch('/qc-data/weather-qc.json', { headers: { accept: 'application/json' } });
+    if (snap.ok) return (await snap.json()) as WeatherNow;
+  } catch {
+    /* fall through to live */
+  }
   const url =
     'https://api.open-meteo.com/v1/forecast?latitude=14.6509&longitude=121.0486' +
     '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
@@ -81,6 +89,12 @@ export interface UsdPhp {
 }
 
 async function fetchUsdPhp(): Promise<UsdPhp> {
+  try {
+    const snap = await fetch('/qc-data/forex-usd-php.json', { headers: { accept: 'application/json' } });
+    if (snap.ok) return (await snap.json()) as UsdPhp;
+  } catch {
+    /* fall through to live */
+  }
   const res = await fetch('https://open.er-api.com/v6/latest/USD', {
     headers: { accept: 'application/json' },
   });
@@ -106,9 +120,8 @@ function memoised<T>(fn: () => Promise<T>, ttlMs: number): () => Promise<T> {
   };
 }
 
-/** Weather refreshes hourly upstream; 10 minutes is fresh for a portal visit. */
-export const getWeather = memoised(fetchWeather, 10 * 60 * 1000);
-/** The rate source updates daily; an hour of cache is plenty. */
+/** Snapshot is refreshed daily; a 30-min in-memory cache is plenty per visit. */
+export const getWeather = memoised(fetchWeather, 30 * 60 * 1000);
 export const getUsdPhp = memoised(fetchUsdPhp, 60 * 60 * 1000);
 
 /* ---------- Formatting ---------- */

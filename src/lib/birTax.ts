@@ -122,11 +122,6 @@ export interface BirDeadline {
   category: BirCategory;
 }
 
-const MONTHS = [
-  'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
-  'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
-];
-
 function nextWorkingDay(d: Date): Date {
   const out = new Date(d);
   while (out.getDay() === 0 || out.getDay() === 6) {
@@ -231,125 +226,33 @@ export function formatDeadlineDate(d: Date): string {
   }).format(d);
 }
 
-/* --------------------------- QC collections (live) --------------------------- */
+/* --------------------------- QC collections (snapshot) --------------------------- */
 
 export interface BirCollectionsResult {
   years: BirCollectionYear[];
   live: boolean;
 }
 
-function parseCsvLine(line: string): string[] {
-  const out: string[] = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
-    if (inQuotes) {
-      if (ch === '"' && line[i + 1] === '"') {
-        cur += '"';
-        i += 1;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        cur += ch;
-      }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ',') {
-      out.push(cur);
-      cur = '';
-    } else {
-      cur += ch;
-    }
-  }
-  out.push(cur);
-  return out;
-}
-
-function qcRowFromCsv(text: string): number[] | null {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  if (lines.length < 2) return null;
-  const header = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
-  const regionIdx = header.findIndex((h) => h.startsWith('region'));
-  const partIdx = header.findIndex((h) => h === 'particulars');
-  if (regionIdx < 0 || partIdx < 0) return null;
-  const monthIdx = MONTHS.map((m) => header.findIndex((h) => h === m.toLowerCase()));
-  if (monthIdx.some((i) => i < 0)) return null;
-  for (const line of lines.slice(1)) {
-    const cols = parseCsvLine(line);
-    const region = (cols[regionIdx] ?? '').trim().toLowerCase();
-    const part = (cols[partIdx] ?? '').trim().toLowerCase();
-    if (part === 'quezon city' && region.includes('national capital')) {
-      return monthIdx.map((i) => {
-        const v = Number((cols[i] ?? '0').replace(/[^0-9.\-]/g, ''));
-        return Number.isFinite(v) ? v : 0;
-      });
-    }
-  }
-  return null;
-}
-
 /**
- * Live QC monthly BIR collections from the BetterGov.ph Open Data Portal API
- * (dataset 20, BIR as source). Falls back to the committed snapshot if the
- * API or CSV resources are unreachable. Amounts stay in ₱ millions, as published.
+ * QC monthly BIR collections, read from the daily-synced local snapshot
+ * (public/qc-data/bir-qc-collections.json) so visitors never hit
+ * data.bettergov.ph / huggingface per page load. Falls back to the committed
+ * snapshot constant if the local snapshot is missing (e.g. before first sync).
  */
-const HF_CSV = (year: number) =>
-  `https://huggingface.co/datasets/bettergovph/bir-tax-collection/resolve/main/${year}_bir_collection.csv?download=true`;
-
-async function fetchYearCsv(url: string, year: number): Promise<BirCollectionYear | null> {
-  const csvRes = await fetch(url);
-  if (!csvRes.ok) return null;
-  const monthly = qcRowFromCsv(await csvRes.text());
-  return monthly && monthly.length === 12 ? { year, monthlyMillionPhp: monthly } : null;
-}
-
 export async function loadBirCollections(): Promise<BirCollectionsResult> {
-  const tryYears = async (
-    sources: Array<{ year: number; url: string }>,
-  ): Promise<BirCollectionYear[]> => {
-    const years: BirCollectionYear[] = [];
-    for (const s of sources) {
-      try {
-        const y = await fetchYearCsv(s.url, s.year);
-        if (y) years.push(y);
-      } catch {
-        /* try next source */
-      }
-    }
-    years.sort((a, b) => a.year - b.year);
-    return years;
-  };
-
-  // 1) BetterGov Open Data API (dataset 20 resource list).
   try {
-    const res = await fetch('https://data.bettergov.ph/api/v1/resources?dataset_id=20&limit=100', {
+    const res = await fetch('/qc-data/bir-qc-collections.json', {
       headers: { accept: 'application/json' },
     });
     if (res.ok) {
-      const json = (await res.json()) as {
-        data?: Array<{ name?: string; download_url?: string }>;
-      };
-      const sources = (json.data ?? [])
-        .filter((r) => /^\d{4} BIR Tax Collection$/.test((r.name ?? '').trim()) && r.download_url)
-        .map((r) => ({
-          year: Number((r.name ?? '').slice(0, 4)),
-          url: r.download_url as string,
-        }));
-      const years = await tryYears(sources);
-      if (years.length >= 3) return { years, live: true };
+      const json = (await res.json()) as { years?: BirCollectionYear[] };
+      if (Array.isArray(json.years) && json.years.length >= 3) {
+        return { years: json.years, live: true };
+      }
     }
   } catch {
-    /* API unreachable (e.g. CORS) — fall through to direct dataset files. */
+    /* fall through to committed snapshot */
   }
-
-  // 2) The same dataset-20 CSV resources, fetched directly from the dataset host.
-  const direct = await tryYears(
-    [2020, 2021, 2022, 2023, 2024].map((year) => ({ year, url: HF_CSV(year) })),
-  );
-  if (direct.length >= 3) return { years: direct, live: true };
-
-  // 3) Committed snapshot.
   return { years: BIR_QC_COLLECTIONS_SNAPSHOT, live: false };
 }
 

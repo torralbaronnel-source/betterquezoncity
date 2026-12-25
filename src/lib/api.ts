@@ -105,8 +105,10 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let message = `${res.status} ${res.statusText}`;
     try {
-      const body = (await res.json()) as { error?: { message?: string } };
-      if (body?.error?.message) message = body.error.message;
+      const body = (await res.json()) as { error?: string | { message?: string }; message?: string };
+      if (typeof body?.error === 'string' && body.error) message = body.message ?? body.error;
+      else if (body?.error && typeof body.error === 'object' && body.error.message) message = body.error.message;
+      else if (typeof body?.message === 'string' && body.message) message = body.message;
     } catch {
       /* not JSON */
     }
@@ -114,6 +116,16 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   }
   return (await res.json()) as T;
 }
+
+/** GET URL with sorted query params so shared edge caches see one stable key. */
+function canonicalUrl(base: string, params: Record<string, string | number>): string {
+  const url = new URL(base);
+  for (const key of Object.keys(params).sort()) url.searchParams.set(key, String(params[key]));
+  url.searchParams.sort();
+  return url.toString();
+}
+
+const HEARINGS_API = 'https://budget.bettergov.ph/api/v1/hearings/search';
 
 export interface QCScopeQuery {
   label: string;
@@ -223,9 +235,21 @@ export async function searchHearings(
   offset = 0,
   limit = 10,
 ): Promise<{ items: HearingMatch[]; returned: number }> {
+  // Default Budget page view: daily local snapshot (zero live API read on mount).
+  // "Load more" and any other query remain user-initiated and cached 24h.
+  if (q === 'Quezon City' && offset === 0 && limit === 10) {
+    try {
+      const snap = await fetchSnapshot<{ items: HearingMatch[]; returned?: number }>('budget-hearings-qc.json');
+      if (Array.isArray(snap.items)) {
+        return { items: snap.items, returned: snap.returned ?? snap.items.length };
+      }
+    } catch {
+      /* snapshot missing - fall back to cached live */
+    }
+  }
   const cacheKey = `bqc:hearings:${q}:${offset}:${limit}`;
   return cachedLive(cacheKey, async () => {
-    const url = `https://budget.bettergov.ph/api/v1/hearings/search?q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}`;
+    const url = canonicalUrl(HEARINGS_API, { q, limit, offset });
     const env = await fetchJson<RawHearingSearch>(url);
     return {
       returned: env.data.length,

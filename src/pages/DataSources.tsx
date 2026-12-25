@@ -118,21 +118,26 @@ export function DataSourcesPage() {
           </>
         )}
 
-        <h2 className="page-h2">Live data (not snapshots)</h2>
+        <h2 className="page-h2">Synced daily from BetterGovPH + interactive lookups</h2>
         <ul className="rules-list">
           <li>
-            <strong>Budget &amp; hearings:</strong> BetterGov.ph Budget API (budget.bettergov.ph) —
-            used live on <Link to="/budget">Budget &amp; Transparency</Link>,{' '}
-            <Link to="/statistics">Statistics</Link> and procurement pages; a dash means no such
-            line, never zero.
+            <strong>Budget &amp; hearings:</strong> BetterGov.ph Budget API (budget.bettergov.ph) is
+            snapshotted once a day (GitHub Actions) and served from this site for{' '}
+            <Link to="/budget">Budget &amp; Transparency</Link>,{' '}
+            <Link to="/statistics">Statistics</Link>, and Government district cards; a dash means no
+            such line, never zero. Interactive hearing searches beyond the default view are fetched
+            on demand and cached in your browser for 24 hours.
           </li>
           <li>
             <strong>Procurement contracts:</strong> PhilGEPS via BetterGov search
-            (search2.bettergov.ph) on <Link to="/procurement">Procurement</Link>.
+            (search2.bettergov.ph) — QC totals, leaderboard, and the default list are snapshotted
+            daily; searches, pagination, and award details you open on{' '}
+            <Link to="/procurement">Procurement</Link> are fetched on demand and cached in your
+            browser for 24 hours.
           </li>
           <li>
-            <strong>Weather and USD/PHP rate:</strong> Open-Meteo and a public exchange-rate API in
-            the header; refreshed per visit.
+            <strong>Weather and USD/PHP rate:</strong> Open-Meteo and a public exchange-rate API,
+            snapshotted once a day for the header (no per-visit upstream call).
           </li>
           <li>
             <strong>Dated static references:</strong> PSA census series{' '}
@@ -144,8 +149,8 @@ export function DataSourcesPage() {
           </li>
         </ul>
         <p className="stat-note">
-          Live sections show an error with a retry when the upstream API is unreachable; they never
-          fall back to invented numbers.
+          Sections without a usable snapshot show an error with a retry when the upstream API is
+          unreachable; they never fall back to invented numbers.
         </p>
 
         <p>

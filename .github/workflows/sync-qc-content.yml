@@ -6,6 +6,13 @@
 # sources and committed back when something changed. This keeps BetterGovPH
 # API reads to once-per-day (the site reads local snapshots, not live
 # BetterGovPH APIs per visitor).
+#
+# Why PR-based instead of a direct push to main:
+# - The "Main: required CI" ruleset requires a passing "build" status check
+#   on main, so a direct git push from GITHUB_TOKEN is rejected (GH013).
+# - PRs created by GITHUB_TOKEN do not auto-trigger pull_request workflows,
+#   so we explicitly dispatch ci.yml on the sync branch, wait for "build",
+#   then merge the PR.
 
 on:
   schedule:
@@ -15,6 +22,8 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: sync-qc-content
@@ -23,7 +32,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -41,14 +50,50 @@ jobs:
       - name: Sync BetterGovPH/external snapshots
         run: bun run sync:bettergov
 
-      - name: Commit and push changes
+      - name: Commit sync results to branch and open PR
+        id: sync-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/qc-data public/qc-media
           if git diff --cached --quiet; then
             echo "No content changes."
-          else
-            git commit -m "chore: sync QC guides, news, council, and BetterGovPH snapshots"
-            git push
+            exit 0
           fi
+          BRANCH="bot/sync-qc-content"
+          git checkout -B "$BRANCH"
+          git commit -m "chore: sync QC guides, news, council, and BetterGovPH snapshots"
+          git push --force origin "$BRANCH"
+          PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')"
+          if [ -z "$PR" ] || [ "$PR" = "null" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore: automated QC content + data sync" \
+              --body "Automated daily sync of QC guides/news/council plus BetterGovPH snapshots. Review the snapshot diffs, then this PR is CI-gated and merged automatically by the sync workflow."
+            PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')"
+          fi
+          test -n "$PR" && test "$PR" != "null"
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+
+      - name: Run CI on sync branch and merge
+        if: steps.sync-pr.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.sync-pr.outputs.pr }}
+        run: |
+          BRANCH="bot/sync-qc-content"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh workflow run ci.yml --ref "$BRANCH"
+          RUN_ID=""
+          for i in $(seq 1 40); do
+            RUN_ID="$(gh run list --workflow=ci.yml --branch "$BRANCH" --limit 10 \
+              --json databaseId,createdAt \
+              --jq "[.[] | select(.createdAt >= \"$START\")] | sort_by(.createdAt) | last | .databaseId" 2>/dev/null || true)"
+            if [ -n "$RUN_ID" ] && [ "$RUN_ID" != "null" ]; then break; fi
+            sleep 3
+          done
+          test -n "$RUN_ID" && test "$RUN_ID" != "null"
+          gh run watch "$RUN_ID" --exit-status --interval 5
+          gh pr merge "$PR" --merge --match-head-commit "$HEAD_SHA"

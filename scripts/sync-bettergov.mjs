@@ -8,16 +8,27 @@
  * ONCE and writes static JSON under public/qc-data/ so the frontend reads
  * local snapshots instead of hitting BetterGovPH per user.
  *
+ * Cache-friendly / polite caller rules (aligned with the BetterGovPH
+ * "Project Unified API" architecture guidance and the budget API docs):
+ * - one run per day (CI), never per visitor
+ * - stable GET URLs with SORTED query params, no cache-busting params, so
+ *   shared edge caches (Cache API / unified Worker) can hit across callers
+ * - bounded pages (limit/offset or keyset cursor); small sequential batches
+ * - descriptive User-Agent with contact URL for heavy automated use
+ * - retry with exponential backoff + jitter, honoring Retry-After on 429/5xx
+ * - request count logged per run for monitoring
+ *
  * Run: node scripts/sync-bettergov.mjs   (also: bun run sync:bettergov)
  * Scheduled daily by .github/workflows/sync-qc-content.yml.
  */
 import { writeFile, mkdir } from 'node:fs/promises';
 
-const UA = 'BetterQuezonCity/0.1 (community portal daily sync; https://betterquezoncity.org)';
+const UA = 'BetterQuezonCity/0.1 (community portal daily sync; https://betterquezoncity.org; contact: https://betterquezoncity.org/contact)';
 const OUT = new URL('../public/qc-data/', import.meta.url);
 
 const BUDGET_API = 'https://budget.bettergov.ph/api/v1/hgab/2027';
 const BICAM_API = 'https://budget.bettergov.ph/api/v1/bicam/2027';
+const HEARINGS_API = 'https://budget.bettergov.ph/api/v1/hearings/search';
 const PHILGEPS_HOST = 'https://search2.bettergov.ph';
 const PHILGEPS_SEARCH_KEY = '307c9f43a066a443cc37d62b45fa47fde2b39f765139dd964ea151daed65f55c';
 const QC_ORG = 'CITY OF QUEZON';
@@ -31,14 +42,84 @@ const QC_OFFICES = [
 const DATASETS = ['dpwh', 'fmr', 'hfep', 'nia'];
 const BRIDGE_GROUPS = ['house_only', 'nep_only', 'unchanged', 'increased', 'decreased', 'scope_review'];
 
+let requestCount = 0;
+let bettergovRequestCount = 0;
+
+function countRequest(url) {
+  requestCount += 1;
+  try {
+    const host = new URL(url).hostname;
+    if (host.endsWith('bettergov.ph') || host.endsWith('huggingface.co')) bettergovRequestCount += 1;
+  } catch { /* ignore */ }
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Build a GET URL with sorted query params so cache keys stay stable. */
+function canonicalUrl(base, params = {}) {
+  const url = new URL(base);
+  for (const key of Object.keys(params).sort()) {
+    const value = params[key];
+    if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
+  }
+  url.searchParams.sort();
+  return url.toString();
+}
+
+function retryDelayMs(attempt, retryAfter) {
+  if (retryAfter) {
+    const secs = Number(retryAfter);
+    if (Number.isFinite(secs) && secs > 0) return Math.min(secs, 60) * 1000;
+    const at = Date.parse(retryAfter);
+    if (!Number.isNaN(at)) return Math.min(Math.max(0, at - Date.now()), 60000);
+  }
+  const base = 500 * 2 ** (attempt - 1);
+  return base + Math.floor(Math.random() * 250);
+}
+
+/** Fetch with timeout, retry/backoff, Retry-After support, and UA. */
+async function politeFetch(url, init = {}) {
+  const attempts = init.attempts ?? 4;
+  const { attempts: _attempts, ...rest } = init;
+  let lastErr;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    countRequest(url);
+    let res;
+    try {
+      res = await fetch(url, {
+        ...rest,
+        headers: { accept: 'application/json', 'user-agent': UA, ...(rest.headers || {}) },
+        signal: AbortSignal.timeout(60000),
+      });
+    } catch (err) {
+      lastErr = err;
+      if (attempt === attempts) break;
+      const wait = retryDelayMs(attempt);
+      console.warn(`  network error for ${url} (${err.message}) - retrying in ${Math.round(wait)}ms`);
+      await sleep(wait);
+      continue;
+    }
+    if (res.ok) return res;
+    lastErr = new Error(`${res.status} ${res.statusText} for ${url}`);
+    const retryable = res.status === 429 || res.status >= 500;
+    if (!retryable || attempt === attempts) break;
+    const wait = retryDelayMs(attempt, res.headers.get('retry-after'));
+    console.warn(`  ${res.status} for ${url} - retrying in ${Math.round(wait / 1000)}s (attempt ${attempt}/${attempts})`);
+    await sleep(wait);
+  }
+  throw lastErr;
+}
+
 async function fetchJson(url, init) {
-  const res = await fetch(url, {
-    ...init,
-    headers: { accept: 'application/json', 'user-agent': UA, ...(init?.headers || {}) },
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
+  const res = await politeFetch(url, init);
   return res.json();
+}
+
+async function fetchText(url, init) {
+  const res = await politeFetch(url, { ...init, headers: { accept: 'text/csv,text/plain,*/*', ...(init?.headers || {}) } });
+  return res.text();
 }
 
 async function writeJson(name, data) {
@@ -63,9 +144,7 @@ function onlyInsideWords(q, ...texts) {
 }
 
 function projectsUrl(dataset, params) {
-  const url = new URL(`${BUDGET_API}/datasets/${dataset}/projects`);
-  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
-  return url.toString();
+  return canonicalUrl(`${BUDGET_API}/datasets/${dataset}/projects`, params);
 }
 
 async function allProjects(dataset, filters) {
@@ -132,7 +211,7 @@ async function syncScope() {
 
 async function syncDistricts() {
   console.log('sync: QC districts...');
-  const env = await fetchJson(`${BUDGET_API}/districts?q=Quezon%20City&limit=20`);
+  const env = await fetchJson(canonicalUrl(`${BUDGET_API}/districts`, { q: 'Quezon City', limit: 20 }));
   const DISTRICT_ORDER = ['1st District', '2nd District', '3rd District', '4th District', '5th District', '6th District'];
   const districts = env.data.districts
     .filter((d) => d.id.startsWith('leg:quezon-city:'))
@@ -158,7 +237,13 @@ async function syncDistricts() {
 
 async function syncNep() {
   console.log('sync: NEP NCR by department...');
-  const env = await fetchJson('https://budget.bettergov.ph/api/v1/nep/2027/rollups/region?code=13&by=department&limit=50');
+  const env = await fetchJson(
+    canonicalUrl('https://budget.bettergov.ph/api/v1/nep/2027/rollups/region', {
+      code: 13,
+      by: 'department',
+      limit: 50,
+    }),
+  );
   const items = env.data
     .map((d) => ({ departmentId: d.department_id, department: d.department, count: d.count, amount: d.amount, baseAmount: d.base_amount, delta: d.delta, pct: d.pct }))
     .sort((a, b) => b.amount - a.amount)
@@ -168,9 +253,7 @@ async function syncNep() {
 
 async function syncBicam() {
   console.log('sync: bicam summary + QC lines...');
-  const res = await fetch(BICAM_API, { headers: { accept: 'application/json', 'user-agent': UA }, signal: AbortSignal.timeout(60000) });
-  if (!res.ok) throw new Error(`Budget API ${res.status} for bicam`);
-  const env = await res.json();
+  const env = await fetchJson(BICAM_API);
   const summary = {
     fetchedAt: new Date().toISOString(),
     source: BICAM_API,
@@ -189,11 +272,10 @@ async function syncBicam() {
   const BICAM_QC_DEPARTMENTS = ['department-of-public-works-and-highways', 'department-of-health', 'department-of-agriculture'];
   const batches = [];
   for (const dept of BICAM_QC_DEPARTMENTS) {
-    const params = new URLSearchParams({ decided: 'true', q: 'Quezon City', limit: '500' });
-    const r = await fetch(`${BICAM_API}/departments/${dept}?${params}`, { headers: { accept: 'application/json', 'user-agent': UA }, signal: AbortSignal.timeout(60000) });
-    if (!r.ok) throw new Error(`Budget API ${r.status} for bicam ${dept}`);
-    const e = await r.json();
-    const rows = Array.isArray(e.data?.rows) ? e.data.rows : [];
+    const r = await fetchJson(
+      canonicalUrl(`${BICAM_API}/departments/${dept}`, { decided: 'true', q: 'Quezon City', limit: 500 }),
+    );
+    const rows = Array.isArray(r.data?.rows) ? r.data.rows : [];
     for (const row of rows) batches.push({ ...row, departmentId: dept });
   }
   await writeJson('budget-bicam-qc-lines.json', { fetchedAt: new Date().toISOString(), source: BICAM_API, items: batches });
@@ -201,14 +283,11 @@ async function syncBicam() {
 
 function meiliEscape(value) { return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
 async function meiliSearch(index, body) {
-  const res = await fetch(`${PHILGEPS_HOST}/indexes/${index}/search`, {
+  return fetchJson(`${PHILGEPS_HOST}/indexes/${index}/search`, {
     method: 'POST',
-    headers: { accept: 'application/json', 'content-type': 'application/json', authorization: `Bearer ${PHILGEPS_SEARCH_KEY}`, 'user-agent': UA },
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${PHILGEPS_SEARCH_KEY}` },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(60000),
   });
-  if (!res.ok) throw new Error(`Procurement search ${index} failed (${res.status})`);
-  return res.json();
 }
 
 async function syncProcurement() {
@@ -279,10 +358,12 @@ async function syncBirCollections() {
     return null;
   }
   async function fetchYearCsv(url, year) {
-    const r = await fetch(url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(60000) });
-    if (!r.ok) return null;
-    const monthly = qcRowFromCsv(await r.text());
-    return monthly && monthly.length === 12 ? { year, monthlyMillionPhp: monthly } : null;
+    try {
+      const monthly = qcRowFromCsv(await fetchText(url));
+      return monthly && monthly.length === 12 ? { year, monthlyMillionPhp: monthly } : null;
+    } catch {
+      return null;
+    }
   }
   const tryYears = async (sources) => {
     const years = [];
@@ -291,14 +372,13 @@ async function syncBirCollections() {
   };
   let years = [];
   try {
-    const res = await fetch('https://data.bettergov.ph/api/v1/resources?dataset_id=20&limit=100', { headers: { accept: 'application/json', 'user-agent': UA }, signal: AbortSignal.timeout(60000) });
-    if (res.ok) {
-      const json = await res.json();
-      const sources = (json.data ?? [])
-        .filter((r) => /^\d{4} BIR Tax Collection$/.test((r.name ?? '').trim()) && r.download_url)
-        .map((r) => ({ year: Number((r.name ?? '').slice(0, 4)), url: r.download_url }));
-      years = await tryYears(sources);
-    }
+    const json = await fetchJson(
+      canonicalUrl('https://data.bettergov.ph/api/v1/resources', { dataset_id: 20, limit: 100 }),
+    );
+    const sources = (json.data ?? [])
+      .filter((r) => /^\d{4} BIR Tax Collection$/.test((r.name ?? '').trim()) && r.download_url)
+      .map((r) => ({ year: Number((r.name ?? '').slice(0, 4)), url: r.download_url }));
+    years = await tryYears(sources);
   } catch { /* fall through */ }
   if (years.length < 3) {
     const HF = (year) => `https://huggingface.co/datasets/bettergovph/bir-tax-collection/resolve/main/${year}_bir_collection.csv?download=true`;
@@ -311,9 +391,14 @@ async function syncBirCollections() {
 
 async function syncWeather() {
   console.log('sync: weather...');
-  const url = 'https://api.open-meteo.com/v1/forecast?latitude=14.6509&longitude=121.0486' +
-    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FManila&forecast_days=7';
+  const url = canonicalUrl('https://api.open-meteo.com/v1/forecast', {
+    latitude: 14.6509,
+    longitude: 121.0486,
+    current: 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+    timezone: 'Asia/Manila',
+    forecast_days: 7,
+  });
   const j = await fetchJson(url);
   const label = (code) => {
     if (code === 0) return 'Clear'; if (code <= 2) return 'Partly cloudy'; if (code === 3) return 'Overcast';
@@ -342,10 +427,39 @@ async function syncForex() {
   await writeJson('forex-usd-php.json', { fetchedAt: new Date().toISOString(), source: 'open.er-api.com', rate, updated: j.time_last_update_utc ?? '' });
 }
 
+async function syncHearings() {
+  console.log('sync: QC hearings search (default Budget view)...');
+  const env = await fetchJson(canonicalUrl(HEARINGS_API, { q: 'Quezon City', limit: 10, offset: 0 }));
+  const items = (env.data ?? []).map((d) => ({
+    videoId: d.hearing.video_id,
+    title: d.hearing.title,
+    agency: d.hearing.agency,
+    date: d.hearing.hearing_date,
+    pageUrl: d.hearing.page_url,
+    topicIndex: d.topic.index,
+    topicTitle: d.topic.topic,
+    status: d.topic.status,
+    summary: d.topic.summary ?? '',
+    moments: (d.matching_moments ?? []).map((m) => ({
+      timestamp: m.timestamp,
+      speaker: m.speaker,
+      said: m.said,
+      url: m.url,
+    })),
+  }));
+  await writeJson('budget-hearings-qc.json', {
+    fetchedAt: new Date().toISOString(),
+    source: HEARINGS_API,
+    returned: items.length,
+    items,
+  });
+}
+
 async function main() {
-  const tasks = [
+  const allTasks = [
     ['scope', syncScope],
     ['districts', syncDistricts],
+    ['hearings', syncHearings],
     ['nep', syncNep],
     ['bicam', syncBicam],
     ['procurement', syncProcurement],
@@ -353,11 +467,16 @@ async function main() {
     ['weather', syncWeather],
     ['forex', syncForex],
   ];
+  // Optional: --only=hearings,scope (skips the rest) for targeted refreshes.
+  const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+  const only = onlyArg ? onlyArg.slice('--only='.length).split(',').map((s) => s.trim()).filter(Boolean) : null;
+  const tasks = only ? allTasks.filter(([name]) => only.includes(name)) : allTasks;
   const failed = [];
   for (const [name, fn] of tasks) {
     try { await fn(); }
     catch (err) { console.error(`FAILED ${name}: ${err.message}`); failed.push(name); }
   }
+  console.log(`HTTP requests this run: ${requestCount} (BetterGovPH/HF: ${bettergovRequestCount})`);
   if (failed.length) {
     console.error(`Sync finished with failures: ${failed.join(', ')}`);
     process.exit(1);

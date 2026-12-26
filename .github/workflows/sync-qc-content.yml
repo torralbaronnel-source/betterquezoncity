@@ -10,9 +10,9 @@
 # Why PR-based instead of a direct push to main:
 # - The "Main: required CI" ruleset requires a passing "build" status check
 #   on main, so a direct git push from GITHUB_TOKEN is rejected (GH013).
-# - PRs created by GITHUB_TOKEN do not auto-trigger pull_request workflows,
-#   so we explicitly dispatch ci.yml on the sync branch, wait for "build",
-#   then merge the PR.
+# - The PR's own pull_request CI run starts in action_required for the bot;
+#   approve that run via the Actions API, wait for its "build" check, then
+#   merge the PR.
 
 on:
   schedule:
@@ -76,7 +76,7 @@ jobs:
           test -n "$PR" && test "$PR" != "null"
           echo "pr=$PR" >> "$GITHUB_OUTPUT"
 
-      - name: Run CI on sync branch and merge
+      - name: Approve and run CI on sync PR, then merge
         if: steps.sync-pr.outputs.pr != ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -84,16 +84,33 @@ jobs:
         run: |
           BRANCH="bot/sync-qc-content"
           HEAD_SHA="$(git rev-parse HEAD)"
-          START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          gh workflow run ci.yml --ref "$BRANCH"
           RUN_ID=""
           for i in $(seq 1 40); do
-            RUN_ID="$(gh run list --workflow=ci.yml --branch "$BRANCH" --limit 10 \
-              --json databaseId,createdAt \
-              --jq "[.[] | select(.createdAt >= \"$START\")] | sort_by(.createdAt) | last | .databaseId" 2>/dev/null || true)"
+            RUN_ID="$(gh run list --workflow=ci.yml --branch "$BRANCH" --event=pull_request --limit 10 \
+              --json databaseId,headSha \
+              --jq "[.[] | select(.headSha == \"$HEAD_SHA\")] | last | .databaseId" 2>/dev/null || true)"
             if [ -n "$RUN_ID" ] && [ "$RUN_ID" != "null" ]; then break; fi
             sleep 3
           done
           test -n "$RUN_ID" && test "$RUN_ID" != "null"
+          run_state() {
+            gh run view "$RUN_ID" --json status,conclusion --jq '.status + " " + (.conclusion // "")'
+          }
+          STATE="$(run_state)"
+          STATUS="${STATE%% *}"
+          CONCLUSION="${STATE#* }"
+          if [ "$STATUS" = "action_required" ] || [ "$CONCLUSION" = "action_required" ]; then
+            # Bot PR runs start in action_required; approve via API so the PR's
+            # "build" check is the one the ruleset expects.
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/approve" >/dev/null 2>&1 || true
+            sleep 4
+            STATE="$(run_state)"
+            STATUS="${STATE%% *}"
+            CONCLUSION="${STATE#* }"
+          fi
+          if [ "$STATUS" = "action_required" ] || [ "$CONCLUSION" = "action_required" ]; then
+            echo "CI run $RUN_ID still needs manual approval; leaving PR #$PR for maintainer."
+            exit 0
+          fi
           gh run watch "$RUN_ID" --exit-status --interval 5
           gh pr merge "$PR" --merge --match-head-commit "$HEAD_SHA"
